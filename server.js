@@ -3,6 +3,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequestHandler } from "./src/router.js";
 import { configuredCalendars, refreshCalendarSources } from "./src/services/calendar.js";
+import { getDrivingTimes } from "./src/services/driving.js";
+import { getHomeControls } from "./src/services/homeControls.js";
+import { getCommuteTransit } from "./src/services/transit.js";
+import { getVehiclesTelemetry } from "./src/services/vehicles.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const publicDir = join(root, "public");
@@ -14,4 +18,11 @@ const server = http.createServer(createRequestHandler({ publicDir }));
 server.listen(port, host, () => {
   console.log(`Parchment listening on http://${host}:${port}`);
   if (configuredCalendars.length) refreshCalendarSources();
+  // Warm upstream caches in the background so first client load is instant
+  Promise.allSettled([
+    getCommuteTransit(),
+    getDrivingTimes(),
+    getHomeControls(),
+    getVehiclesTelemetry(),
+  ]).catch(() => {});
 });

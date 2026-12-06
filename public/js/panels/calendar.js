@@ -116,7 +116,18 @@ function eventSearchText(item) {
 
 function renderUpcomingEvents(events, kind) {
   const container = $("#events");
-  if (!events.length) {
+  const seenStays = new Set();
+  const deduped = events.filter((item) => {
+    const title = item.title || "";
+    if (!/^stay(?:\s+at|:)\s+/i.test(title)) return true;
+    const norm = title.toLowerCase().replace(/^stay(?:\s+at|:)\s+/i, "").replace(/[^a-z0-9]+/g, " ").trim().slice(0, 18);
+    const key = `${dateKey(new Date(item.start))}:${norm}`;
+    if (seenStays.has(key)) return false;
+    seenStays.add(key);
+    return true;
+  });
+
+  if (!deduped.length) {
     container.innerHTML = `<div class="empty">${kind === "appointments" ? "No appointments in the next 30 days." : "No upcoming booked events."}</div>`;
     applyEventsTransition(container);
     return;
@@ -124,7 +135,7 @@ function renderUpcomingEvents(events, kind) {
   const currentYear = new Date().getFullYear();
   let previousDay = "";
   let itemIdx = 0;
-  container.innerHTML = events.map((item) => {
+  container.innerHTML = deduped.map((item) => {
     const start = new Date(item.start);
     const end = new Date(item.end);
     const location = item.location ? `<p class="event-meta">${escapeHtml(item.location)}</p>` : "";
@@ -136,8 +147,15 @@ function renderUpcomingEvents(events, kind) {
       ? `<h3 class="event-day-heading" style="--item-i:${itemIdx++}">${formatDate(start, headingOpts)}</h3>`
       : "";
     previousDay = dayKey;
+    const isAllDay = Boolean(item.allDay) || (start.getTime() === end.getTime() && start.getMinutes() === 0);
+    const multiDayEnd = dateKey(end) !== dayKey
+      ? `<span class="event-end">→ ${formatDate(end, { day: "numeric", month: "short" })}</span>`
+      : "";
+    const timeHtml = isAllDay
+      ? `<span class="event-start is-allday">ALL DAY</span>${multiDayEnd}`
+      : `<span class="event-start">${formatDate(start, { hour: "2-digit", minute: "2-digit", hour12: false })}</span><span class="event-end">${formatDate(end, { hour: "2-digit", minute: "2-digit", hour12: false })}</span>`;
     return `${dayHeading}<article class="event" style="--event-colour:${escapeHtml(item.colour)};--item-i:${itemIdx++}">
-      <time class="event-time" datetime="${item.start}"><span class="event-start">${formatDate(start, { hour: "numeric", minute: "2-digit" })}</span><span class="event-end">${formatDate(end, { hour: "numeric", minute: "2-digit" })}</span></time>
+      <time class="event-time" datetime="${item.start}">${timeHtml}</time>
       <span class="event-bar" aria-hidden="true"></span>
       <div><h3 class="event-title">${escapeHtml(item.title)}</h3>${location}</div>
     </article>`;

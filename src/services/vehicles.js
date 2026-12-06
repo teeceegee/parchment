@@ -39,8 +39,9 @@ function projectEv(byId, cfg) {
   const lastUpdatedRaw = byId.get(cfg.lastUpdatedId)?.state;
   const locState = cfg.locationId ? byId.get(cfg.locationId) : null;
   const climateEntity = cfg.climateControlId ? byId.get(cfg.climateControlId) : null;
-  const attrTemp = Number(climateEntity?.attributes?.temperature);
-  const setTemp = Number.isFinite(attrTemp) ? attrTemp : haNumericState(byId, cfg.setTempId);
+  const rawAttrTemp = climateEntity?.attributes?.temperature;
+  const attrTemp = Number(rawAttrTemp);
+  const setTemp = rawAttrTemp != null && Number.isFinite(attrTemp) ? attrTemp : haNumericState(byId, cfg.setTempId);
   const attrCabin = Number(climateEntity?.attributes?.current_temperature);
   const cabinTemp = climateEntity?.attributes?.current_temperature != null && Number.isFinite(attrCabin)
     ? attrCabin

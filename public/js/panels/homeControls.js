@@ -65,7 +65,7 @@ function renderHomeControls(animate = false) {
     envBar.classList.add("is-clickable-bar");
     envBar.setAttribute("role", "button");
     envBar.setAttribute("tabindex", "0");
-    envBar.title = "Open Life Support screen";
+    envBar.title = "Open Engineering screen";
     envBar.addEventListener("click", (event) => {
       if (event.target.closest("#home-controls-pill")) return;
       openLifeSupportModal();

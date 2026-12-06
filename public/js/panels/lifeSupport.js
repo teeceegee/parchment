@@ -574,7 +574,7 @@ export function openLifeSupportModal() {
     modal.className = "shuttle-modal life-support-modal lcars-screen-slidein";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", "Life Support & Environmental Systems");
+    modal.setAttribute("aria-label", "Engineering & Life Support");
     modal.innerHTML = `
       <div class="shuttle-lcars-frame">
         <div class="lcars-elbow-top" aria-hidden="true">
@@ -582,7 +582,7 @@ export function openLifeSupportModal() {
         </div>
         <header class="shuttle-lcars-header">
           <div class="route-map-header">
-            <h2 class="route-map-title">LIFE SUPPORT · ENVIRONMENTAL DECK</h2>
+            <h2 class="route-map-title">ENGINEERING</h2>
             <div class="route-map-stats">
               <span class="period-pill seg-coral-text" id="ls-header-status">SYNCING…</span>
               <span class="period-pill seg-sky-text">HOME ASSISTANT</span>
@@ -610,7 +610,7 @@ export function openLifeSupportModal() {
           <div class="shuttle-left-col ls-left-col">
             <section class="lcars-bracket bracket-coral ls-climate-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">THERMAL BIOBED MONITOR</span>
+                <span class="lcars-head-title">LIFE SUPPORT</span>
                 <span class="lcars-head-pill seg-coral">5 CHANNELS</span>
               </div>
               <div id="ls-zones-body" class="ls-card-body">
@@ -653,12 +653,12 @@ export function openLifeSupportModal() {
         </main>
 
         <div class="lcars-elbow-bottom" aria-hidden="true">
-          <span class="rail-code">ENV-04</span>
+          <span class="rail-code">ENG-04</span>
         </div>
         <footer class="lcars-footer shuttle-footer" aria-hidden="true">
           <span class="foot-seg seg-blue"></span>
           <span class="foot-seg seg-lilac"></span>
-          <span class="foot-label">LIFE SUPPORT TELEMETRY</span>
+          <span class="foot-label">ENGINEERING TELEMETRY</span>
           <span class="foot-seg seg-amber foot-mid"></span>
           <span class="foot-label foot-status">DECK 04 ACTIVE</span>
           <span class="foot-seg seg-amber foot-grow"></span>

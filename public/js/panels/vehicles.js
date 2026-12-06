@@ -36,10 +36,12 @@ function buildTngShuttleSvg(ev) {
     stripe1: "#b83b28",
     stripe2: "#ff9933",
   };
+  const mode = ev?.details?.climateMode || "off";
+  const climateClass = mode === "heat" ? " is-heating-active" : mode === "cool" ? " is-cooling-active" : "";
   const warpGlow = ev.charging ? "#66d9ff" : ev.plugged ? "#99ccff" : "#3b82b8";
   const bussardGlow = ev.charging ? "#ff6b35" : "#d94e28";
   return `
-    <svg class="shuttle-svg${ev.charging ? " is-charging" : ""}" viewBox="0 0 820 290" role="img" aria-label="Starfleet Type-6 Shuttlecraft ${nameUpper}">
+    <svg class="shuttle-svg${ev.charging ? " is-charging" : ""}${climateClass}" viewBox="0 0 820 290" role="img" aria-label="Starfleet Type-6 Shuttlecraft ${nameUpper}">
       <defs>
         <linearGradient id="bayWallGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#3a332b" />
@@ -168,8 +170,10 @@ function buildTngShuttleSvg(ev) {
       <!-- Port Warp Nacelle -->
       <path d="M 322 192 L 664 192 Q 692 192 702 210 Q 692 228 664 228 L 322 228 Z" fill="url(#nacelleBodyGrad)" stroke="${livery.stroke}" stroke-width="2" />
       <!-- Bussard Collector -->
-      <path d="M 322 192 Q 290 192 284 210 Q 290 228 322 228 Z" fill="url(#bussardGrad)" stroke="${livery.stroke}" stroke-width="1.8" />
-      <ellipse cx="304" cy="206" rx="9" ry="4" fill="rgba(255,230,190,0.45)" />
+      <g class="shuttle-bussard">
+        <path d="M 322 192 Q 290 192 284 210 Q 290 228 322 228 Z" fill="url(#bussardGrad)" stroke="${livery.stroke}" stroke-width="1.8" />
+        <ellipse cx="304" cy="206" rx="9" ry="4" fill="rgba(255,230,190,0.45)" />
+      </g>
       <!-- Glowing Warp Plasma Grille -->
       <rect x="358" y="201" width="290" height="11" rx="5.5" fill="url(#warpGlowGrad)" stroke="#141c29" stroke-width="1.5" class="shuttle-warp-grille" />
       <line x1="420" y1="201" x2="420" y2="212" stroke="rgba(10,16,28,0.5)" stroke-width="2" />
@@ -182,11 +186,49 @@ function buildTngShuttleSvg(ev) {
 
 let shuttleScanMap = null;
 let shuttleOpenTimer = null;
+let shuttlePollTimer = null;
+
+function syncShuttleClimateUi(modal, ev, { pendingText = null } = {}) {
+  if (!modal || !ev) return;
+  const d = ev.details || {};
+  const mode = d.climateMode || "off";
+  const valEl = modal.querySelector("#shuttle-climate-val");
+  if (valEl) {
+    if (pendingText) {
+      valEl.textContent = pendingText;
+      valEl.className = "shuttle-climate-val is-pending";
+    } else if (mode === "heat") {
+      valEl.textContent = `HEATING${Number.isFinite(d.setTemp) ? ` · ${d.setTemp}°C` : ""}`;
+      valEl.className = "shuttle-climate-val is-heat";
+    } else if (mode === "cool") {
+      valEl.textContent = `COOLING${Number.isFinite(d.setTemp) ? ` · ${d.setTemp}°C` : ""}`;
+      valEl.className = "shuttle-climate-val is-cool";
+    } else {
+      valEl.textContent = Number.isFinite(d.cabinTemp)
+        ? `${d.cabinTemp}°C · STANDBY`
+        : `STANDBY${Number.isFinite(d.setTemp) ? ` · SET ${d.setTemp}°C` : ""}`;
+      valEl.className = "shuttle-climate-val";
+    }
+  }
+  const svgEl = modal.querySelector(".shuttle-svg");
+  if (svgEl) {
+    svgEl.classList.toggle("is-heating-active", mode === "heat");
+    svgEl.classList.toggle("is-cooling-active", mode === "cool");
+  }
+  modal.querySelectorAll("[data-shuttle-climate]").forEach((btn) => {
+    const act = btn.dataset.shuttleClimate;
+    btn.classList.toggle("is-active", act === mode);
+  });
+}
 
 export function closeShuttleModal(immediate = false) {
   if (shuttleOpenTimer) {
     clearTimeout(shuttleOpenTimer);
     shuttleOpenTimer = null;
+  }
+  if (shuttlePollTimer) {
+    clearTimeout(shuttlePollTimer);
+    shuttlePollTimer = null;
   }
   const modal = $("#shuttle-modal");
   closeScreenWithRollup(modal, {
@@ -457,28 +499,56 @@ export function openShuttleModal(ev, triggerEl = null) {
     }
   }
 
+  syncShuttleClimateUi(modal, ev);
+
   modal.querySelectorAll("[data-shuttle-climate]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const action = btn.dataset.shuttleClimate;
       if (!action) return;
-      pulseClass(btn, "lcars-btn-ack");
-      const valEl = modal.querySelector("#shuttle-climate-val");
-      if (valEl) {
-        valEl.textContent = action === "heat" ? "HEATING · 22°C" : action === "cool" ? "COOLING · 16°C" : "STANDBY";
+      if (shuttlePollTimer) {
+        clearTimeout(shuttlePollTimer);
+        shuttlePollTimer = null;
       }
-      modal.querySelectorAll("[data-shuttle-climate]").forEach((b) => {
-        b.classList.toggle("is-active", b === btn && action !== "off");
-      });
+      pulseClass(btn, "lcars-btn-ack");
+      const pendingText = action === "heat" ? "STARTING HEAT…" : action === "cool" ? "STARTING COOL…" : "STOPPING…";
+      syncShuttleClimateUi(modal, ev, { pendingText });
+
       try {
         await fetch("/api/vehicles/climate", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ vehicle: ev.name, action }),
         });
-        setTimeout(() => loadVehicles(), 3500);
       } catch {
-        setTimeout(() => loadVehicles(), 2000);
+        // Poll will reconcile state
       }
+
+      let attempts = 0;
+      const pollConfirmation = async () => {
+        if (!$("#shuttle-modal") || $("#shuttle-modal").classList.contains("lcars-screen-closing")) return;
+        attempts += 1;
+        try {
+          const res = await fetch("/api/vehicles?refresh=1");
+          if (res.ok) {
+            const payload = await res.json();
+            const updated = (payload.evs || []).find((item) => item.name === ev.name);
+            if (updated) {
+              const confirmedMode = updated.details?.climateMode || "off";
+              if (confirmedMode === action || attempts >= 12) {
+                syncShuttleClimateUi(modal, updated);
+                loadVehicles();
+                return;
+              }
+            }
+          }
+        } catch {
+          // Retry until limit
+        }
+        if (attempts < 12) {
+          shuttlePollTimer = setTimeout(pollConfirmation, 5000);
+        }
+      };
+      shuttlePollTimer = setTimeout(pollConfirmation, 5000);
     });
   });
 
@@ -519,6 +589,13 @@ export async function loadVehicles() {
           ? '<span class="ev-badge locked">LOCKED</span>'
           : '<span class="ev-badge unplugged">LOCK ?</span>';
       const chargeBadge = ev.charging ? '<span class="ev-badge charging">CHARGING</span>' : "";
+      const cMode = ev.details?.climateMode;
+      const cTemp = Number.isFinite(ev.details?.setTemp) ? ` ${ev.details.setTemp}°` : "";
+      const climateBadge = cMode === "heat"
+        ? `<span class="ev-badge climate-heat">HEATING${cTemp}</span>`
+        : cMode === "cool"
+          ? `<span class="ev-badge climate-cool">COOLING${cTemp}</span>`
+          : "";
       const rangeText = Number.isFinite(ev.range) ? `${ev.range} MI` : "— MI";
       const cellsHtml = Array.from({ length: 20 }, (_, c) => {
         const isLit = c < litCount;
@@ -538,7 +615,7 @@ export async function loadVehicles() {
               </div>
             </div>
             <div class="ev-cells" aria-label="${escapeHtml(ev.name)} battery ${pct}%">${cellsHtml}</div>
-            <div class="ev-badges">${chargeBadge}${plugBadge}${lockBadge}</div>
+            <div class="ev-badges">${chargeBadge}${climateBadge}${plugBadge}${lockBadge}</div>
           </div>
         </div>
       `;

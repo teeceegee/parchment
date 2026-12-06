@@ -56,6 +56,12 @@ function projectEv(byId, cfg) {
         : rawZone.toUpperCase()
       : null;
 
+  const climateOn = haBoolState(byId, cfg.climateId) || climateEntity?.state === "auto";
+  const defrostOn = haBoolState(byId, cfg.defrostId);
+  const climateMode = climateOn || defrostOn
+    ? (setTemp !== null && setTemp < 19 && !defrostOn ? "cool" : "heat")
+    : "off";
+
   return {
     name: cfg.name,
     registry: cfg.registry,
@@ -75,10 +81,11 @@ function projectEv(byId, cfg) {
       estFastChargeMin: estFastChargeMin !== null ? Math.round(estFastChargeMin) : null,
       regenKwh: regenWh !== null ? Number((regenWh / 1000).toFixed(1)) : null,
       chargePortOpen: haBoolState(byId, cfg.chargePortId),
-      climateOn: haBoolState(byId, cfg.climateId) || climateEntity?.state === "auto",
+      climateOn,
+      climateMode,
       setTemp: setTemp !== null ? Number(setTemp.toFixed(1)) : null,
       cabinTemp: cabinTemp !== null ? Number(cabinTemp.toFixed(1)) : null,
-      defrostOn: haBoolState(byId, cfg.defrostId),
+      defrostOn,
       tireWarning: haBoolState(byId, cfg.tireWarnId),
       tiresPsi,
       openings,
@@ -87,18 +94,18 @@ function projectEv(byId, cfg) {
   };
 }
 
-export async function getVehiclesTelemetry() {
+export async function getVehiclesTelemetry(forceRefresh = false) {
   if (!isHomeAssistantConfigured()) {
     return { configured: false, error: "Home Assistant token not configured.", evs: [] };
   }
   return vehiclesCache.get(async () => {
-    const byId = await getHomeAssistantStates();
+    const byId = await getHomeAssistantStates({ force: forceRefresh });
     return {
       configured: true,
       generatedAt: new Date().toISOString(),
       evs: VEHICLES.map((cfg) => projectEv(byId, cfg)),
     };
-  });
+  }, { force: forceRefresh });
 }
 
 export function getCachedVehiclesFallback() {

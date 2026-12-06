@@ -217,7 +217,8 @@ export function createRequestHandler({ publicDir }) {
 
     if (url.pathname === "/api/vehicles") {
       try {
-        sendJson(response, 200, await getVehiclesTelemetry());
+        const forceRefresh = url.searchParams.get("refresh") === "1";
+        sendJson(response, 200, await getVehiclesTelemetry(forceRefresh));
       } catch (error) {
         sendJson(response, 200, {
           configured: true,

@@ -2552,6 +2552,36 @@ html.is-iphone .zen-frame-workspace {
   color: var(--lcars-sky);
 }
 
+.shuttle-climate-val.is-heat {
+  color: var(--lcars-coral);
+}
+
+.shuttle-climate-val.is-cool {
+  color: #66d9ff;
+}
+
+.shuttle-climate-val.is-pending {
+  color: var(--lcars-amber);
+}
+
+@keyframes shuttle-bussard-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(255, 80, 40, 0.45)); }
+  50% { filter: brightness(1.9) drop-shadow(0 0 14px #ff4422); }
+}
+
+@keyframes shuttle-grille-cool-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(51, 204, 255, 0.45)); }
+  50% { filter: brightness(2.0) drop-shadow(0 0 14px #33ccff); }
+}
+
+.shuttle-svg.is-heating-active .shuttle-bussard {
+  animation: shuttle-bussard-pulse 1.5s ease-in-out infinite;
+}
+
+.shuttle-svg.is-cooling-active .shuttle-warp-grille {
+  animation: shuttle-grille-cool-pulse 1.5s ease-in-out infinite;
+}
+
 .shuttle-climate-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

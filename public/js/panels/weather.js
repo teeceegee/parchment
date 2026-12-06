@@ -504,6 +504,8 @@ function wireWeatherDynamicEvents(modal, data) {
   requestAnimationFrame(() => fitWeatherGraphToBox(modal, data));
   modal.querySelector("#wx-reset-today")?.addEventListener("click", () => openWeatherModal(dateKey(new Date()), true));
   modal.querySelectorAll(".wx-day-row").forEach((row) => {
+    if (row.dataset.wxWired === "1") return;
+    row.dataset.wxWired = "1";
     row.addEventListener("click", () => {
       pulseClass(row, "lcars-btn-ack");
       openWeatherModal(row.dataset.wxDate, true);
@@ -533,6 +535,7 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
 
   let modal = $("#weather-modal");
   if (modal && inPlace) {
+    modal.classList.remove("lcars-screen-slidein");
     const leftEl = modal.querySelector("#weather-modal-left");
     const listEl = modal.querySelector("#wx-daily-list");
     const datePill = modal.querySelector("#wx-modal-date-pill");
@@ -543,7 +546,16 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
       leftEl.innerHTML = buildWeatherLeftHtml(data);
       pulseClass(leftEl, "lcars-wx-switch");
     }
-    if (listEl) listEl.innerHTML = buildWeatherDailyRowsHtml(data);
+    if (listEl) {
+      const existingRows = listEl.querySelectorAll(".wx-day-row");
+      if (existingRows.length) {
+        existingRows.forEach((btn) => {
+          btn.classList.toggle("is-selected", btn.dataset.wxDate === data.date);
+        });
+      } else {
+        listEl.innerHTML = buildWeatherDailyRowsHtml(data);
+      }
+    }
     if (datePill) datePill.textContent = activeDatePillText(data);
     if (condPill) condPill.textContent = heroCondition.toUpperCase();
     wireWeatherDynamicEvents(modal, data);

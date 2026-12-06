@@ -2,6 +2,8 @@ import { $, escapeHtml, pulseClass } from "../core/dom.js";
 
 const COMMUTE_ROTATE_MS = 30000;
 
+const WALK_TO_STATION_MINS = 10;
+
 const transportState = {
   initialized: false,
   prevOrder: [],

@@ -1,5 +1,13 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 
+const HOME_CONTROL_SCRIPTS = [
+  { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
+  { id: "script.living_room_calm", label: "LIVING ROOM", accent: "var(--lcars-lilac)" },
+  { id: "script.cabinets_dim", label: "KITCHEN", accent: "var(--lcars-sky)" },
+];
+
+const EXTRA_HOME_ROOM_IDS = new Set(["office", "study"]);
+
 const homeControlsState = {
   rooms: [],
   boilerHeating: false,
@@ -266,5 +274,3 @@ export async function loadHomeControls(animateOnFirst = true) {
     }
   }
 }
-
-let latestVehicles = [];

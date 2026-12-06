@@ -8,7 +8,10 @@ const eventPattern = /\b(concert|gig|cinema|film|movie|theatre|theater|show|fest
 function rangeForState() {
   const base = startOfDay(new Date());
   base.setDate(base.getDate() + state.offset);
-  if (state.view === "appointments" || state.view === "events") {
+  if (state.view === "events") {
+    return { start: base, end: null };
+  }
+  if (state.view === "appointments") {
     const end = new Date(base);
     end.setDate(end.getDate() + 31);
     return { start: base, end };
@@ -34,7 +37,9 @@ export function weatherDateForState() {
 
 function renderHeading(range) {
   const summary = state.view === "appointments" || state.view === "events";
-  const label = summary
+  const label = state.view === "events"
+    ? "ALL UPCOMING"
+    : state.view === "appointments"
     ? "NEXT 30 DAYS"
     : state.view === "month"
     ? "MONTH"
@@ -111,10 +116,11 @@ function eventSearchText(item) {
 function renderUpcomingEvents(events, kind) {
   const container = $("#events");
   if (!events.length) {
-    container.innerHTML = `<div class="empty">No ${kind === "appointments" ? "appointments" : "booked events"} in the next 30 days.</div>`;
+    container.innerHTML = `<div class="empty">${kind === "appointments" ? "No appointments in the next 30 days." : "No upcoming booked events."}</div>`;
     applyEventsTransition(container);
     return;
   }
+  const currentYear = new Date().getFullYear();
   let previousDay = "";
   let itemIdx = 0;
   container.innerHTML = events.map((item) => {
@@ -122,8 +128,11 @@ function renderUpcomingEvents(events, kind) {
     const end = new Date(item.end);
     const location = item.location ? `<p class="event-meta">${escapeHtml(item.location)}</p>` : "";
     const dayKey = dateKey(start);
+    const headingOpts = start.getFullYear() !== currentYear
+      ? { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+      : { weekday: "long", day: "numeric", month: "long" };
     const dayHeading = dayKey !== previousDay
-      ? `<h3 class="event-day-heading" style="--item-i:${itemIdx++}">${formatDate(start, { weekday: "long", day: "numeric", month: "long" })}</h3>`
+      ? `<h3 class="event-day-heading" style="--item-i:${itemIdx++}">${formatDate(start, headingOpts)}</h3>`
       : "";
     previousDay = dayKey;
     return `${dayHeading}<article class="event" style="--event-colour:${escapeHtml(item.colour)};--item-i:${itemIdx++}">
@@ -269,7 +278,9 @@ export async function loadCalendar() {
   $("#status").textContent = "Updating…";
   onCalendarDateChange?.();
   try {
-    const query = new URLSearchParams({ from: range.start.toISOString(), to: range.end.toISOString() });
+    const params = { from: range.start.toISOString() };
+    if (range.end) params.to = range.end.toISOString();
+    const query = new URLSearchParams(params);
     const response = await fetch(`/api/calendar?${query}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();

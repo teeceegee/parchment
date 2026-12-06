@@ -1,0 +1,105 @@
+@font-face {
+  font-family: "Antonio";
+  src: url("/fonts/antonio-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --font-display: "Antonio", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --bg: #000000;
+  --surface: #0b0d14;
+  --surface-hi: #131724;
+  --surface-card: #101420;
+  --ink: #f4efe6;
+  --ink-muted: #9aa3b2;
+  --divider: #1f2536;
+  --line: #222a3d;
+
+  /* Authentic Okuda LCARS palette */
+  --lcars-amber: #ff9933;
+  --lcars-peach: #ffcc99;
+  --lcars-lilac: #cc99cc;
+  --lcars-blue: #9999ff;
+  --lcars-sky: #99ccff;
+  --lcars-coral: #cc6666;
+  --lcars-gold: #ffaa44;
+
+  --rail-w: clamp(52px, 4.4vw, 76px);
+  --rule-h: 12px;
+  --bar-h: clamp(24px, 3vh, 30px);
+  --elbow-r: 32px;
+  --gap: 5px;
+  --panel-bar-h: 18px;
+
+  --top-clearance: clamp(4px, 1vh, 12px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+button {
+  font: inherit;
+}
+
+.ios-top-tint {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: env(safe-area-inset-top, 0px);
+  background: #000000;
+  pointer-events: none;
+}
+
+/* Master LCARS Viewport */
+.lcars-viewport {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 1.8vw calc(10px + env(safe-area-inset-bottom, 0px)) 1.8vw;
+}
+
+.lcars-frame {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) var(--bar-h);
+  column-gap: 0;
+  row-gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+
+/* Palette helpers */
+.seg-amber { background: var(--lcars-amber); }
+.seg-peach { background: var(--lcars-peach); }
+.seg-lilac { background: var(--lcars-lilac); }
+.seg-blue { background: var(--lcars-blue); }
+.seg-sky { background: var(--lcars-sky); }
+.seg-coral { background: var(--lcars-coral); }
+.seg-gold { background: var(--lcars-gold); }
+
+.seg-amber-text { color: var(--lcars-amber); }
+.seg-peach-text { color: var(--lcars-peach); }
+.seg-lilac-text { color: var(--lcars-lilac); }
+.seg-coral-text { color: var(--lcars-coral); }
+.seg-sky-text { color: var(--lcars-sky); }
+.seg-blue-text { color: var(--lcars-blue); }
+

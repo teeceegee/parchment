@@ -1,0 +1,241 @@
+/* Okuda Telemetry Cascade Animations (matched to FireTV) */
+@keyframes lcars-ack-pill {
+  0% { background: #ffffff; color: #000; }
+  45% { background: var(--lcars-amber); color: #000; }
+  100% { background: rgba(255, 255, 255, 0.08); }
+}
+
+@keyframes lcars-rail-pulse {
+  0% { filter: brightness(1.45); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes lcars-bar-sweep {
+  0% { filter: brightness(1.38); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes lcars-snap-in {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lcars-wipe-right {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lcars-tile-cascade {
+  0% { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lcars-rain-fill {
+  0% { transform: scaleX(0); opacity: 0.4; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes lcars-cell-ignite {
+  0% { opacity: 0.15; transform: scaleY(0.5); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+.period-pill.lcars-ack {
+  animation: lcars-ack-pill 220ms steps(3, end);
+}
+
+.rail-block.lcars-pulse {
+  animation: lcars-rail-pulse 260ms ease-out;
+}
+
+.panel-lozenge.lcars-sweep {
+  animation: lcars-bar-sweep 240ms ease-out;
+}
+
+.events.lcars-enter .event,
+.events.lcars-enter .event-day-heading {
+  animation: lcars-tile-cascade 145ms steps(3, end) calc(24ms + var(--item-i, 0) * 28ms) both;
+}
+
+.events.lcars-enter .empty {
+  animation: lcars-snap-in 160ms ease-out both;
+}
+
+.weather-content.lcars-enter .current-weather > :not(.weather-stats) {
+  animation: lcars-snap-in 150ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.weather-content.lcars-enter .weather-stats {
+  animation: lcars-wipe-right 210ms cubic-bezier(0.2, 0.85, 0.3, 1) 45ms both;
+}
+
+.weather-content.lcars-enter .weather-hour {
+  animation: lcars-tile-cascade 150ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(55ms + var(--tile-i, 0) * 38ms) both;
+}
+
+.weather-content.lcars-enter .rain-bar,
+.weather-content.lcars-enter .wind-bar {
+  transform-origin: left center;
+  animation: lcars-rain-fill 180ms ease-out calc(115ms + var(--tile-i, 0) * 38ms) both;
+}
+
+.driving-body.lcars-enter .driving-row:not(.delayed-flash) {
+  animation: lcars-tile-cascade 165ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(35ms + var(--row-i, 0) * 45ms) both;
+}
+
+.ev-body.lcars-enter .ev-card {
+  animation: lcars-tile-cascade 165ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(35ms + var(--ev-i, 0) * 45ms) both;
+}
+
+.ev-body.lcars-enter .ev-cell.lit {
+  animation: lcars-cell-ignite 140ms ease-out calc(90ms + var(--cell-i, 0) * 14ms) both;
+}
+
+
+/* =========================================================================
+   AUTHENTIC TNG OKUDA LCARS STEPPED TRANSITIONS (8-12 FPS POSTERIZED WIPES)
+   ========================================================================= */
+
+@keyframes lcars-tng-btn-strobe {
+  0% { background: #ffffff; color: #000000; border-color: #ffffff; }
+  50% { background: #000000; color: var(--lcars-amber); border-color: var(--lcars-amber); }
+  100% { background: var(--lcars-amber); color: #000000; border-color: var(--lcars-amber); }
+}
+
+@keyframes lcars-tng-wipe-right {
+  0% { clip-path: inset(0 100% 0 0); opacity: 0.35; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes lcars-tng-shift-next {
+  0% { clip-path: inset(0 0 0 100%); transform: translateX(14px); }
+  100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+}
+
+@keyframes lcars-tng-shift-prev {
+  0% { clip-path: inset(0 100% 0 0); transform: translateX(-14px); }
+  100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+}
+
+@keyframes lcars-tng-wipe-down {
+  0% { clip-path: inset(0 0 100% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lcars-tng-bank-ignite {
+  0% { opacity: 0; background: rgba(255, 153, 51, 0.22); }
+  50% { opacity: 1; background: rgba(255, 204, 153, 0.14); }
+  100% { opacity: 1; background: transparent; }
+}
+
+@keyframes lcars-tng-rule-flash {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.85); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes lcars-tng-frame-open {
+  0% { clip-path: inset(48% 0 48% 0); opacity: 0.4; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes lcars-tng-frame-close {
+  0% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(49% 0 49% 0); opacity: 0; }
+}
+
+@keyframes lcars-tng-backdrop-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.view-button.lcars-btn-ack,
+.iphone-tab.lcars-btn-ack {
+  animation: lcars-tng-btn-strobe 150ms steps(2, end);
+}
+
+#heading.lcars-wipe-in {
+  animation: lcars-tng-wipe-right 155ms steps(4, end) both;
+}
+
+.lcars-sub-rule.lcars-rule-strobe .rule-seg:nth-child(1) { animation: lcars-tng-rule-flash 120ms steps(2, end) 0ms; }
+.lcars-sub-rule.lcars-rule-strobe .rule-seg:nth-child(2) { animation: lcars-tng-rule-flash 120ms steps(2, end) 28ms; }
+.lcars-sub-rule.lcars-rule-strobe .rule-seg:nth-child(3) { animation: lcars-tng-rule-flash 120ms steps(2, end) 56ms; }
+.lcars-sub-rule.lcars-rule-strobe .rule-seg:nth-child(4) { animation: lcars-tng-rule-flash 120ms steps(2, end) 84ms; }
+
+/* Calendar Mode & Directional Swipe Wipes */
+.events.lcars-mode-wipe {
+  animation: lcars-tng-wipe-right 175ms steps(5, end) both;
+}
+
+.events.lcars-dir-next {
+  animation: lcars-tng-shift-next 185ms steps(5, end) both;
+}
+
+.events.lcars-dir-prev {
+  animation: lcars-tng-shift-prev 185ms steps(5, end) both;
+}
+
+/* Month 7x6 Matrix Row-Bank Ignition */
+.events.lcars-enter .month-grid {
+  animation: lcars-tng-wipe-right 150ms steps(4, end) both;
+}
+
+.events.lcars-enter .weekday-row {
+  animation: lcars-tng-rule-flash 130ms steps(2, end) 20ms both;
+}
+
+.events.lcars-enter .month-day {
+  animation: lcars-tng-bank-ignite 115ms steps(2, end) calc(35ms + var(--row-i, 0) * 26ms) both;
+}
+
+/* Commute Slide Rotation (Transport <-> Driving) */
+.commute-slide.lcars-enter {
+  animation: lcars-tng-wipe-down 175ms steps(4, end) both;
+}
+
+/* iPhone PADD Tab Module Wipe */
+html.is-iphone .panel.lcars-enter,
+html.is-iphone .side-panel.lcars-enter {
+  animation: lcars-tng-wipe-right 180ms steps(5, end) both;
+}
+
+/* Modal Frame Power-Up & Bus Collapse (Zen, Shuttle Bay, Route Map) */
+.zen-modal:not([hidden]),
+.shuttle-modal,
+.route-map-modal {
+  animation: lcars-tng-backdrop-in 110ms steps(3, end) both;
+}
+
+.zen-lcars-frame,
+.zen-lcars-frame.lcars-frame-poweron,
+.shuttle-lcars-frame,
+.route-map-modal > .route-map-header,
+.route-map-modal > .route-map-canvas-wrap {
+  animation: lcars-tng-frame-open 210ms steps(5, end) both;
+}
+
+.zen-modal.lcars-modal-closing .zen-lcars-frame,
+.shuttle-modal.lcars-modal-closing .shuttle-lcars-frame,
+.route-map-modal.lcars-modal-closing {
+  animation: lcars-tng-frame-close 150ms steps(4, end) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-button.lcars-btn-ack,
+  .iphone-tab.lcars-btn-ack,
+  #heading.lcars-wipe-in,
+  .events.lcars-mode-wipe,
+  .events.lcars-dir-next,
+  .events.lcars-dir-prev,
+  .events.lcars-enter .month-grid,
+  .events.lcars-enter .month-day,
+  .commute-slide.lcars-enter,
+  html.is-iphone .panel.lcars-enter,
+  html.is-iphone .side-panel.lcars-enter,
+  .zen-lcars-frame,
+  .shuttle-lcars-frame {
+    animation: none !important;
+  }
+}
+

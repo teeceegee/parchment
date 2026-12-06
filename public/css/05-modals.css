@@ -1,0 +1,1647 @@
+/* Fullscreen LCARS Route Map Modal */
+.route-map-modal {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 14px;
+  gap: 10px;
+}
+
+.route-map-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.route-map-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.route-map-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.route-delay-pill {
+  background: #ff3b3b;
+  color: #000;
+  font-weight: 900;
+}
+
+.route-map-close {
+  height: 28px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lcars-amber);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.route-map-close:hover {
+  background: var(--lcars-peach);
+}
+
+.route-map-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--lcars-coral);
+  background: #0b0d14;
+}
+
+.route-map-canvas {
+  width: 100%;
+  height: 100%;
+  background: #0b0d14;
+}
+
+.route-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.route-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.route-map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-map-summary {
+  color: var(--lcars-peach);
+  text-align: right;
+}
+
+/* Custom LCARS Leaflet Pins */
+.lcars-map-pin,
+.lcars-delay-pin {
+  background: transparent;
+  border: 0;
+  width: auto !important;
+  height: auto !important;
+}
+
+.lcars-map-pin span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.lcars-map-pin.home span {
+  background: var(--lcars-sky);
+  color: #000;
+  border: 2px solid #000;
+}
+
+.lcars-map-pin.dest span {
+  background: var(--lcars-amber);
+  color: #000;
+  border: 2px solid #000;
+}
+
+.lcars-delay-pin span {
+  display: inline-block;
+  transform: translate(-50%, -120%);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.lcars-delay-pin.minor span {
+  background: #ffaa44;
+  color: #000;
+}
+
+.lcars-delay-pin.moderate span {
+  background: #ff6b1a;
+  color: #000;
+}
+
+.lcars-delay-pin.major span {
+  background: #ff3b3b;
+  color: #fff;
+}
+
+.leaflet-control-zoom a {
+  background: #131724 !important;
+  color: var(--lcars-peach) !important;
+  border-color: #2b364c !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--lcars-amber) !important;
+  color: #000 !important;
+}
+
+
+/* Fullscreen Modals */
+.warning-viewer {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 24px;
+  cursor: pointer;
+}
+
+.warning-box {
+  width: min(540px, 94%);
+  padding: 24px;
+  border-top: 6px solid var(--warning-colour, var(--lcars-coral));
+  border-radius: 12px;
+  background: var(--surface-hi);
+  color: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.warning-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  color: var(--lcars-coral);
+  text-transform: uppercase;
+}
+
+
+/* Full-Screen TNG Shuttle Bay Modal */
+.shuttle-modal {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  background: #000000;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.shuttle-lcars-frame {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) var(--bar-h);
+  column-gap: 0;
+  row-gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+
+.shuttle-lcars-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 0;
+  min-width: 0;
+}
+
+.shuttle-lcars-header .route-map-header {
+  padding-left: calc(var(--elbow-r) + 8px);
+}
+
+.shuttle-rail-block {
+  flex: 1 1 0;
+  min-height: 38px;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 6px;
+}
+
+.shuttle-rail-block span {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #000000;
+  writing-mode: horizontal-tb;
+  text-align: right;
+  line-height: 1;
+}
+
+.shuttle-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 10px;
+  padding-left: var(--gap);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shuttle-left-col,
+.shuttle-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.shuttle-hero-panel {
+  flex: 1 1 auto;
+}
+
+.shuttle-right-col .lcars-bracket {
+  flex: 0 0 auto;
+}
+
+.shuttle-right-col .shuttle-scan-card {
+  flex: 1 1 0;
+  min-height: 170px;
+  min-width: 0;
+}
+
+.shuttle-scan-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(153, 153, 255, 0.28);
+  background: #070b14;
+}
+
+.shuttle-scan-map {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.shuttle-scan-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 440;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 32%, rgba(153, 204, 255, 0.08) 33%, transparent 34%),
+    radial-gradient(circle at 50% 50%, transparent 64%, rgba(153, 204, 255, 0.06) 65%, transparent 66%),
+    linear-gradient(rgba(153, 204, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(153, 204, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+}
+
+.shuttle-scan-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  z-index: 450;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(153, 204, 255, 0.05) 45%,
+    rgba(153, 204, 255, 0.28) 88%,
+    rgba(153, 204, 255, 0.55) 98%,
+    transparent 100%
+  );
+  animation: lcars-scan-sweep 4.2s linear infinite;
+}
+
+@keyframes lcars-scan-sweep {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(400%); }
+}
+
+.shuttle-scan-coords {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(153, 204, 255, 0.45);
+  color: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.shuttle-scan-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.shuttle-beacon-wrap {
+  position: relative;
+}
+
+.shuttle-beacon-dot {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--lcars-amber);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px rgba(255, 153, 51, 0.95);
+}
+
+@keyframes shuttle-beacon-pulse {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.shuttle-beacon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--lcars-sky);
+  animation: shuttle-beacon-pulse 1.8s ease-out infinite;
+}
+
+.shuttle-beacon-tag {
+  position: absolute;
+  left: 22px;
+  top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--lcars-amber);
+  color: var(--lcars-peach);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Pure Okuda LCARS Sweeping C-Bracket Section with Pill End-Caps */
+.lcars-bracket {
+  --bracket-color: var(--lcars-amber);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  background: #000000;
+  border-left: 14px solid var(--bracket-color);
+  border-top: 8px solid var(--bracket-color);
+  border-bottom: 8px solid var(--bracket-color);
+  border-radius: 22px 0 0 22px;
+  margin-right: 6px;
+  padding: 8px 6px 10px 14px;
+}
+
+.lcars-bracket::before,
+.lcars-bracket::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  width: 10px;
+  height: 8px;
+  background: var(--bracket-color);
+  border-radius: 0 999px 999px 0;
+  pointer-events: none;
+}
+
+.lcars-bracket::before {
+  top: -8px;
+}
+
+.lcars-bracket::after {
+  bottom: -8px;
+}
+
+.lcars-bracket.bracket-sky { --bracket-color: var(--lcars-sky); }
+.lcars-bracket.bracket-blue { --bracket-color: var(--lcars-blue); }
+.lcars-bracket.bracket-amber { --bracket-color: var(--lcars-amber); }
+.lcars-bracket.bracket-peach { --bracket-color: var(--lcars-peach); }
+.lcars-bracket.bracket-lilac { --bracket-color: var(--lcars-lilac); }
+
+.lcars-bracket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.lcars-head-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.88rem, 1.05vw, 1.08rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--bracket-color);
+  text-transform: uppercase;
+}
+
+.lcars-head-pill {
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #000000;
+  text-transform: uppercase;
+}
+
+.shuttle-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  padding: 4px 8px 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.shuttle-svg {
+  width: 100%;
+  max-height: 46vh;
+  height: auto;
+  display: block;
+}
+
+@keyframes shuttle-warp-pulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(102, 217, 255, 0.85)); }
+  50% { filter: drop-shadow(0 0 2px rgba(102, 217, 255, 0.35)); }
+}
+
+.shuttle-svg.is-charging .shuttle-warp-grille {
+  animation: shuttle-warp-pulse 1.5s ease-in-out infinite;
+}
+
+.shuttle-hero-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.shuttle-hero-status .ev-badge {
+  font-size: 0.82rem;
+  padding: 3px 12px;
+}
+
+.shuttle-propulsion-card {
+  flex: 0 0 auto;
+}
+
+.shuttle-propulsion-layout {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* LCARS Twin Vertical Battery Bar Gauge */
+.lcars-twin-gauge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px 6px;
+  background: repeating-linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.08) 0 1px,
+    transparent 1px 20px
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.lcars-twin-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lcars-twin-well {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 70px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: flex-end;
+}
+
+.lcars-twin-fill {
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.45) 0 2px,
+    transparent 2px 14px
+  );
+}
+
+.lcars-twin-lbl {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--lcars-peach);
+  letter-spacing: 0.06em;
+}
+
+.shuttle-propulsion-data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shuttle-power-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.shuttle-big-pct {
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  color: var(--lcars-peach);
+  line-height: 1;
+}
+
+.shuttle-big-range {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+  font-weight: 800;
+  color: var(--lcars-sky);
+}
+
+.shuttle-cells {
+  height: 16px;
+}
+
+.shuttle-power-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lcars-block-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #0b0d14;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+.lcars-block-k {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #000000;
+}
+
+.lcars-block-v {
+  padding: 4px 8px 6px;
+  font-size: clamp(0.95rem, 1.15vw, 1.14rem);
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solid LCARS Data-Block Rows */
+.shuttle-lcars-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1 1 auto;
+  gap: 6px;
+}
+
+.lcars-row-pair {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+  font-family: var(--font-display);
+}
+
+.lcars-row-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 5px 10px;
+  border-radius: 999px 0 0 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #000000;
+}
+
+.lcars-row-val {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 5px 12px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  font-weight: 800;
+  color: var(--lcars-peach);
+  font-variant-numeric: tabular-nums;
+}
+
+.lcars-row-val.is-alert {
+  background: rgba(255, 59, 59, 0.22);
+  color: #ff6b6b;
+}
+
+/* LCARS Tyre Pressure Bar Gauge */
+.lcars-tyre-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.lcars-tyre-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--lcars-lilac);
+}
+
+.lcars-tyre-gauge {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 2px solid var(--lcars-lilac);
+  border-bottom: 2px solid var(--lcars-lilac);
+}
+
+.lcars-gauge-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 2px 0 32px;
+  text-align: right;
+}
+
+.lcars-tyre-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lcars-tyre-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-display);
+}
+
+.lcars-tyre-well {
+  width: 100%;
+  height: 76px;
+  background: repeating-linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.08) 0 1px,
+    rgba(255, 255, 255, 0.02) 1px 19px
+  );
+  display: flex;
+  align-items: flex-end;
+  padding: 0 4px;
+}
+
+.lcars-tyre-fill {
+  width: 100%;
+  background: repeating-linear-gradient(
+    to top,
+    var(--lcars-sky) 0 4px,
+    #000000 4px 6px
+  );
+}
+
+.lcars-tyre-col.warn .lcars-tyre-fill {
+  background: repeating-linear-gradient(to top, var(--lcars-amber) 0 4px, #000000 4px 6px);
+}
+
+.lcars-tyre-col.alert .lcars-tyre-fill {
+  background: repeating-linear-gradient(to top, #ff4d4d 0 4px, #000000 4px 6px);
+}
+
+.lcars-tyre-psi {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--lcars-sky);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lcars-tyre-pos {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #000000;
+  background: var(--lcars-lilac);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.lcars-tyre-nominal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 2px solid var(--lcars-lilac);
+  border-bottom: 2px solid var(--lcars-lilac);
+}
+
+.lcars-tyre-nominal-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  height: 14px;
+}
+
+.lcars-tyre-nominal-bars span {
+  border-radius: 3px;
+}
+
+.lcars-tyre-status {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--lcars-sky);
+  text-align: center;
+}
+
+.lcars-tyre-status.is-alert {
+  color: #ff5c5c;
+}
+
+
+/* LCARS Zen Frame Modal */
+.zen-modal[hidden] {
+  display: none;
+}
+
+.zen-modal {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 2.4vw calc(14px + env(safe-area-inset-bottom, 0px)) 2.4vw;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.zen-lcars-frame {
+  width: min(1320px, 100%);
+  height: min(880px, 100%);
+  padding: 10px;
+  border-radius: 38px 16px 16px 28px;
+  background: #000;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 153, 51, 0.28);
+}
+
+.zen-top-bar {
+  height: clamp(44px, 5.2vh, 54px);
+}
+
+.zen-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.zen-modal-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex: 0 0 auto;
+}
+
+.zen-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--lcars-amber);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zen-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.zen-modal-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 16px;
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.zen-modal-pill:hover,
+.zen-modal-pill:focus-visible {
+  filter: brightness(1.14);
+  transform: scale(1.03);
+  outline: none;
+}
+
+.zen-frame-workspace {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 0 6px 12px;
+}
+
+#zen-iframe {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 153, 51, 0.28);
+  border-radius: 14px;
+  background: #070504;
+}
+
+html.is-iphone .zen-modal {
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
+}
+
+html.is-iphone .zen-lcars-frame {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+html.is-iphone .zen-top-bar {
+  flex-direction: row;
+  align-items: center;
+  height: auto;
+  padding-left: 0;
+}
+
+html.is-iphone .zen-modal-icon {
+  width: 24px;
+  height: 24px;
+}
+
+html.is-iphone .zen-modal-title {
+  font-size: 1rem;
+}
+
+html.is-iphone .zen-modal-pill {
+  padding: 5px 11px;
+  font-size: 0.78rem;
+}
+
+html.is-iphone .zen-frame-workspace {
+  padding: 6px 0 0 0;
+}
+
+
+/* =========================================================================
+   CLICKABLE WEATHER CARD & FULL-SCREEN LCARS METEOROLOGICAL ARRAY MODAL
+   ========================================================================= */
+
+.weather-card {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.weather-card h2::after {
+  content: " ▸";
+  font-size: 0.78em;
+  color: var(--lcars-sky);
+  opacity: 0.8;
+}
+
+.weather-card:hover,
+.weather-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(153, 204, 255, 0.45);
+}
+
+.wx-elbow-top {
+  background: var(--lcars-sky);
+}
+
+.wx-elbow-top::after {
+  background: radial-gradient(
+    circle at 100% 0%,
+    transparent var(--elbow-r),
+    var(--lcars-sky) calc(var(--elbow-r) + 0.6px)
+  );
+}
+
+.weather-modal-body {
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.weather-modal-left,
+.weather-modal-right {
+  min-height: 0;
+  min-width: 0;
+  gap: 8px;
+}
+
+.weather-modal-left.lcars-wx-switch {
+  animation: lcars-tng-wipe-right 165ms steps(4, end) both;
+}
+
+.wx-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-today-pill,
+.wx-radar-play {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--lcars-amber);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.wx-radar-play {
+  background: rgba(153, 204, 255, 0.18);
+  color: var(--lcars-sky);
+  border: 1px solid rgba(153, 204, 255, 0.45);
+}
+
+.wx-radar-play.is-playing,
+.wx-radar-play:hover {
+  background: var(--lcars-sky);
+  color: #000;
+}
+
+.wx-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(204, 102, 102, 0.18);
+  border: 1px solid var(--lcars-coral);
+}
+
+.wx-warning-banner span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lcars-coral);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wx-warning-banner p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+/* Top-Left: Side-by-side Hero + 6 Sensor Matrix */
+.wx-atmo-card {
+  flex: 0 0 auto;
+}
+
+.wx-atmo-split {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.wx-hero-cluster {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px 6px 4px;
+  border-right: 2px solid rgba(153, 204, 255, 0.2);
+  min-width: 168px;
+}
+
+.wx-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wx-hero-icon .weather-icon {
+  width: 62px;
+  height: 62px;
+}
+
+.wx-hero-temp {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 4.4vw, 4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--lcars-sky);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-hero-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wx-hero-sub strong {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  letter-spacing: 0.06em;
+  color: var(--lcars-amber);
+}
+
+.wx-hero-sub span {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.wx-sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wx-sensor-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--surface-card);
+  border: 1px solid rgba(153, 204, 255, 0.16);
+}
+
+.wx-sensor-label {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.wx-sensor-val {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-sensor-sub {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--lcars-peach);
+}
+
+.wx-mini-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.wx-mini-cell {
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(153, 204, 255, 0.14);
+}
+
+.wx-mini-cell.lit {
+  background: var(--lcars-sky);
+}
+
+/* Bottom-Left: Full-Height 24-Hour Temperature & Precipitation SVG Graph */
+.wx-chrono-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wx-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wx-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.wx-leg-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.wx-leg-swatch.amber { background: var(--lcars-amber); }
+.wx-leg-swatch.peach { background: var(--lcars-peach); }
+.wx-leg-swatch.sky { background: var(--lcars-sky); height: 8px; width: 8px; }
+
+.wx-chart-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 153, 51, 0.2);
+  padding: 4px 6px 2px;
+  display: flex;
+}
+
+.wx-temp-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wx-svg-axis {
+  fill: #9aa3b2;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wx-svg-time {
+  fill: #9aa3b2;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wx-svg-val {
+  fill: #f4efe6;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wx-svg-val.hi { fill: #ffcc99; font-size: 14px; }
+.wx-svg-val.lo { fill: #99ccff; font-size: 14px; }
+
+.wx-svg-pop {
+  fill: #99ccff;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Right Column: Top Doppler Radar + Bottom 10-Day Outlook */
+.weather-modal-right .wx-radar-card {
+  flex: 1 1 0;
+  min-height: 165px;
+  min-width: 0;
+}
+
+.wx-radar-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.weather-modal-right .wx-outlook-card {
+  flex: 1.18 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wx-daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 0;
+  min-height: 0;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.wx-day-row {
+  display: grid;
+  grid-template-columns: 62px 54px 28px minmax(46px, 1fr) 28px 50px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(204, 153, 204, 0.22);
+  background: var(--surface-card);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  animation: lcars-tng-bank-ignite 110ms steps(2, end) calc(20ms + var(--row-i, 0) * 18ms) both;
+}
+
+.wx-day-row:hover,
+.wx-day-row:focus-visible {
+  border-color: var(--lcars-lilac);
+  background: rgba(204, 153, 204, 0.14);
+  outline: none;
+}
+
+.wx-day-row.active {
+  border-color: var(--lcars-sky);
+  background: rgba(153, 204, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(153, 204, 255, 0.35);
+}
+
+.wx-day-row.lcars-btn-ack {
+  animation: lcars-tng-btn-strobe 150ms steps(2, end);
+}
+
+.wx-day-name {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--lcars-peach);
+}
+
+.wx-day-row.active .wx-day-name {
+  color: var(--lcars-sky);
+}
+
+.wx-day-cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-day-cond .weather-icon-small {
+  width: 20px;
+  height: 20px;
+}
+
+.wx-day-pop {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.wx-day-pop.wet {
+  color: var(--lcars-sky);
+  font-weight: 800;
+}
+
+.wx-day-min,
+.wx-day-max {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.wx-day-min { color: var(--ink-muted); }
+.wx-day-max { color: var(--lcars-amber); }
+
+.wx-temp-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.wx-temp-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lcars-sky), var(--lcars-amber));
+}
+
+.wx-day-wind {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.wx-svg-rain-axis {
+  fill: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-dry {
+  fill: rgba(153, 204, 255, 0.55);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.wx-leg-dashed {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.5px dashed #e0b3ff;
+}
+
+.wx-ice-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(102, 224, 255, 0.2);
+  border: 1px solid #66e0ff;
+  color: #66e0ff;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wx-svg-solar {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.wx-svg-ice-lbl {
+  fill: #66e0ff;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-flake {
+  fill: #66e0ff;
+  font-size: 11px;
+}
+
+.wx-svg-wind-axis {
+  fill: var(--lcars-amber);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-rain-axis {
+  font-size: 10px;
+}
+
+.wx-leg-pill {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.wx-leg-pill.rain {
+  background: linear-gradient(90deg, #264d73, #59aaf2, #99ddff);
+}
+
+.wx-leg-pill.wind {
+  background: linear-gradient(90deg, #663d14, #ff9933, #ffcc66);
+}
+
+.wx-val-with-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-vec-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: rgba(153, 204, 255, 0.14);
+  border: 1px solid rgba(153, 204, 255, 0.4);
+  color: var(--lcars-sky);
+}
+
+.wx-vec-badge.trend-rising {
+  background: rgba(153, 204, 255, 0.18);
+  border-color: var(--lcars-sky);
+  color: var(--lcars-sky);
+}
+
+.wx-vec-badge.trend-falling {
+  background: rgba(204, 102, 102, 0.22);
+  border-color: var(--lcars-coral);
+  color: var(--lcars-coral);
+}
+
+.wx-vec-badge.trend-steady {
+  background: rgba(255, 204, 153, 0.14);
+  border-color: rgba(255, 204, 153, 0.45);
+  color: var(--lcars-peach);
+}
+
+.wx-vec-badge.wind-dir {
+  background: rgba(255, 153, 51, 0.16);
+  border-color: rgba(255, 153, 51, 0.5);
+  color: var(--lcars-amber);
+}
+
+/* Visual LCARS Instrument Gauges in Atmospheric Telemetry */
+.wx-cell-dial {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 6px 9px;
+}
+
+.wx-gauge-svg {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: block;
+}
+
+.wx-baro-svg {
+  width: 50px;
+  height: 42px;
+  flex: 0 0 50px;
+}
+
+.wx-dial-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wx-sensor-val small {
+  font-size: 0.72em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.wx-sub-lilac {
+  color: var(--lcars-lilac);
+}
+
+.wx-cell-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 9px;
+}
+
+.wx-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wx-bar-stat {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wx-bar-stat span {
+  color: var(--lcars-peach);
+  font-size: 0.86em;
+}
+
+.wx-wide-gauge {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.wx-solar-svg {
+  height: 28px;
+}

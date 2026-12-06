@@ -85,6 +85,8 @@ let weatherModalKeyHandler = null;
 let weatherRadarMap = null;
 let weatherRadarLayer = null;
 let weatherRadarTimer = null;
+let weatherOpenTimer = null;
+let weatherUnrollTimer = null;
 
 function stopWeatherRadarLoop() {
   if (weatherRadarTimer) {
@@ -104,27 +106,42 @@ function destroyWeatherRadarMap() {
 
 export function closeWeatherModal(immediate = false) {
   const modal = $("#weather-modal");
+  if (weatherOpenTimer) {
+    clearTimeout(weatherOpenTimer);
+    weatherOpenTimer = null;
+  }
   if (weatherModalKeyHandler) {
     document.removeEventListener("keydown", weatherModalKeyHandler);
     weatherModalKeyHandler = null;
   }
   if (!modal) {
+    document.documentElement.classList.remove("lcars-cards-rollup");
     destroyWeatherRadarMap();
     return;
   }
   if (immediate === true) {
+    document.documentElement.classList.remove("lcars-cards-rollup");
     destroyWeatherRadarMap();
     modal.remove();
-    syncBackdropRecedeState();
     return;
   }
+  if (modal.classList.contains("lcars-weather-closing")) return;
   stopWeatherRadarLoop();
-  closeModalWithCollapse(modal, {
-    onDone: () => {
-      destroyWeatherRadarMap();
-      modal.remove();
-    },
-  });
+  modal.classList.remove("lcars-weather-slidein");
+  modal.classList.add("lcars-weather-closing");
+  setTimeout(() => {
+    destroyWeatherRadarMap();
+    modal.remove();
+    document.documentElement.classList.remove("lcars-cards-rollup");
+    document.documentElement.classList.remove("lcars-cards-unroll");
+    void document.documentElement.offsetWidth;
+    document.documentElement.classList.add("lcars-cards-unroll");
+    if (weatherUnrollTimer) clearTimeout(weatherUnrollTimer);
+    weatherUnrollTimer = setTimeout(() => {
+      document.documentElement.classList.remove("lcars-cards-unroll");
+      weatherUnrollTimer = null;
+    }, 760);
+  }, 390);
 }
 
 function buildWeatherLeftHtml(data) {
@@ -555,25 +572,33 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
   }
 
   closeWeatherModal(true);
-  modal = document.createElement("div");
-  modal.id = "weather-modal";
-  modal.className = "shuttle-modal weather-modal";
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-label", "Detailed weather forecast");
-  applyModalOrigin(modal, $("#weather-card"));
-  modal.innerHTML = buildWeatherModalMarkup(data);
-  document.body.appendChild(modal);
-  syncBackdropRecedeState();
+  if (weatherUnrollTimer) {
+    clearTimeout(weatherUnrollTimer);
+    weatherUnrollTimer = null;
+  }
+  document.documentElement.classList.remove("lcars-cards-unroll");
+  document.documentElement.classList.add("lcars-cards-rollup");
 
-  modal.querySelector("#weather-modal-close")?.addEventListener("click", () => closeWeatherModal());
-  wireWeatherDynamicEvents(modal, data);
-  initWeatherRadarMap(data);
+  weatherOpenTimer = setTimeout(() => {
+    weatherOpenTimer = null;
+    const wxModal = document.createElement("div");
+    wxModal.id = "weather-modal";
+    wxModal.className = "shuttle-modal weather-modal lcars-weather-slidein";
+    wxModal.setAttribute("role", "dialog");
+    wxModal.setAttribute("aria-modal", "true");
+    wxModal.setAttribute("aria-label", "Detailed weather forecast");
+    wxModal.innerHTML = buildWeatherModalMarkup(data);
+    document.body.appendChild(wxModal);
 
-  weatherModalKeyHandler = (event) => {
-    if (event.key === "Escape") closeWeatherModal();
-  };
-  document.addEventListener("keydown", weatherModalKeyHandler);
+    wxModal.querySelector("#weather-modal-close")?.addEventListener("click", () => closeWeatherModal());
+    wireWeatherDynamicEvents(wxModal, data);
+    initWeatherRadarMap(data);
+
+    weatherModalKeyHandler = (event) => {
+      if (event.key === "Escape") closeWeatherModal();
+    };
+    document.addEventListener("keydown", weatherModalKeyHandler);
+  }, 260);
 }
 
 export function initWeatherPanel(dateProvider) {

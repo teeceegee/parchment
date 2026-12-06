@@ -3,20 +3,109 @@
    (GPU-composited expand / shrink / slide / depth-recede choreography)
    ========================================================================= */
 
-/* Main Dashboard Depth Recede when any full-screen modal opens */
-.lcars-viewport {
-  transform-origin: center center;
-  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 480ms ease,
-              filter 480ms ease;
-  will-change: transform, opacity;
+/* Main Dashboard Cards Roll-Up & Unroll (No whole-screen fade or shrink) */
+@keyframes lcars-card-rollup {
+  0% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0.02); opacity: 0; }
 }
 
-html.lcars-modal-open .lcars-viewport {
-  transform: scale(0.92) translateY(10px);
-  opacity: 0.25;
-  filter: brightness(0.55) saturate(0.65);
+@keyframes lcars-card-unroll {
+  0% { transform: scaleY(0.02); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
 }
+
+html.lcars-cards-rollup .calendar-panel,
+html.lcars-cards-rollup .weather-card,
+html.lcars-cards-rollup .commute-panel,
+html.lcars-cards-rollup .home-controls-panel,
+html.lcars-cards-rollup .ev-panel {
+  transform-origin: top center;
+  will-change: transform, opacity;
+  animation: lcars-card-rollup 320ms cubic-bezier(0.4, 0, 0.85, 1) forwards;
+}
+
+html.lcars-cards-rollup .calendar-panel { animation-delay: 0ms; }
+html.lcars-cards-rollup .weather-card { animation-delay: 35ms; }
+html.lcars-cards-rollup .commute-panel { animation-delay: 75ms; }
+html.lcars-cards-rollup .home-controls-panel { animation-delay: 55ms; }
+html.lcars-cards-rollup .ev-panel { animation-delay: 95ms; }
+
+html.lcars-cards-unroll .calendar-panel,
+html.lcars-cards-unroll .weather-card,
+html.lcars-cards-unroll .commute-panel,
+html.lcars-cards-unroll .home-controls-panel,
+html.lcars-cards-unroll .ev-panel {
+  transform-origin: top center;
+  will-change: transform, opacity;
+  animation: lcars-card-unroll 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.lcars-cards-unroll .calendar-panel { animation-delay: 0ms; }
+html.lcars-cards-unroll .weather-card { animation-delay: 55ms; }
+html.lcars-cards-unroll .commute-panel { animation-delay: 110ms; }
+html.lcars-cards-unroll .home-controls-panel { animation-delay: 80ms; }
+html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
+
+/* Weather Screen Dedicated Slide-In & Roll-Up Choreography */
+@keyframes lcars-wx-slide-left {
+  0% { transform: translateX(-105%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes lcars-wx-slide-right {
+  0% { transform: translateX(105%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes lcars-wx-slide-up {
+  0% { transform: translateY(105%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.weather-modal.lcars-weather-slidein {
+  animation: none !important;
+}
+
+.weather-modal.lcars-weather-slidein .weather-lcars-frame {
+  animation: none !important;
+}
+
+.weather-modal.lcars-weather-slidein .wx-atmo-card {
+  animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
+}
+
+.weather-modal.lcars-weather-slidein .wx-chrono-card {
+  animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
+}
+
+.weather-modal.lcars-weather-slidein .wx-radar-card {
+  animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
+}
+
+.weather-modal.lcars-weather-slidein .wx-outlook-card {
+  animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
+}
+
+.weather-modal.lcars-weather-closing {
+  animation: none !important;
+}
+
+.weather-modal.lcars-weather-closing .weather-lcars-frame {
+  animation: none !important;
+}
+
+.weather-modal.lcars-weather-closing .wx-atmo-card,
+.weather-modal.lcars-weather-closing .wx-chrono-card,
+.weather-modal.lcars-weather-closing .wx-radar-card,
+.weather-modal.lcars-weather-closing .wx-outlook-card {
+  transform-origin: top center;
+  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+}
+
+.weather-modal.lcars-weather-closing .wx-atmo-card { animation-delay: 0ms !important; }
+.weather-modal.lcars-weather-closing .wx-radar-card { animation-delay: 35ms !important; }
+.weather-modal.lcars-weather-closing .wx-chrono-card { animation-delay: 65ms !important; }
+.weather-modal.lcars-weather-closing .wx-outlook-card { animation-delay: 90ms !important; }
 
 /* Tactile press-shrink feedback on interactive cards & pills */
 .weather-card,

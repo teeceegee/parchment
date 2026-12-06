@@ -1685,8 +1685,8 @@ html.is-iphone .zen-frame-workspace {
 
 .ls-left-col .ls-climate-card { flex: 1.08 1 0; min-height: 0; }
 .ls-left-col .ls-lighting-card { flex: 1 1 0; min-height: 0; }
-.ls-right-col .ls-reactor-card { flex: 1.15 1 0; min-height: 0; }
-.ls-right-col .ls-crew-card { flex: 0.85 1 0; min-height: 0; }
+.ls-right-col .ls-reactor-card { flex: 1.32 1 0; min-height: 0; }
+.ls-right-col .ls-crew-card { flex: 0.68 1 0; min-height: 0; }
 
 .ls-card-body {
   flex: 1 1 auto;
@@ -2400,30 +2400,12 @@ html.is-iphone .zen-frame-workspace {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
-}
-
-.ls-cell-health-bar {
-  display: flex;
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
-  gap: 2px;
-}
-
-.ls-cell-health-ok {
-  height: 100%;
-  background: #4ce0b3;
-  border-radius: 999px;
-}
-
-.ls-cell-health-low {
-  height: 100%;
-  background: var(--lcars-coral);
-  border-radius: 999px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .ls-battery-head {
@@ -2434,27 +2416,28 @@ html.is-iphone .zen-frame-workspace {
 
 .ls-bat-count {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  color: var(--lcars-sky);
+  letter-spacing: 0.05em;
+  color: #4ce0b3;
 }
 
 .ls-bat-count.is-warn {
-  color: var(--lcars-amber);
+  color: var(--lcars-coral);
 }
 
 .ls-battery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  gap: 8px;
 }
 
 .ls-battery-chip {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
-  border-radius: 9px;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
   background: rgba(255, 170, 68, 0.1);
   border: 1px solid rgba(255, 170, 68, 0.4);
   font-family: var(--font-display);
@@ -2466,24 +2449,41 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .ls-bat-svg {
-  width: 26px;
-  height: 13px;
+  width: 38px;
+  height: 18px;
   flex: 0 0 auto;
 }
 
-.ls-bat-name {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--ink);
+.ls-bat-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.ls-bat-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.ls-bat-sub {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--lcars-amber);
+}
+
+.ls-battery-chip.is-critical .ls-bat-sub {
+  color: var(--lcars-coral);
+}
+
 .ls-bat-pct {
-  font-size: 0.78rem;
+  font-size: 1.1rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--lcars-amber);

@@ -320,12 +320,17 @@ function buildReactorHtml(data) {
 
 function buildBatterySvg(pct, critical) {
   const tone = critical ? "var(--lcars-coral)" : "var(--lcars-amber)";
-  const fillW = Number.isFinite(pct) ? Math.max(2, Math.round((pct / 100) * 18)) : 3;
+  const litBars = Number.isFinite(pct) ? Math.max(1, Math.min(5, Math.ceil(pct / 20))) : 1;
+  const bars = Array.from({ length: 5 }, (_, i) => {
+    const lit = i < litBars;
+    const x = 4 + i * 6.4;
+    return `<rect x="${x.toFixed(1)}" y="4.5" width="4.8" height="11" rx="1" fill="${lit ? tone : "rgba(255,255,255,0.12)"}" />`;
+  }).join("");
   return `
-    <svg class="ls-bat-svg" viewBox="0 0 28 14" aria-hidden="true">
-      <rect x="1" y="2" width="22" height="10" rx="2" fill="none" stroke="${tone}" stroke-width="1.6" />
-      <rect x="24" y="5" width="3" height="4" rx="1" fill="${tone}" />
-      <rect x="3" y="4" width="${fillW}" height="6" rx="1" fill="${tone}" />
+    <svg class="ls-bat-svg" viewBox="0 0 42 20" aria-hidden="true">
+      <rect x="1.5" y="2" width="35.5" height="16" rx="2.5" fill="none" stroke="${tone}" stroke-width="1.8" />
+      <rect x="38" y="6.5" width="3" height="7" rx="1" fill="${tone}" />
+      ${bars}
     </svg>
   `;
 }
@@ -346,26 +351,26 @@ function buildSecurityHtml(data) {
         <path d="M9 2 L14 15 L9 12 L4 15 Z" fill="currentColor" />
       </svg>
       <span class="ls-crew-name">${escapeHtml(c.label.toUpperCase())}</span>
-      <strong class="ls-crew-status">${c.home ? "ON DECK" : "AWAY"}</strong>
+      <strong class="ls-crew-status">${c.home ? "HOME" : "AWAY"}</strong>
     </div>
   `).join("");
 
   const totalCells = Math.max(lowList.length, batteries.totalMonitored || 0);
-  const okCells = Math.max(0, totalCells - lowList.length);
-  const okPct = totalCells ? Math.round((okCells / totalCells) * 100) : 100;
-  const lowPct = Math.max(0, 100 - okPct);
 
   const batteryHtml = lowList.length
     ? `<div class="ls-battery-grid">${lowList.map((b) => `
         <div class="ls-battery-chip${b.critical ? " is-critical" : " is-warn"}">
           ${buildBatterySvg(b.pct, b.critical)}
-          <span class="ls-bat-name">${escapeHtml(b.label.toUpperCase())}</span>
+          <span class="ls-bat-meta">
+            <span class="ls-bat-name">${escapeHtml(b.label.toUpperCase())}</span>
+            <span class="ls-bat-sub">${b.critical ? "REPLACE NOW" : "LOW BATTERY"}</span>
+          </span>
           <strong class="ls-bat-pct">${Number.isFinite(b.pct) ? `${b.pct}%` : "LOW"}</strong>
         </div>
       `).join("")}</div>`
     : `<div class="ls-battery-ok">
         <span class="ls-bat-ok-dot" aria-hidden="true"></span>
-        <span>ALL ${batteries.totalMonitored || 0} HOUSEHOLD CELLS NOMINAL</span>
+        <span>ALL ${totalCells} HOME BATTERIES HEALTHY</span>
       </div>`;
 
   return `
@@ -383,19 +388,15 @@ function buildSecurityHtml(data) {
           <rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
           <line x1="9" y1="3" x2="9" y2="15" stroke="currentColor" stroke-width="1.4" />
         </svg>
-        <span class="ls-crew-name">VENTS</span>
-        <strong class="ls-crew-status">${openWindows.length ? escapeHtml(openWindows.join(", ")) : "SEALED"}</strong>
+        <span class="ls-crew-name">WINDOWS</span>
+        <strong class="ls-crew-status">${openWindows.length ? escapeHtml(openWindows.join(", ")) : "ALL CLOSED"}</strong>
       </div>
     </div>
 
     <div class="ls-battery-section">
       <div class="ls-battery-head">
-        <span class="ls-power-label">POWER CELLS · ${okCells}/${totalCells} NOMINAL</span>
-        <strong class="ls-bat-count${lowList.length ? " is-warn" : ""}">${lowList.length ? `${lowList.length} LOW` : "0 LOW"}</strong>
-      </div>
-      <div class="ls-cell-health-bar" aria-hidden="true">
-        <span class="ls-cell-health-ok" style="width:${okPct}%"></span>
-        ${lowPct > 0 ? `<span class="ls-cell-health-low" style="width:${lowPct}%"></span>` : ""}
+        <span class="ls-power-label">LOW BATTERIES</span>
+        <strong class="ls-bat-count${lowList.length ? " is-warn" : ""}">${lowList.length ? `${lowList.length} NEED ATTENTION` : `ALL ${totalCells} OK`}</strong>
       </div>
       ${batteryHtml}
     </div>
@@ -641,8 +642,8 @@ export function openLifeSupportModal() {
 
             <section class="lcars-bracket bracket-lilac ls-crew-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">DECK STATUS &amp; POWER CELLS</span>
-                <span class="lcars-head-pill seg-lilac">SYSTEMS</span>
+                <span class="lcars-head-title">DECK STATUS &amp; BATTERIES</span>
+                <span class="lcars-head-pill seg-lilac">HOME · SECURITY</span>
               </div>
               <div id="ls-security-body" class="ls-card-body">
                 <p class="panel-placeholder">Scanning deck sensors…</p>

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "check": "for f in server.js config/*.js src/*.js src/lib/*.js src/services/*.js public/app.js public/js/core/*.js public/js/panels/*.js public/js/charts/*.js; do [ -f \"$f\" ] && node --check \"$f\" || true; done",
+    "check": "set -e; for f in server.js config/*.js src/*.js src/lib/*.js src/services/*.js public/app.js public/js/core/*.js public/js/panels/*.js public/js/charts/*.js; do [ -f \"$f\" ] && node --check \"$f\"; done",
     "test": "node --test tests/*.test.js"
   },
   "engines": {

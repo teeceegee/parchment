@@ -1,5 +1,7 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 
+let latestVehicles = [];
+
 function formatShuttleSync(iso) {
   if (!iso) return "—";
   const d = new Date(iso);

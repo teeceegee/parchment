@@ -1,5 +1,7 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 
+const COMMUTE_ROTATE_MS = 30000;
+
 const transportState = {
   initialized: false,
   prevOrder: [],
@@ -192,8 +194,9 @@ export async function loadTransport() {
       container.innerHTML = '<p class="panel-placeholder">Transport data temporarily unavailable.</p>';
     }
   }
+}
 
-const commuteState = {
+export const commuteState = {
   active: "transport",
   drivingLabel: "FROM HOME",
   timer: null,

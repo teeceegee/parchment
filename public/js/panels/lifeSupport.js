@@ -269,7 +269,7 @@ function buildReactorHtml(data) {
 
   const appHtml = appliances.map((a) => `
     <span class="ls-app-pill${a.active ? " is-active" : ""}">
-      ${escapeHtml(a.label.toUpperCase())}: <strong>${a.active ? `${Math.round(a.powerW || 0)}W` : "IDLE"}</strong>
+      ${escapeHtml(a.label.toUpperCase())}: <strong>${a.active ? (Number(a.powerW) > 0 ? `${Math.round(a.powerW)}W` : "ON") : "IDLE"}</strong>
     </span>
   `).join("");
 

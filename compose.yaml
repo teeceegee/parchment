@@ -8,6 +8,8 @@ services:
       - "8090:8080"
     volumes:
       - ./public:/app/public:ro
+      - ./src:/app/src:ro
+      - ./config:/app/config:ro
       - ./server.js:/app/server.js:ro
       - ./cache:/app/cache
     environment:
@@ -16,7 +18,7 @@ services:
     env_file:
       - path: .env
         required: false
-      - path: cameras.env
-        required: false
       - path: weather.env
+        required: false
+      - path: cameras.env
         required: false

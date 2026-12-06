@@ -1,11 +1,13 @@
 {
   "name": "parchment",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Parchment local household calendar display",
+  "description": "Parchment local household LCARS dashboard",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "for f in server.js config/*.js src/*.js src/lib/*.js src/services/*.js public/app.js public/js/core/*.js public/js/panels/*.js public/js/charts/*.js; do [ -f \"$f\" ] && node --check \"$f\" || true; done",
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

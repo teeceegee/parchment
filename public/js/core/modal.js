@@ -1,69 +1,73 @@
 import { $ } from "./dom.js";
 
-export const LCARS_MODAL_CLOSE_MS = 420;
+export const CARD_ROLLUP_DELAY_MS = 260;
+export const SCREEN_CLOSE_MS = 390;
+
+let unrollTimer = null;
 
 export function hasOpenModal() {
   const zenModal = $("#zen-modal");
-  const zenOpen = Boolean(zenModal && !zenModal.hidden && !zenModal.classList.contains("lcars-modal-closing"));
+  const zenOpen = Boolean(zenModal && !zenModal.hidden && !zenModal.classList.contains("lcars-screen-closing"));
   const routeModal = $("#route-map-modal");
   const shuttleModal = $("#shuttle-modal");
   const weatherModal = $("#weather-modal");
   return Boolean(
     zenOpen ||
-      (routeModal && !routeModal.classList.contains("lcars-modal-closing")) ||
-      (shuttleModal && !shuttleModal.classList.contains("lcars-modal-closing")) ||
-      (weatherModal && !weatherModal.classList.contains("lcars-modal-closing"))
+      (routeModal && !routeModal.classList.contains("lcars-screen-closing")) ||
+      (shuttleModal && !shuttleModal.classList.contains("lcars-screen-closing")) ||
+      (weatherModal && !weatherModal.classList.contains("lcars-screen-closing"))
   );
 }
 
-export function syncBackdropRecedeState() {
-  document.documentElement.classList.toggle("lcars-modal-open", hasOpenModal());
-}
-
-/**
- * Sets CSS --origin-x / --origin-y on a modal so it expands from and shrinks back
- * toward the exact card or button the user tapped.
- */
-export function applyModalOrigin(modal, triggerEl) {
-  if (!modal) return;
-  let ox = "50%";
-  let oy = "50%";
-  if (triggerEl && typeof triggerEl.getBoundingClientRect === "function") {
-    const rect = triggerEl.getBoundingClientRect();
-    const vw = window.innerWidth || 1024;
-    const vh = window.innerHeight || 768;
-    if (rect.width > 0 && rect.height > 0) {
-      const cx = Math.max(8, Math.min(92, ((rect.left + rect.width / 2) / vw) * 100));
-      const cy = Math.max(8, Math.min(92, ((rect.top + rect.height / 2) / vh) * 100));
-      ox = `${cx.toFixed(1)}%`;
-      oy = `${cy.toFixed(1)}%`;
-    }
+export function rollupMainCards() {
+  if (unrollTimer) {
+    clearTimeout(unrollTimer);
+    unrollTimer = null;
   }
-  modal.style.setProperty("--origin-x", ox);
-  modal.style.setProperty("--origin-y", oy);
+  document.documentElement.classList.remove("lcars-cards-unroll");
+  document.documentElement.classList.add("lcars-cards-rollup");
+}
+
+export function unrollMainCards() {
+  document.documentElement.classList.remove("lcars-cards-rollup", "lcars-cards-unroll");
+  void document.documentElement.offsetWidth;
+  document.documentElement.classList.add("lcars-cards-unroll");
+  if (unrollTimer) clearTimeout(unrollTimer);
+  unrollTimer = setTimeout(() => {
+    document.documentElement.classList.remove("lcars-cards-unroll");
+    unrollTimer = null;
+  }, 760);
+}
+
+export function clearCardRollup() {
+  if (unrollTimer) {
+    clearTimeout(unrollTimer);
+    unrollTimer = null;
+  }
+  document.documentElement.classList.remove("lcars-cards-rollup", "lcars-cards-unroll");
 }
 
 /**
- * Collapses a modal with the dynamic shrink-back animation before invoking onDone.
+ * Rolls up a screen's cards before calling onDone and unrolling the main dashboard cards.
  */
-export function closeModalWithCollapse(modal, { immediate = false, onDone } = {}) {
+export function closeScreenWithRollup(modal, { immediate = false, onDone } = {}) {
   if (!modal) {
-    syncBackdropRecedeState();
+    clearCardRollup();
     onDone?.();
     return null;
   }
-  if (immediate) {
-    modal.classList.remove("lcars-modal-closing");
+  if (immediate === true) {
+    modal.classList.remove("lcars-screen-slidein", "lcars-screen-closing");
     onDone?.();
-    syncBackdropRecedeState();
+    clearCardRollup();
     return null;
   }
-  if (modal.classList.contains("lcars-modal-closing")) return null;
-  modal.classList.add("lcars-modal-closing");
-  syncBackdropRecedeState();
+  if (modal.classList.contains("lcars-screen-closing")) return null;
+  modal.classList.remove("lcars-screen-slidein");
+  modal.classList.add("lcars-screen-closing");
   return setTimeout(() => {
-    modal.classList.remove("lcars-modal-closing");
+    modal.classList.remove("lcars-screen-closing");
     onDone?.();
-    syncBackdropRecedeState();
-  }, LCARS_MODAL_CLOSE_MS);
+    unrollMainCards();
+  }, SCREEN_CLOSE_MS);
 }

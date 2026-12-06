@@ -1,41 +1,47 @@
-import { $, pulseClass } from "../core/dom.js";
-import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
+import { $ } from "../core/dom.js";
+import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 
-let zenCloseTimer = null;
+let zenOpenTimer = null;
 
 export function openZenModal() {
   const modal = $("#zen-modal");
   const iframe = $("#zen-iframe");
   if (!modal || !iframe) return;
-  if (zenCloseTimer) {
-    clearTimeout(zenCloseTimer);
-    zenCloseTimer = null;
+  if (zenOpenTimer) {
+    clearTimeout(zenOpenTimer);
+    zenOpenTimer = null;
   }
   if (!iframe.src && iframe.dataset.src) {
     iframe.src = iframe.dataset.src;
   }
-  applyModalOrigin(modal, $("#zen-button"));
-  modal.classList.remove("lcars-modal-closing");
-  modal.hidden = false;
-  syncBackdropRecedeState();
-  pulseClass(modal.querySelector(".zen-lcars-frame"), "lcars-frame-poweron");
-  $("#zen-modal-close")?.focus();
+  rollupMainCards();
+  zenOpenTimer = setTimeout(() => {
+    zenOpenTimer = null;
+    modal.classList.remove("lcars-screen-closing");
+    modal.classList.add("lcars-screen-slidein");
+    modal.hidden = false;
+    $("#zen-modal-close")?.focus();
+  }, CARD_ROLLUP_DELAY_MS);
 }
 
-export function closeZenModal() {
+export function closeZenModal(immediate = false) {
+  if (zenOpenTimer) {
+    clearTimeout(zenOpenTimer);
+    zenOpenTimer = null;
+  }
   const modal = $("#zen-modal");
   if (!modal || modal.hidden) return;
-  zenCloseTimer = closeModalWithCollapse(modal, {
+  closeScreenWithRollup(modal, {
+    immediate: immediate === true,
     onDone: () => {
       modal.hidden = true;
-      zenCloseTimer = null;
     },
   });
 }
 
 export function initZenModal() {
   $("#zen-button")?.addEventListener("click", openZenModal);
-  $("#zen-modal-close")?.addEventListener("click", closeZenModal);
+  $("#zen-modal-close")?.addEventListener("click", () => closeZenModal());
   $("#zen-modal")?.addEventListener("click", (event) => {
     if (event.target === $("#zen-modal")) closeZenModal();
   });

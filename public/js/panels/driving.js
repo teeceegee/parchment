@@ -1,34 +1,24 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
-import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
+import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 import { commuteState } from "./transit.js";
 
 let activeRouteMap = null;
+let routeMapOpenTimer = null;
 
 export function closeRouteMap(immediate = false) {
+  if (routeMapOpenTimer) {
+    clearTimeout(routeMapOpenTimer);
+    routeMapOpenTimer = null;
+  }
   const existing = $("#route-map-modal");
-  if (!existing) {
-    if (activeRouteMap) {
-      activeRouteMap.remove();
-      activeRouteMap = null;
-    }
-    return;
-  }
-  if (immediate === true) {
-    if (activeRouteMap) {
-      activeRouteMap.remove();
-      activeRouteMap = null;
-    }
-    existing.remove();
-    syncBackdropRecedeState();
-    return;
-  }
-  closeModalWithCollapse(existing, {
+  closeScreenWithRollup(existing, {
+    immediate: immediate === true,
     onDone: () => {
       if (activeRouteMap) {
         activeRouteMap.remove();
         activeRouteMap = null;
       }
-      existing.remove();
+      if (existing) existing.remove();
     },
   });
 }
@@ -47,9 +37,16 @@ function delayStyleForSection(section) {
 
 export async function openDrivingMap(routeId, routeName, triggerEl = null) {
   closeRouteMap(true);
+  rollupMainCards();
+  await new Promise((resolve) => {
+    routeMapOpenTimer = setTimeout(() => {
+      routeMapOpenTimer = null;
+      resolve();
+    }, CARD_ROLLUP_DELAY_MS);
+  });
   const modal = document.createElement("div");
   modal.id = "route-map-modal";
-  modal.className = "route-map-modal";
+  modal.className = "route-map-modal lcars-screen-slidein";
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-label", `Route map to ${routeName}`);

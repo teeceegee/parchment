@@ -1,5 +1,5 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
-import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
+import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 
 let latestVehicles = [];
 
@@ -181,32 +181,22 @@ function buildTngShuttleSvg(ev) {
 
 
 let shuttleScanMap = null;
+let shuttleOpenTimer = null;
 
 export function closeShuttleModal(immediate = false) {
+  if (shuttleOpenTimer) {
+    clearTimeout(shuttleOpenTimer);
+    shuttleOpenTimer = null;
+  }
   const modal = $("#shuttle-modal");
-  if (!modal) {
-    if (shuttleScanMap) {
-      shuttleScanMap.remove();
-      shuttleScanMap = null;
-    }
-    return;
-  }
-  if (immediate === true) {
-    if (shuttleScanMap) {
-      shuttleScanMap.remove();
-      shuttleScanMap = null;
-    }
-    modal.remove();
-    syncBackdropRecedeState();
-    return;
-  }
-  closeModalWithCollapse(modal, {
+  closeScreenWithRollup(modal, {
+    immediate: immediate === true,
     onDone: () => {
       if (shuttleScanMap) {
         shuttleScanMap.remove();
         shuttleScanMap = null;
       }
-      modal.remove();
+      if (modal) modal.remove();
     },
   });
 }
@@ -277,9 +267,12 @@ export function openShuttleModal(ev, triggerEl = null) {
         <span class="lcars-tyre-status ${d.tireWarning ? "is-alert" : ""}">${d.tireWarning ? "LOW PRESSURE ALERT" : "ALL 4 TYRES NOMINAL"}</span>
       </div>`;
 
+  rollupMainCards();
+  shuttleOpenTimer = setTimeout(() => {
+  shuttleOpenTimer = null;
   const modal = document.createElement("div");
   modal.id = "shuttle-modal";
-  modal.className = "shuttle-modal";
+  modal.className = "shuttle-modal lcars-screen-slidein";
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-label", `${ev.name} Shuttlecraft Telemetry`);
@@ -425,9 +418,7 @@ export function openShuttleModal(ev, triggerEl = null) {
       </footer>
     </div>
   `;
-  applyModalOrigin(modal, triggerEl);
   document.body.appendChild(modal);
-  syncBackdropRecedeState();
 
   if (ev.location && window.L) {
     const mapEl = $("#shuttle-scan-map");
@@ -458,6 +449,7 @@ export function openShuttleModal(ev, triggerEl = null) {
     }
   };
   document.addEventListener("keydown", onKeyDown);
+  }, CARD_ROLLUP_DELAY_MS);
 }
 
 export async function loadVehicles() {

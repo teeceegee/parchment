@@ -46,7 +46,8 @@ html.lcars-cards-unroll .commute-panel { animation-delay: 110ms; }
 html.lcars-cards-unroll .home-controls-panel { animation-delay: 80ms; }
 html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 
-/* Weather Screen Dedicated Slide-In & Roll-Up Choreography */
+/* Unified Full-Screen Card Slide-In & Roll-Up Choreography
+   (Weather, Shuttle Bay, Project Zen, and Driving Route Map) */
 @keyframes lcars-wx-slide-left {
   0% { transform: translateX(-105%); opacity: 0; }
   100% { transform: translateX(0); opacity: 1; }
@@ -62,50 +63,123 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
   100% { transform: translateY(0); opacity: 1; }
 }
 
-.weather-modal.lcars-weather-slidein {
+@keyframes lcars-wx-slide-down {
+  0% { transform: translateY(-105%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Disable outer backdrop/frame scale-fade on all slide-in / roll-up screens */
+.weather-modal.lcars-screen-slidein,
+.shuttle-modal.lcars-screen-slidein,
+.zen-modal.lcars-screen-slidein,
+.route-map-modal.lcars-screen-slidein,
+.weather-modal.lcars-screen-closing,
+.shuttle-modal.lcars-screen-closing,
+.zen-modal.lcars-screen-closing,
+.route-map-modal.lcars-screen-closing {
   animation: none !important;
 }
 
-.weather-modal.lcars-weather-slidein .weather-lcars-frame {
+.weather-modal.lcars-screen-slidein .weather-lcars-frame,
+.shuttle-modal.lcars-screen-slidein .shuttle-lcars-frame,
+.zen-modal.lcars-screen-slidein .zen-lcars-frame,
+.weather-modal.lcars-screen-closing .weather-lcars-frame,
+.shuttle-modal.lcars-screen-closing .shuttle-lcars-frame,
+.zen-modal.lcars-screen-closing .zen-lcars-frame {
   animation: none !important;
 }
 
-.weather-modal.lcars-weather-slidein .wx-atmo-card {
+/* 1. Weather Screen Cards */
+.weather-modal.lcars-screen-slidein .wx-atmo-card {
   animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
 }
 
-.weather-modal.lcars-weather-slidein .wx-chrono-card {
+.weather-modal.lcars-screen-slidein .wx-chrono-card {
   animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
 }
 
-.weather-modal.lcars-weather-slidein .wx-radar-card {
+.weather-modal.lcars-screen-slidein .wx-radar-card {
   animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
 }
 
-.weather-modal.lcars-weather-slidein .wx-outlook-card {
+.weather-modal.lcars-screen-slidein .wx-outlook-card {
   animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
 }
 
-.weather-modal.lcars-weather-closing {
-  animation: none !important;
-}
-
-.weather-modal.lcars-weather-closing .weather-lcars-frame {
-  animation: none !important;
-}
-
-.weather-modal.lcars-weather-closing .wx-atmo-card,
-.weather-modal.lcars-weather-closing .wx-chrono-card,
-.weather-modal.lcars-weather-closing .wx-radar-card,
-.weather-modal.lcars-weather-closing .wx-outlook-card {
+.weather-modal.lcars-screen-closing .wx-atmo-card,
+.weather-modal.lcars-screen-closing .wx-chrono-card,
+.weather-modal.lcars-screen-closing .wx-radar-card,
+.weather-modal.lcars-screen-closing .wx-outlook-card {
   transform-origin: top center;
   animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
 
-.weather-modal.lcars-weather-closing .wx-atmo-card { animation-delay: 0ms !important; }
-.weather-modal.lcars-weather-closing .wx-radar-card { animation-delay: 35ms !important; }
-.weather-modal.lcars-weather-closing .wx-chrono-card { animation-delay: 65ms !important; }
-.weather-modal.lcars-weather-closing .wx-outlook-card { animation-delay: 90ms !important; }
+.weather-modal.lcars-screen-closing .wx-atmo-card { animation-delay: 0ms !important; }
+.weather-modal.lcars-screen-closing .wx-radar-card { animation-delay: 35ms !important; }
+.weather-modal.lcars-screen-closing .wx-chrono-card { animation-delay: 65ms !important; }
+.weather-modal.lcars-screen-closing .wx-outlook-card { animation-delay: 90ms !important; }
+
+/* 2. Shuttle Bay Screen Cards */
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(1) {
+  animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
+}
+
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(2) {
+  animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
+}
+
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(1) {
+  animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
+}
+
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(2) {
+  animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
+}
+
+.shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket,
+.shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket {
+  transform-origin: top center;
+  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+}
+
+.shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket:nth-child(1) { animation-delay: 0ms !important; }
+.shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket:nth-child(1) { animation-delay: 35ms !important; }
+.shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket:nth-child(2) { animation-delay: 65ms !important; }
+.shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket:nth-child(2) { animation-delay: 90ms !important; }
+
+/* 3. Project Zen Screen */
+.zen-modal.lcars-screen-slidein .zen-frame-workspace {
+  animation: lcars-wx-slide-up 560ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both !important;
+}
+
+.zen-modal.lcars-screen-closing .zen-frame-workspace {
+  transform-origin: top center;
+  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+}
+
+/* 4. Driving Route Map Screen */
+.route-map-modal.lcars-screen-slidein > .route-map-header {
+  animation: lcars-wx-slide-down 480ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both !important;
+}
+
+.route-map-modal.lcars-screen-slidein > .route-map-canvas-wrap {
+  animation: lcars-wx-slide-up 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
+}
+
+.route-map-modal.lcars-screen-slidein > .route-map-footer {
+  animation: lcars-wx-slide-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both !important;
+}
+
+.route-map-modal.lcars-screen-closing > .route-map-header,
+.route-map-modal.lcars-screen-closing > .route-map-canvas-wrap,
+.route-map-modal.lcars-screen-closing > .route-map-footer {
+  transform-origin: top center;
+  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+}
+
+.route-map-modal.lcars-screen-closing > .route-map-header { animation-delay: 0ms !important; }
+.route-map-modal.lcars-screen-closing > .route-map-canvas-wrap { animation-delay: 45ms !important; }
+.route-map-modal.lcars-screen-closing > .route-map-footer { animation-delay: 85ms !important; }
 
 /* Tactile press-shrink feedback on interactive cards & pills */
 .weather-card,
@@ -372,70 +446,28 @@ html.is-iphone .side-panel.lcars-tab-from-left {
   animation: lcars-dyn-slide-from-left 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Full-Screen Modal Origin-Aware Expand & Shrink Choreography */
-.zen-modal:not([hidden]),
-.shuttle-modal,
-.route-map-modal {
-  animation: lcars-dyn-backdrop-in 400ms ease-out both;
+/* Choreographed Internal Modal Frame Accents (Rail & Header Bus) */
+.weather-modal.lcars-screen-slidein .lcars-sub-rule,
+.shuttle-modal.lcars-screen-slidein .lcars-sub-rule,
+.zen-modal.lcars-screen-slidein .lcars-sub-rule {
+  animation: lcars-dyn-bus-expand 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
 
-.zen-modal.lcars-modal-closing,
-.shuttle-modal.lcars-modal-closing,
-.route-map-modal.lcars-modal-closing {
-  animation: lcars-dyn-backdrop-out 400ms ease-in forwards;
-}
-
-.zen-lcars-frame,
-.zen-lcars-frame.lcars-frame-poweron,
-.shuttle-lcars-frame {
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
-  animation: lcars-dyn-modal-open 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
-}
-
-.route-map-modal > .route-map-header,
-.route-map-modal > .route-map-canvas-wrap {
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
-  animation: lcars-dyn-modal-open 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.zen-modal.lcars-modal-closing .zen-lcars-frame,
-.shuttle-modal.lcars-modal-closing .shuttle-lcars-frame,
-.route-map-modal.lcars-modal-closing > .route-map-header,
-.route-map-modal.lcars-modal-closing > .route-map-canvas-wrap {
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
-  animation: lcars-dyn-modal-close 400ms cubic-bezier(0.4, 0, 0.85, 1) forwards;
-}
-
-/* Choreographed Internal Modal Elements (Rail, Bus, Brackets, Gauges, Rows) */
-.shuttle-lcars-frame .lcars-sub-rule,
-.zen-lcars-frame .lcars-sub-rule {
-  animation: lcars-dyn-bus-expand 520ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
-}
-
-.shuttle-lcars-frame .lcars-rail .rail-block:nth-child(1),
-.zen-lcars-frame .lcars-rail .rail-block:nth-child(1) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
-.shuttle-lcars-frame .lcars-rail .rail-block:nth-child(2),
-.zen-lcars-frame .lcars-rail .rail-block:nth-child(2) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 135ms both; }
-.shuttle-lcars-frame .lcars-rail .rail-block:nth-child(3),
-.zen-lcars-frame .lcars-rail .rail-block:nth-child(3) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both; }
-.shuttle-lcars-frame .lcars-rail .rail-block:nth-child(4),
-.zen-lcars-frame .lcars-rail .rail-block:nth-child(4) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 245ms both; }
-.shuttle-lcars-frame .lcars-rail .rail-block:nth-child(5),
-.zen-lcars-frame .lcars-rail .rail-block:nth-child(5) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
-
-.shuttle-left-col > .lcars-bracket:nth-child(1) {
-  animation: lcars-dyn-bracket-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
-}
-.shuttle-left-col > .lcars-bracket:nth-child(2) {
-  animation: lcars-dyn-bracket-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
-}
-.shuttle-right-col > .lcars-bracket:nth-child(1) {
-  animation: lcars-dyn-bracket-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
-}
-.shuttle-right-col > .lcars-bracket:nth-child(2) {
-  animation: lcars-dyn-bracket-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
-}
+.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1),
+.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1),
+.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2),
+.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2),
+.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 95ms both; }
+.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3),
+.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3),
+.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4),
+.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4),
+.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 205ms both; }
+.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5),
+.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5),
+.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both; }
 
 /* Weather Modal Instrument Gauges & Day Switch Slide */
 .weather-modal-left.lcars-wx-switch {

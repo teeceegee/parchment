@@ -136,6 +136,57 @@ const CREW_ENTITIES = [
   { id: "person.graeme", label: "Graeme" },
 ];
 
+const BATTERY_EXCLUDE_RE = /(poppy|ioniq_5|may_|iphone|watch|neo_phobos|tcg17|tcg4air|zappi|charge_target)/i;
+const BATTERY_LOW_THRESHOLD = 25;
+
+function collectBatteryAttention(byId) {
+  const attention = [];
+  let totalMonitored = 0;
+  const seenNames = new Set();
+
+  for (const [eid, s] of byId.entries()) {
+    if (BATTERY_EXCLUDE_RE.test(eid)) continue;
+    const dom = eid.split(".")[0];
+    const dc = s?.attributes?.device_class;
+
+    if (dom === "sensor" && dc === "battery") {
+      if (/type|voltage|state|charging|health/i.test(eid)) continue;
+      const pct = Number(s.state);
+      if (!Number.isFinite(pct)) continue;
+      totalMonitored += 1;
+      if (pct <= BATTERY_LOW_THRESHOLD) {
+        const rawName = s.attributes?.friendly_name || eid;
+        const label = rawName.replace(/\s+Battery(\s+Level)?$/i, "").trim();
+        const key = `${label.toLowerCase()}:${Math.round(pct)}`;
+        if (seenNames.has(key)) continue;
+        seenNames.add(key);
+        attention.push({
+          id: eid,
+          label,
+          pct: Math.round(pct),
+          critical: pct <= 15,
+        });
+      }
+    } else if (dom === "binary_sensor" && dc === "battery") {
+      if (s.state === "unavailable" || s.state === "unknown") continue;
+      totalMonitored += 1;
+      if (s.state === "on") {
+        const rawName = s.attributes?.friendly_name || eid;
+        const label = rawName.replace(/\s+Battery$/i, "").trim();
+        attention.push({
+          id: eid,
+          label,
+          pct: null,
+          critical: true,
+        });
+      }
+    }
+  }
+
+  attention.sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0));
+  return { totalMonitored, attention };
+}
+
 export async function getLifeSupport(forceRefresh = false) {
   if (!isHomeAssistantConfigured()) {
     return { configured: false, error: "Home Assistant token not configured." };
@@ -270,6 +321,7 @@ export async function getLifeSupport(forceRefresh = false) {
         state: s?.state || "unknown",
       };
     });
+    const batteries = collectBatteryAttention(byId);
 
     return {
       configured: true,
@@ -288,6 +340,7 @@ export async function getLifeSupport(forceRefresh = false) {
       activeScenes,
       lights,
       security: { alarmState, crew },
+      batteries,
     };
   }, { force: forceRefresh });
 }

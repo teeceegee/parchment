@@ -313,10 +313,16 @@ html.is-iphone .shuttle-modal .route-map-stats {
 }
 
 @media (max-width: 640px) {
+  .ls-zone-grid,
   .ls-lights-grid,
   .ls-scenes-row,
-  .ls-ambient-strip {
+  .ls-ambient-strip,
+  .ls-battery-grid,
+  .ls-deck-badges {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ls-warp-layout {
+    grid-template-columns: 1fr;
   }
 }
 

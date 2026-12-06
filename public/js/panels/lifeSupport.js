@@ -2,10 +2,13 @@ import { $, escapeHtml, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 
 const LIFE_SUPPORT_SCRIPTS = [
-  { id: "script.extension_evening", label: "EXTENSION EVENING", accent: "var(--lcars-amber)" },
-  { id: "script.living_room_calm", label: "LIVING ROOM CALM", accent: "var(--lcars-lilac)" },
-  { id: "script.cabinets_dim", label: "KITCHEN CABINETS", accent: "var(--lcars-sky)" },
+  { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
+  { id: "script.living_room_calm", label: "LIVING", accent: "var(--lcars-lilac)" },
+  { id: "script.cabinets_dim", label: "KITCHEN", accent: "var(--lcars-sky)" },
 ];
+
+const TEMP_MIN = 12;
+const TEMP_MAX = 28;
 
 let lifeOpenTimer = null;
 let lifeRefreshTimer = null;
@@ -17,33 +20,79 @@ function formatGbp(val) {
 }
 
 function formatPenceRate(gbpPerKwh) {
-  return Number.isFinite(gbpPerKwh) ? `${(gbpPerKwh * 100).toFixed(1)}P/KWH` : "—";
+  return Number.isFinite(gbpPerKwh) ? `${(gbpPerKwh * 100).toFixed(1)}P` : "—";
+}
+
+function polarToCartesian(cx, cy, r, angleDeg) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeArc(cx, cy, r, startAngle, endAngle) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+
+function tempToAngle(temp) {
+  const clamped = Math.max(TEMP_MIN, Math.min(TEMP_MAX, temp));
+  const ratio = (clamped - TEMP_MIN) / (TEMP_MAX - TEMP_MIN);
+  return 240 + ratio * 240; // 240° -> 480° (120°)
+}
+
+function buildThermalGaugeSvg(currentTemp, targetTemp, heating) {
+  const cx = 44;
+  const cy = 44;
+  const r = 34;
+  const trackPath = describeArc(cx, cy, r, 240, 480);
+  const curValid = Number.isFinite(currentTemp);
+  const tgtValid = Number.isFinite(targetTemp);
+  const curAngle = curValid ? tempToAngle(currentTemp) : 240;
+  const progPath = curValid && curAngle > 241 ? describeArc(cx, cy, r, 240, curAngle) : "";
+  const tgtPt = tgtValid ? polarToCartesian(cx, cy, r, tempToAngle(targetTemp)) : null;
+  const strokeColor = heating ? "var(--lcars-coral)" : "var(--lcars-sky)";
+  const curTxt = curValid ? `${currentTemp.toFixed(1)}°` : "—";
+
+  return `
+    <svg class="ls-gauge-svg" viewBox="0 0 88 76" aria-hidden="true">
+      <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7" stroke-linecap="round" />
+      ${progPath ? `<path d="${progPath}" fill="none" stroke="${strokeColor}" stroke-width="7" stroke-linecap="round" />` : ""}
+      ${tgtPt ? `<circle cx="${tgtPt.x.toFixed(2)}" cy="${tgtPt.y.toFixed(2)}" r="4.2" fill="var(--lcars-amber)" stroke="#000" stroke-width="1.5" />` : ""}
+      <text x="44" y="48" text-anchor="middle" class="ls-gauge-val${heating ? " is-heating" : ""}">${escapeHtml(curTxt)}</text>
+    </svg>
+  `;
 }
 
 function buildZonesHtml(data) {
   const zones = Array.isArray(data?.zones) ? data.zones : [];
   const ambient = Array.isArray(data?.ambient) ? data.ambient : [];
 
-  const zoneRows = zones.map((z) => {
-    const curTxt = Number.isFinite(z.currentTemp) ? `${z.currentTemp.toFixed(1)}°` : "—";
+  const zoneTiles = zones.map((z) => {
     const tgtTxt = Number.isFinite(z.targetTemp) ? `${z.targetTemp.toFixed(1)}°` : "—";
-    const humTxt = Number.isFinite(z.humidity) ? `${z.humidity}% RH` : "";
-    const batLow = Number.isFinite(z.minBattery) && z.minBattery < 25;
-    const batTxt = Number.isFinite(z.minBattery) ? `BAT ${z.minBattery}%` : "";
+    const shortName = z.label.replace("/Extension", "").toUpperCase();
+    const icons = [
+      z.heating
+        ? '<span class="ls-micro-badge hot" title="Heating"><svg viewBox="0 0 12 12"><path d="M6 1c1.8 2.1 3.2 3.8 3.2 5.9a3.2 3.2 0 1 1-6.4 0c0-1.3.7-2.6 1.6-3.7.1.9.6 1.5 1.2 1.7C5.4 3.5 5.6 2.1 6 1z" fill="currentColor"/></svg></span>'
+        : "",
+      z.windowOpen
+        ? '<span class="ls-micro-badge warn" title="Window Open"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="1.5" x2="6" y2="10.5" stroke="currentColor" stroke-width="1.2"/></svg></span>'
+        : "",
+      Number.isFinite(z.humidity)
+        ? `<span class="ls-micro-hum" title="Humidity"><svg viewBox="0 0 10 12"><path d="M5 1C3 4 1.5 5.8 1.5 7.7a3.5 3.5 0 0 0 7 0C8.5 5.8 7 4 5 1z" fill="currentColor"/></svg>${z.humidity}%</span>`
+        : "",
+    ].filter(Boolean).join("");
+
     return `
-      <div class="ls-zone-row${z.heating ? " is-heating" : ""}${z.windowOpen ? " is-window-open" : ""}" data-ls-zone="${escapeHtml(z.id)}">
-        <div class="ls-zone-info">
-          <div class="ls-zone-title-row">
-            <span class="ls-zone-name">${escapeHtml(z.label.toUpperCase())}</span>
-            ${z.heating ? '<span class="ls-badge heating">HEATING</span>' : ""}
-            ${z.windowOpen ? '<span class="ls-badge alert">WINDOW OPEN</span>' : ""}
-          </div>
-          <div class="ls-zone-meta">
-            <span>NOW <strong>${escapeHtml(curTxt)}</strong></span>
-            ${humTxt ? `<span>${escapeHtml(humTxt)}</span>` : ""}
-            ${batTxt ? `<span class="${batLow ? "ls-meta-alert" : "ls-meta-dim"}">${escapeHtml(batTxt)}</span>` : ""}
-          </div>
+      <div class="ls-zone-tile${z.heating ? " is-heating" : ""}${z.windowOpen ? " is-window-open" : ""}" data-ls-zone="${escapeHtml(z.id)}">
+        <div class="ls-tile-head">
+          <span class="ls-tile-name">${escapeHtml(shortName)}</span>
+          <span class="ls-tile-icons">${icons}</span>
         </div>
+        ${buildThermalGaugeSvg(z.currentTemp, z.targetTemp, z.heating)}
         <div class="ls-zone-stepper" role="group" aria-label="${escapeHtml(z.label)} target temperature">
           <button type="button" class="ls-step-btn" data-ls-step="-0.5" data-ls-room="${escapeHtml(z.id)}" aria-label="Decrease ${escapeHtml(z.label)} temperature">−</button>
           <span class="ls-step-val" data-ls-target="${escapeHtml(z.id)}">${escapeHtml(tgtTxt)}</span>
@@ -53,15 +102,18 @@ function buildZonesHtml(data) {
     `;
   }).join("");
 
-  const ambientHtml = ambient.map((a) => `
-    <div class="ls-ambient-pill">
-      <span class="ls-ambient-name">${escapeHtml(a.label.toUpperCase())}</span>
-      <strong class="ls-ambient-val">${Number.isFinite(a.temp) ? `${a.temp.toFixed(1)}°` : "—"}${Number.isFinite(a.humidity) ? ` · ${a.humidity}%` : ""}</strong>
-    </div>
-  `).join("");
+  const ambientHtml = ambient.map((a) => {
+    const shortLabel = a.label.replace("Shuttle Bay (Garage)", "GARAGE").toUpperCase();
+    return `
+      <div class="ls-ambient-pill">
+        <span class="ls-ambient-name">${escapeHtml(shortLabel)}</span>
+        <strong class="ls-ambient-val">${Number.isFinite(a.temp) ? `${a.temp.toFixed(1)}°` : "—"}${Number.isFinite(a.humidity) ? ` · ${a.humidity}%` : ""}</strong>
+      </div>
+    `;
+  }).join("");
 
   return `
-    <div class="ls-zone-list">${zoneRows}</div>
+    <div class="ls-zone-grid">${zoneTiles}</div>
     <div class="ls-ambient-strip">${ambientHtml}</div>
   `;
 }
@@ -80,12 +132,19 @@ function buildLightingHtml(data) {
   }).join("");
 
   const lightsHtml = lights.map((l) => {
-    const statusTxt = !l.available ? "OFFLINE" : l.on ? `${l.brightnessPct}%` : "OFF";
+    const bri = l.on ? (l.brightnessPct || 100) : 0;
+    const statusTxt = !l.available ? "—" : l.on ? `${bri}%` : "OFF";
     return `
       <button type="button" class="ls-light-tile${l.on ? " is-on" : ""}${!l.available ? " is-unavailable" : ""}" data-ls-light="${escapeHtml(l.id)}" aria-pressed="${l.on}" ${!l.available ? "disabled" : ""}>
-        <span class="ls-light-dot" aria-hidden="true"></span>
+        <div class="ls-light-top">
+          <svg class="ls-bulb-svg" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="7.5" r="4.5" fill="${l.on ? "var(--lcars-amber)" : "none"}" stroke="currentColor" stroke-width="1.6" />
+            <path d="M7 12.8h4M7.5 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span class="ls-light-state">${escapeHtml(statusTxt)}</span>
+        </div>
         <span class="ls-light-name">${escapeHtml(l.label.toUpperCase())}</span>
-        <span class="ls-light-state">${escapeHtml(statusTxt)}</span>
+        <span class="ls-light-bar" aria-hidden="true"><span class="ls-light-bar-fill" style="width:${bri}%"></span></span>
       </button>
     `;
   }).join("");
@@ -93,6 +152,42 @@ function buildLightingHtml(data) {
   return `
     <div class="ls-scenes-row">${scenesHtml}</div>
     <div class="ls-lights-grid">${lightsHtml}</div>
+  `;
+}
+
+function buildWarpCoreSvg(heating, trvDemand, demandW) {
+  const active = Boolean(heating || trvDemand);
+  const coreTone = active ? "is-firing" : "is-standby";
+  const ringSpeed = active ? "1.1s" : Number.isFinite(demandW) && demandW > 1200 ? "1.8s" : "2.8s";
+  const rings = [34, 52, 70, 108, 126, 144]
+    .map((y, idx) => `<rect x="26" y="${y}" width="32" height="7" rx="3.5" class="ls-warp-ring" style="animation-delay:${idx * 0.16}s" />`)
+    .join("");
+
+  return `
+    <svg class="ls-warp-svg ${coreTone}" style="--warp-speed:${ringSpeed}" viewBox="0 0 84 180" aria-hidden="true">
+      <defs>
+        <linearGradient id="lsCoreBeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${active ? "#ff7766" : "#66ccff"}" stop-opacity="0.2" />
+          <stop offset="50%" stop-color="${active ? "#ffaa44" : "#99ccff"}" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="${active ? "#ff7766" : "#66ccff"}" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <!-- Matter / Antimatter Side Conduits -->
+      <rect x="8" y="18" width="8" height="144" rx="4" fill="rgba(255,255,255,0.08)" />
+      <rect x="68" y="18" width="8" height="144" rx="4" fill="rgba(255,255,255,0.08)" />
+      <rect x="10" y="26" width="4" height="128" rx="2" fill="${active ? "var(--lcars-coral)" : "var(--lcars-sky)"}" opacity="0.55" />
+      <rect x="70" y="26" width="4" height="128" rx="2" fill="${active ? "var(--lcars-amber)" : "var(--lcars-lilac)"}" opacity="0.55" />
+      <!-- Upper & Lower Magnetic Constrictors -->
+      <path d="M18 10 h48 l-6 14 h-36 z" fill="var(--lcars-amber)" opacity="0.88" />
+      <path d="M18 170 h48 l-6 -14 h-36 z" fill="var(--lcars-amber)" opacity="0.88" />
+      <!-- Central Plasma Chamber -->
+      <rect x="24" y="24" width="36" height="132" rx="8" fill="#070c16" stroke="rgba(153,204,255,0.28)" stroke-width="1.5" />
+      <rect x="35" y="26" width="14" height="128" rx="7" fill="url(#lsCoreBeam)" />
+      ${rings}
+      <!-- Dilithium Reaction Chamber -->
+      <polygon points="42,76 58,90 42,104 26,90" class="ls-warp-crystal" />
+      <circle cx="42" cy="90" r="5" fill="#fff" opacity="0.9" />
+    </svg>
   `;
 }
 
@@ -111,12 +206,12 @@ function buildSpendChartHtml(spend30d) {
   return `
     <div class="ls-spend-panel">
       <div class="ls-spend-head">
-        <span class="ls-power-label">30-DAY SPEND · COMBINED</span>
-        <strong class="ls-spend-total">${formatGbp(spend30d.totalGbp)}</strong>
-      </div>
-      <div class="ls-spend-kpis">
-        <span class="ls-spend-kpi"><i class="ls-dot sky"></i>ELEC <strong>${formatGbp(spend30d.electricityGbp)}</strong></span>
-        <span class="ls-spend-kpi"><i class="ls-dot amber"></i>GAS <strong>${formatGbp(spend30d.gasGbp)}</strong> (${Math.round(spend30d.gasKwh || 0).toLocaleString("en-GB")} KWH)</span>
+        <span class="ls-power-label">30-DAY ENERGY</span>
+        <div class="ls-spend-kpis">
+          <span class="ls-spend-kpi"><i class="ls-dot sky"></i>${formatGbp(spend30d.electricityGbp)}</span>
+          <span class="ls-spend-kpi"><i class="ls-dot amber"></i>${formatGbp(spend30d.gasGbp)}</span>
+          <strong class="ls-spend-total">${formatGbp(spend30d.totalGbp)}</strong>
+        </div>
       </div>
       <div class="ls-spend-bars" aria-label="Daily electricity and gas spend over the last 30 days">${bars}</div>
     </div>
@@ -146,76 +241,121 @@ function buildReactorHtml(data) {
   `).join("");
 
   return `
-    <div class="ls-boiler-strip">
-      <div class="ls-stat-chip${boiler.heating ? " is-hot" : ""}">
-        <span class="ls-chip-k">BOILER</span>
-        <strong class="ls-chip-v">${boiler.heating ? "FIRING" : "STANDBY"}</strong>
+    <div class="ls-warp-layout">
+      <div class="ls-warp-graphic-wrap">
+        ${buildWarpCoreSvg(boiler.heating, boiler.trvDemand, demandW)}
       </div>
-      <div class="ls-stat-chip${boiler.trvDemand ? " is-hot" : ""}">
-        <span class="ls-chip-k">TRV DEMAND</span>
-        <strong class="ls-chip-v">${boiler.trvDemand ? "CALLING" : "IDLE"}</strong>
-      </div>
-      <div class="ls-stat-chip">
-        <span class="ls-chip-k">HOT WATER</span>
-        <strong class="ls-chip-v">${escapeHtml((boiler.waterHeater || "—").toUpperCase())}</strong>
-      </div>
-      <div class="ls-stat-chip${elec.offPeak ? " is-ok" : ""}">
-        <span class="ls-chip-k">TARIFF</span>
-        <strong class="ls-chip-v">${elec.offPeak ? "OFF-PEAK" : formatPenceRate(elec.rateGbp)}</strong>
-      </div>
-    </div>
+      <div class="ls-warp-stats-col">
+        <div class="ls-boiler-strip">
+          <div class="ls-stat-chip${boiler.heating ? " is-hot" : ""}">
+            <span class="ls-chip-k">CORE</span>
+            <strong class="ls-chip-v">${boiler.heating ? "FIRING" : "STANDBY"}</strong>
+          </div>
+          <div class="ls-stat-chip">
+            <span class="ls-chip-k">H₂O</span>
+            <strong class="ls-chip-v">${escapeHtml((boiler.waterHeater || "—").toUpperCase())}</strong>
+          </div>
+          <div class="ls-stat-chip${elec.offPeak ? " is-ok" : ""}">
+            <span class="ls-chip-k">TARIFF</span>
+            <strong class="ls-chip-v">${elec.offPeak ? "OFF-PEAK" : formatPenceRate(elec.rateGbp)}</strong>
+          </div>
+          <div class="ls-stat-chip${boiler.trvDemand ? " is-hot" : ""}">
+            <span class="ls-chip-k">VALVES</span>
+            <strong class="ls-chip-v">${boiler.trvDemand ? "DEMAND" : "IDLE"}</strong>
+          </div>
+        </div>
 
-    <div class="ls-power-meter">
-      <div class="ls-power-head">
-        <span class="ls-power-label">GRID LOAD · LIVE DEMAND</span>
-        <strong class="ls-power-val">${demandW !== null ? `${demandW.toLocaleString("en-GB")} W` : "— W"}</strong>
+        <div class="ls-power-meter">
+          <div class="ls-power-head">
+            <span class="ls-power-label">GRID LOAD</span>
+            <strong class="ls-power-val">${demandW !== null ? `${demandW.toLocaleString("en-GB")} W` : "— W"}</strong>
+          </div>
+          <div class="ls-load-bar" aria-hidden="true">${meterHtml}</div>
+        </div>
+
+        <div class="ls-app-row">
+          <span class="ls-app-pill">YEST ⚡ <strong>${formatGbp(elec.yesterdayGbp)}</strong></span>
+          <span class="ls-app-pill">YEST 🔥 <strong>${formatGbp(gas.yesterdayGbp)}</strong></span>
+          ${appHtml}
+        </div>
       </div>
-      <div class="ls-load-bar" aria-hidden="true">${meterHtml}</div>
     </div>
 
     ${buildSpendChartHtml(spend30d)}
+  `;
+}
 
-    <div class="ls-energy-totals">
-      <div class="ls-energy-box">
-        <span class="ls-energy-k seg-sky">ELEC YESTERDAY</span>
-        <strong class="ls-energy-v">${Number.isFinite(elec.yesterdayKwh) ? `${elec.yesterdayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(elec.yesterdayGbp)}</strong>
-      </div>
-      <div class="ls-energy-box">
-        <span class="ls-energy-k seg-amber">GAS YESTERDAY</span>
-        <strong class="ls-energy-v">${Number.isFinite(gas.yesterdayKwh) ? `${gas.yesterdayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(gas.yesterdayGbp)}</strong>
-      </div>
-    </div>
-
-    <div class="ls-app-row">${appHtml}</div>
+function buildBatterySvg(pct, critical) {
+  const tone = critical ? "var(--lcars-coral)" : "var(--lcars-amber)";
+  const fillW = Number.isFinite(pct) ? Math.max(2, Math.round((pct / 100) * 18)) : 3;
+  return `
+    <svg class="ls-bat-svg" viewBox="0 0 28 14" aria-hidden="true">
+      <rect x="1" y="2" width="22" height="10" rx="2" fill="none" stroke="${tone}" stroke-width="1.6" />
+      <rect x="24" y="5" width="3" height="4" rx="1" fill="${tone}" />
+      <rect x="3" y="4" width="${fillW}" height="6" rx="1" fill="${tone}" />
+    </svg>
   `;
 }
 
 function buildSecurityHtml(data) {
   const sec = data?.security || {};
-  const alarm = String(sec.alarmState || "unknown").toUpperCase().replace(/_/g, " ");
+  const alarmRaw = String(sec.alarmState || "unknown").toUpperCase().replace(/_/g, " ");
+  const isArmed = alarmRaw.includes("ARMED") && !alarmRaw.includes("DISARMED");
   const crew = Array.isArray(sec.crew) ? sec.crew : [];
   const zones = Array.isArray(data?.zones) ? data.zones : [];
   const openWindows = zones.filter((z) => z.windowOpen).map((z) => z.label.toUpperCase());
+  const batteries = data?.batteries || { totalMonitored: 0, attention: [] };
+  const lowList = Array.isArray(batteries.attention) ? batteries.attention : [];
 
   const crewHtml = crew.map((c) => `
     <div class="ls-crew-pill${c.home ? " is-home" : ""}">
-      <span class="ls-crew-dot" aria-hidden="true"></span>
+      <svg class="ls-combadge-svg" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M9 2 L14 15 L9 12 L4 15 Z" fill="currentColor" />
+      </svg>
       <span class="ls-crew-name">${escapeHtml(c.label.toUpperCase())}</span>
       <strong class="ls-crew-status">${c.home ? "ON DECK" : "AWAY"}</strong>
     </div>
   `).join("");
 
+  const batteryHtml = lowList.length
+    ? `<div class="ls-battery-grid">${lowList.map((b) => `
+        <div class="ls-battery-chip${b.critical ? " is-critical" : " is-warn"}">
+          ${buildBatterySvg(b.pct, b.critical)}
+          <span class="ls-bat-name">${escapeHtml(b.label.toUpperCase())}</span>
+          <strong class="ls-bat-pct">${Number.isFinite(b.pct) ? `${b.pct}%` : "LOW"}</strong>
+        </div>
+      `).join("")}</div>`
+    : `<div class="ls-battery-ok">
+        <span class="ls-bat-ok-dot" aria-hidden="true"></span>
+        <span>ALL ${batteries.totalMonitored || 0} HOUSEHOLD CELLS NOMINAL</span>
+      </div>`;
+
   return `
-    <div class="ls-crew-grid">${crewHtml}</div>
-    <div class="shuttle-lcars-rows">
-      <div class="lcars-row-pair">
-        <span class="lcars-row-key seg-lilac">PERIMETER ALARM</span>
-        <strong class="lcars-row-val">${escapeHtml(alarm)}</strong>
+    <div class="ls-deck-badges">
+      ${crewHtml}
+      <div class="ls-crew-pill${isArmed ? " is-alert" : ""}">
+        <svg class="ls-combadge-svg" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 2 L15 4.5 V9.5 C15 13 12.2 15.6 9 16.5 C5.8 15.6 3 13 3 9.5 V4.5 Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <span class="ls-crew-name">ALARM</span>
+        <strong class="ls-crew-status">${escapeHtml(alarmRaw)}</strong>
       </div>
-      <div class="lcars-row-pair">
-        <span class="lcars-row-key seg-coral">HULL VENTS</span>
-        <strong class="lcars-row-val${openWindows.length ? " is-alert" : ""}">${openWindows.length ? escapeHtml(openWindows.join(", ")) : "ALL SEALED"}</strong>
+      <div class="ls-crew-pill${openWindows.length ? " is-alert" : " is-ok"}">
+        <svg class="ls-combadge-svg" viewBox="0 0 18 18" aria-hidden="true">
+          <rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <line x1="9" y1="3" x2="9" y2="15" stroke="currentColor" stroke-width="1.4" />
+        </svg>
+        <span class="ls-crew-name">VENTS</span>
+        <strong class="ls-crew-status">${openWindows.length ? escapeHtml(openWindows.join(", ")) : "SEALED"}</strong>
       </div>
+    </div>
+
+    <div class="ls-battery-section">
+      <div class="ls-battery-head">
+        <span class="ls-power-label">POWER CELLS · ATTENTION REQUIRED</span>
+        <strong class="ls-bat-count${lowList.length ? " is-warn" : ""}">${lowList.length ? `${lowList.length} LOW` : "0 LOW"}</strong>
+      </div>
+      ${batteryHtml}
     </div>
   `;
 }
@@ -233,7 +373,7 @@ function renderLifeSupportContent(modal, data) {
   if (reactorEl) reactorEl.innerHTML = buildReactorHtml(data);
   if (securityEl) securityEl.innerHTML = buildSecurityHtml(data);
   if (statusPill) {
-    statusPill.textContent = data?.boiler?.heating ? "BOILER FIRING" : "NOMINAL";
+    statusPill.textContent = data?.boiler?.heating ? "WARP CORE FIRING" : "NOMINAL";
   }
   wireLifeSupportInteractions(modal);
 }
@@ -252,8 +392,8 @@ function wireLifeSupportInteractions(modal) {
 
       const valEl = modal.querySelector(`[data-ls-target="${roomId}"]`);
       if (valEl) valEl.textContent = `${next.toFixed(1)}°`;
-      const rowEl = modal.querySelector(`[data-ls-zone="${roomId}"]`);
-      if (rowEl) rowEl.classList.toggle("is-heating", Boolean(zone.heating));
+      const tileEl = modal.querySelector(`[data-ls-zone="${roomId}"]`);
+      if (tileEl) tileEl.classList.toggle("is-heating", Boolean(zone.heating));
       pulseClass(btn, "lcars-btn-ack");
 
       try {
@@ -301,10 +441,13 @@ function wireLifeSupportInteractions(modal) {
       if (!light || !light.available) return;
       const nextOn = !light.on;
       light.on = nextOn;
+      const bri = nextOn ? (light.brightnessPct || 100) : 0;
       btn.classList.toggle("is-on", nextOn);
       btn.setAttribute("aria-pressed", String(nextOn));
       const stateEl = btn.querySelector(".ls-light-state");
-      if (stateEl) stateEl.textContent = nextOn ? `${light.brightnessPct || 100}%` : "OFF";
+      if (stateEl) stateEl.textContent = nextOn ? `${bri}%` : "OFF";
+      const barEl = btn.querySelector(".ls-light-bar-fill");
+      if (barEl) barEl.style.width = `${bri}%`;
       pulseClass(btn, "lcars-btn-ack");
 
       try {
@@ -401,8 +544,8 @@ export function openLifeSupportModal() {
         <aside class="lcars-rail" aria-hidden="true">
           <div class="rail-block shuttle-rail-block seg-coral"><span>LIFE-1</span></div>
           <div class="rail-block shuttle-rail-block seg-amber"><span>TEMP-2</span></div>
-          <div class="rail-block shuttle-rail-block seg-sky"><span>PWR-03</span></div>
-          <div class="rail-block shuttle-rail-block seg-lilac"><span>SEC-04</span></div>
+          <div class="rail-block shuttle-rail-block seg-sky"><span>CORE-3</span></div>
+          <div class="rail-block shuttle-rail-block seg-lilac"><span>CELL-4</span></div>
           <div class="rail-block shuttle-rail-block seg-peach"><span>DECK-5</span></div>
         </aside>
 
@@ -410,7 +553,7 @@ export function openLifeSupportModal() {
           <div class="shuttle-left-col ls-left-col">
             <section class="lcars-bracket bracket-coral ls-climate-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">THERMAL ZONES &amp; ATMOSPHERE</span>
+                <span class="lcars-head-title">THERMAL ZONES</span>
                 <span class="lcars-head-pill seg-coral">5 ZONES</span>
               </div>
               <div id="ls-zones-body" class="ls-card-body">
@@ -420,7 +563,7 @@ export function openLifeSupportModal() {
 
             <section class="lcars-bracket bracket-amber ls-lighting-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">ILLUMINATION DECK</span>
+                <span class="lcars-head-title">ILLUMINATION</span>
                 <span class="lcars-head-pill seg-amber">SCENES &amp; LIGHTS</span>
               </div>
               <div id="ls-lighting-body" class="ls-card-body">
@@ -432,18 +575,18 @@ export function openLifeSupportModal() {
           <div class="shuttle-right-col ls-right-col">
             <section class="lcars-bracket bracket-sky ls-reactor-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">POWER CORE &amp; BOILER</span>
-                <span class="lcars-head-pill seg-sky">ENERGY</span>
+                <span class="lcars-head-title">WARP CORE</span>
+                <span class="lcars-head-pill seg-sky">INTERMIX · ENERGY</span>
               </div>
               <div id="ls-reactor-body" class="ls-card-body">
-                <p class="panel-placeholder">Reading smart meters…</p>
+                <p class="panel-placeholder">Initializing warp core telemetry…</p>
               </div>
             </section>
 
             <section class="lcars-bracket bracket-lilac ls-crew-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">CREW MANIFEST &amp; HULL SECURITY</span>
-                <span class="lcars-head-pill seg-lilac">DECK STATUS</span>
+                <span class="lcars-head-title">DECK STATUS &amp; POWER CELLS</span>
+                <span class="lcars-head-pill seg-lilac">SYSTEMS</span>
               </div>
               <div id="ls-security-body" class="ls-card-body">
                 <p class="panel-placeholder">Scanning deck sensors…</p>

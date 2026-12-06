@@ -13,12 +13,13 @@ export function closeRouteMap(immediate = false) {
     }
     return;
   }
-  if (immediate) {
+  if (immediate === true) {
     if (activeRouteMap) {
       activeRouteMap.remove();
       activeRouteMap = null;
     }
     existing.remove();
+    syncBackdropRecedeState();
     return;
   }
   closeModalWithCollapse(existing, {
@@ -77,7 +78,7 @@ export async function openDrivingMap(routeId, routeName, triggerEl = null) {
   `;
   document.body.append(modal);
 
-  $("#route-map-close").addEventListener("click", closeRouteMap);
+  $("#route-map-close").addEventListener("click", () => closeRouteMap());
 
   try {
     const response = await fetch(`/api/driving/route?id=${encodeURIComponent(routeId)}`);

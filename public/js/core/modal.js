@@ -1,6 +1,6 @@
 import { $ } from "./dom.js";
 
-export const LCARS_MODAL_CLOSE_MS = 260;
+export const LCARS_MODAL_CLOSE_MS = 420;
 
 export function hasOpenModal() {
   const zenModal = $("#zen-modal");

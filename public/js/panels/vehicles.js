@@ -191,12 +191,13 @@ export function closeShuttleModal(immediate = false) {
     }
     return;
   }
-  if (immediate) {
+  if (immediate === true) {
     if (shuttleScanMap) {
       shuttleScanMap.remove();
       shuttleScanMap = null;
     }
     modal.remove();
+    syncBackdropRecedeState();
     return;
   }
   closeModalWithCollapse(modal, {
@@ -449,7 +450,7 @@ export function openShuttleModal(ev, triggerEl = null) {
     }
   }
 
-  $("#shuttle-modal-close")?.addEventListener("click", closeShuttleModal);
+  $("#shuttle-modal-close")?.addEventListener("click", () => closeShuttleModal());
   const onKeyDown = (event) => {
     if (event.key === "Escape") {
       closeShuttleModal();

@@ -112,9 +112,10 @@ export function closeWeatherModal(immediate = false) {
     destroyWeatherRadarMap();
     return;
   }
-  if (immediate) {
+  if (immediate === true) {
     destroyWeatherRadarMap();
     modal.remove();
+    syncBackdropRecedeState();
     return;
   }
   stopWeatherRadarLoop();
@@ -490,11 +491,12 @@ function initWeatherRadarMap(data) {
 function fitWeatherGraphToBox(modal, data) {
   const wrap = modal?.querySelector(".wx-chart-wrap");
   if (!wrap) return;
-  const rect = wrap.getBoundingClientRect();
-  if (rect.width >= 260 && rect.height >= 140) {
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  if (w >= 260 && h >= 140) {
     const hoursFull = Array.isArray(data.hourlyFull) ? data.hourlyFull : data.hours || [];
     const todayStr = data.today || dateKey(new Date());
-    wrap.innerHTML = build24HourSvgGraph(hoursFull, rect.width - 12, rect.height - 6, {
+    wrap.innerHTML = build24HourSvgGraph(hoursFull, w - 12, h - 6, {
       sunrise: data.sunrise,
       sunset: data.sunset,
       isToday: data.date === todayStr,

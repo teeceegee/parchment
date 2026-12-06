@@ -1437,6 +1437,17 @@ html.is-iphone .zen-frame-workspace {
 }
 
 
+.wx-svg-time.now {
+  fill: var(--lcars-amber);
+  font-weight: 900;
+}
+
+.wx-svg-val.lo {
+  fill: var(--lcars-peach) !important;
+}
+
+.wx-svg-mid {
+  fill: var(--lcars-lilac);
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 800;

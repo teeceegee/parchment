@@ -362,14 +362,3 @@ html.is-iphone .wx-day-row {
   padding: 4px 8px;
 }
 
-.wx-svg-time.now {
-  fill: var(--lcars-amber);
-  font-weight: 900;
-}
-
-.wx-svg-val.lo {
-  fill: var(--lcars-peach) !important;
-}
-
-.wx-svg-mid {
-  fill: var(--lcars-lilac);

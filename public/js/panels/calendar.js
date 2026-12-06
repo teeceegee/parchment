@@ -233,7 +233,12 @@ function renderMonth(events, range) {
   }));
 }
 
+function syncMonthLayout() {
+  document.documentElement.classList.toggle("is-month-expanded", state.view === "month");
+}
+
 export async function loadCalendar() {
+  syncMonthLayout();
   const range = rangeForState();
   renderHeading(range);
   pulseClass($("#range-label"), "lcars-ack");
@@ -292,6 +297,7 @@ export function initCalendarPanel({ onDateChange } = {}) {
       pulseClass(button, "lcars-btn-ack");
       state.view = button.dataset.view;
       if (state.view === "agenda" || state.view === "appointments" || state.view === "events") state.offset = 0;
+      syncMonthLayout();
       triggerCalendarTransition("mode");
       loadCalendar();
     })

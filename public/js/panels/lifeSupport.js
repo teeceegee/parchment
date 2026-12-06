@@ -124,6 +124,36 @@ function buildZonesHtml(data) {
   `;
 }
 
+const LIGHT_ZONE_ACCENTS = {
+  "light.living_room": "var(--lcars-amber)",
+  "light.kitchen": "var(--lcars-amber)",
+  "light.extension": "var(--lcars-amber)",
+  "light.bedroom": "var(--lcars-lilac)",
+  "light.hall": "var(--lcars-lilac)",
+  "light.landing": "var(--lcars-lilac)",
+  "light.tonys_office": "var(--lcars-sky)",
+  "light.outdoors": "var(--lcars-sky)",
+  "light.patio": "var(--lcars-sky)",
+};
+
+function buildLightDialSvg(on, brightnessPct, accentColor) {
+  const pct = on ? Math.max(1, Math.min(100, brightnessPct || 100)) : 0;
+  const r = 17;
+  const c = 2 * Math.PI * r;
+  const dash = ((pct / 100) * c).toFixed(2);
+  const gap = c.toFixed(2);
+  const ringColor = on ? accentColor : "rgba(255,255,255,0.12)";
+  const coreColor = on ? accentColor : "rgba(255,255,255,0.16)";
+  return `
+    <svg class="ls-light-dial" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="4.5" />
+      ${on ? `<circle cx="24" cy="24" r="${r}" fill="none" stroke="${ringColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${dash} ${gap}" transform="rotate(-90 24 24)" />` : ""}
+      <circle cx="24" cy="24" r="7.5" fill="${coreColor}" opacity="${on ? "0.92" : "0.35"}" />
+      ${on ? `<circle cx="24" cy="24" r="3.5" fill="#fff" opacity="0.85" />` : ""}
+    </svg>
+  `;
+}
+
 function buildLightingHtml(data) {
   const activeScenes = new Set(Array.isArray(data?.activeScenes) ? data.activeScenes : []);
   const lights = Array.isArray(data?.lights) ? data.lights : [];
@@ -139,18 +169,15 @@ function buildLightingHtml(data) {
 
   const lightsHtml = lights.map((l) => {
     const bri = l.on ? (l.brightnessPct || 100) : 0;
-    const statusTxt = !l.available ? "—" : l.on ? `${bri}%` : "OFF";
+    const statusTxt = !l.available ? "OFFLINE" : l.on ? `${bri}%` : "OFF";
+    const accent = LIGHT_ZONE_ACCENTS[l.id] || "var(--lcars-amber)";
     return `
-      <button type="button" class="ls-light-tile${l.on ? " is-on" : ""}${!l.available ? " is-unavailable" : ""}" data-ls-light="${escapeHtml(l.id)}" aria-pressed="${l.on}" ${!l.available ? "disabled" : ""}>
-        <div class="ls-light-top">
-          <svg class="ls-bulb-svg" viewBox="0 0 18 18" aria-hidden="true">
-            <circle cx="9" cy="7.5" r="4.5" fill="${l.on ? "var(--lcars-amber)" : "none"}" stroke="currentColor" stroke-width="1.6" />
-            <path d="M7 12.8h4M7.5 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-          <span class="ls-light-state">${escapeHtml(statusTxt)}</span>
-        </div>
-        <span class="ls-light-name">${escapeHtml(l.label.toUpperCase())}</span>
-        <span class="ls-light-bar" aria-hidden="true"><span class="ls-light-bar-fill" style="width:${bri}%"></span></span>
+      <button type="button" class="ls-light-tile${l.on ? " is-on" : ""}${!l.available ? " is-unavailable" : ""}" style="--light-accent:${accent}" data-ls-light="${escapeHtml(l.id)}" aria-pressed="${l.on}" ${!l.available ? "disabled" : ""}>
+        <span class="ls-light-dial-wrap">${buildLightDialSvg(l.on, bri, accent)}</span>
+        <span class="ls-light-meta">
+          <span class="ls-light-name">${escapeHtml(l.label.toUpperCase())}</span>
+          <strong class="ls-light-state">${escapeHtml(statusTxt)}</strong>
+        </span>
       </button>
     `;
   }).join("");
@@ -323,6 +350,11 @@ function buildSecurityHtml(data) {
     </div>
   `).join("");
 
+  const totalCells = Math.max(lowList.length, batteries.totalMonitored || 0);
+  const okCells = Math.max(0, totalCells - lowList.length);
+  const okPct = totalCells ? Math.round((okCells / totalCells) * 100) : 100;
+  const lowPct = Math.max(0, 100 - okPct);
+
   const batteryHtml = lowList.length
     ? `<div class="ls-battery-grid">${lowList.map((b) => `
         <div class="ls-battery-chip${b.critical ? " is-critical" : " is-warn"}">
@@ -358,8 +390,12 @@ function buildSecurityHtml(data) {
 
     <div class="ls-battery-section">
       <div class="ls-battery-head">
-        <span class="ls-power-label">POWER CELLS · ATTENTION REQUIRED</span>
+        <span class="ls-power-label">POWER CELLS · ${okCells}/${totalCells} NOMINAL</span>
         <strong class="ls-bat-count${lowList.length ? " is-warn" : ""}">${lowList.length ? `${lowList.length} LOW` : "0 LOW"}</strong>
+      </div>
+      <div class="ls-cell-health-bar" aria-hidden="true">
+        <span class="ls-cell-health-ok" style="width:${okPct}%"></span>
+        ${lowPct > 0 ? `<span class="ls-cell-health-low" style="width:${lowPct}%"></span>` : ""}
       </div>
       ${batteryHtml}
     </div>
@@ -373,6 +409,7 @@ function renderLifeSupportContent(modal, data) {
   const reactorEl = modal.querySelector("#ls-reactor-body");
   const securityEl = modal.querySelector("#ls-security-body");
   const statusPill = modal.querySelector("#ls-header-status");
+  const lightsPill = modal.querySelector("#ls-lights-pill");
 
   if (zonesEl) zonesEl.innerHTML = buildZonesHtml(data);
   if (lightingEl) lightingEl.innerHTML = buildLightingHtml(data);
@@ -380,6 +417,11 @@ function renderLifeSupportContent(modal, data) {
   if (securityEl) securityEl.innerHTML = buildSecurityHtml(data);
   if (statusPill) {
     statusPill.textContent = data?.boiler?.heating ? "WARP CORE FIRING" : "NOMINAL";
+  }
+  if (lightsPill) {
+    const lights = Array.isArray(data?.lights) ? data.lights.filter((l) => l.available) : [];
+    const onCount = lights.filter((l) => l.on).length;
+    lightsPill.textContent = `${onCount} / ${lights.length} ACTIVE`;
   }
   wireLifeSupportInteractions(modal);
 }
@@ -450,12 +492,18 @@ function wireLifeSupportInteractions(modal) {
       const nextOn = !light.on;
       light.on = nextOn;
       const bri = nextOn ? (light.brightnessPct || 100) : 0;
+      const accent = LIGHT_ZONE_ACCENTS[entityId] || "var(--lcars-amber)";
       btn.classList.toggle("is-on", nextOn);
       btn.setAttribute("aria-pressed", String(nextOn));
+      const dialWrap = btn.querySelector(".ls-light-dial-wrap");
+      if (dialWrap) dialWrap.innerHTML = buildLightDialSvg(nextOn, bri, accent);
       const stateEl = btn.querySelector(".ls-light-state");
       if (stateEl) stateEl.textContent = nextOn ? `${bri}%` : "OFF";
-      const barEl = btn.querySelector(".ls-light-bar-fill");
-      if (barEl) barEl.style.width = `${bri}%`;
+      const lightsPill = modal.querySelector("#ls-lights-pill");
+      if (lightsPill && Array.isArray(lifeState?.lights)) {
+        const avail = lifeState.lights.filter((l) => l.available);
+        lightsPill.textContent = `${avail.filter((l) => l.on).length} / ${avail.length} ACTIVE`;
+      }
       pulseClass(btn, "lcars-btn-ack");
 
       try {
@@ -538,14 +586,14 @@ export function openLifeSupportModal() {
               <span class="period-pill seg-coral-text" id="ls-header-status">SYNCING…</span>
               <span class="period-pill seg-sky-text">HOME ASSISTANT</span>
             </div>
-            <span class="panel-lozenge right seg-coral" aria-hidden="true"></span>
+            <span class="panel-lozenge right seg-amber" aria-hidden="true"></span>
             <button type="button" class="route-map-close" id="ls-modal-close">CLOSE</button>
           </div>
           <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
-            <span class="sub-seg seg-coral" style="flex:0.8"></span>
-            <span class="sub-seg seg-amber" style="flex:0.45"></span>
+            <span class="sub-seg seg-amber" style="flex:0.8"></span>
+            <span class="sub-seg seg-peach" style="flex:0.4"></span>
             <span class="sub-seg seg-sky" style="flex:1.3"></span>
-            <span class="sub-seg seg-lilac" style="flex:0.45"></span>
+            <span class="sub-seg seg-lilac" style="flex:0.5"></span>
           </div>
         </header>
 
@@ -572,7 +620,7 @@ export function openLifeSupportModal() {
             <section class="lcars-bracket bracket-amber ls-lighting-card">
               <div class="lcars-bracket-head">
                 <span class="lcars-head-title">ILLUMINATION</span>
-                <span class="lcars-head-pill seg-amber">SCENES &amp; LIGHTS</span>
+                <span class="lcars-head-pill seg-amber" id="ls-lights-pill">SCENES &amp; LIGHTS</span>
               </div>
               <div id="ls-lighting-body" class="ls-card-body">
                 <p class="panel-placeholder">Querying lighting bus…</p>
@@ -607,12 +655,12 @@ export function openLifeSupportModal() {
           <span class="rail-code">ENV-04</span>
         </div>
         <footer class="lcars-footer shuttle-footer" aria-hidden="true">
-          <span class="foot-seg seg-coral"></span>
-          <span class="foot-seg seg-amber"></span>
+          <span class="foot-seg seg-blue"></span>
+          <span class="foot-seg seg-lilac"></span>
           <span class="foot-label">LIFE SUPPORT TELEMETRY</span>
-          <span class="foot-seg seg-sky foot-mid"></span>
+          <span class="foot-seg seg-amber foot-mid"></span>
           <span class="foot-label foot-status">DECK 04 ACTIVE</span>
-          <span class="foot-seg seg-lilac foot-grow"></span>
+          <span class="foot-seg seg-amber foot-grow"></span>
           <span class="foot-cap seg-peach"></span>
         </footer>
       </div>

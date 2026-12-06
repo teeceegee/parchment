@@ -474,6 +474,7 @@
 .lcars-bracket.bracket-amber { --bracket-color: var(--lcars-amber); }
 .lcars-bracket.bracket-peach { --bracket-color: var(--lcars-peach); }
 .lcars-bracket.bracket-lilac { --bracket-color: var(--lcars-lilac); }
+.lcars-bracket.bracket-coral { --bracket-color: var(--lcars-coral); }
 
 .lcars-bracket-head {
   display: flex;
@@ -1682,23 +1683,25 @@ html.is-iphone .zen-frame-workspace {
   gap: 10px;
 }
 
-.ls-climate-card,
-.ls-lighting-card,
-.ls-reactor-card,
-.ls-crew-card {
-  flex: 1 1 auto;
-}
+.ls-left-col .ls-climate-card { flex: 1.08 1 0; min-height: 0; }
+.ls-left-col .ls-lighting-card { flex: 1 1 0; min-height: 0; }
+.ls-right-col .ls-reactor-card { flex: 1.15 1 0; min-height: 0; }
+.ls-right-col .ls-crew-card { flex: 0.85 1 0; min-height: 0; }
 
 .ls-card-body {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
   min-height: 0;
 }
 
 .ls-biobed-grid {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
   gap: 7px;
   padding: 6px;
   border-radius: 10px;
@@ -1713,8 +1716,9 @@ html.is-iphone .zen-frame-workspace {
 .ls-biobed-col {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
-  padding: 7px 6px;
+  padding: 8px 6px;
   border-radius: 8px;
   background: rgba(8, 18, 22, 0.85);
   border: 1px solid rgba(76, 224, 179, 0.22);
@@ -1787,7 +1791,7 @@ html.is-iphone .zen-frame-workspace {
 
 .ls-bio-wave {
   width: 100%;
-  height: 22px;
+  height: 28px;
   display: block;
 }
 
@@ -1807,17 +1811,19 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .ls-bio-body {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 2px 0;
+  padding: 4px 0;
 }
 
 .ls-bio-meter {
   position: relative;
-  width: 12px;
-  height: 62px;
+  width: 14px;
+  height: 100%;
+  min-height: 92px;
   display: flex;
   flex-direction: column-reverse;
   gap: 2px;
@@ -1864,7 +1870,7 @@ html.is-iphone .zen-frame-workspace {
 
 .ls-bio-temp {
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: 1.55rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2000,88 +2006,87 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .ls-lights-grid {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  grid-auto-rows: 1fr;
+  gap: 8px;
 }
 
 .ls-light-tile {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 7px 9px 9px;
-  border-radius: 10px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.035);
   color: var(--ink);
   font-family: var(--font-display);
   cursor: pointer;
   text-align: left;
   overflow: hidden;
+  transition: border-color 180ms ease, background 180ms ease;
 }
 
 .ls-light-tile.is-on {
-  background: rgba(255, 170, 68, 0.14);
-  border-color: var(--lcars-amber);
+  border-color: var(--light-accent, var(--lcars-amber));
+  background: radial-gradient(circle at 24% 50%, rgba(255, 170, 68, 0.22), rgba(255, 170, 68, 0.05) 68%);
 }
 
 .ls-light-tile.is-unavailable {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
-.ls-light-top {
+.ls-light-dial-wrap {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  justify-content: center;
 }
 
-.ls-bulb-svg {
-  width: 17px;
-  height: 17px;
-  color: rgba(255, 255, 255, 0.45);
+.ls-light-dial {
+  width: 44px;
+  height: 44px;
+  display: block;
 }
 
-.ls-light-tile.is-on .ls-bulb-svg {
-  color: var(--lcars-amber);
+.ls-light-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .ls-light-name {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.ls-light-tile.is-on .ls-light-name {
+  color: var(--ink);
+}
+
 .ls-light-state {
-  font-size: 0.72rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  color: var(--ink-muted);
+  line-height: 1.05;
+  color: rgba(255, 255, 255, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
 .ls-light-tile.is-on .ls-light-state {
-  color: var(--lcars-amber);
-}
-
-.ls-light-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.ls-light-bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--lcars-amber);
-  transition: width 180ms ease;
+  color: var(--light-accent, var(--lcars-amber));
 }
 
 /* Warp Core & Energy */
@@ -2256,6 +2261,7 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .ls-spend-panel {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2310,10 +2316,11 @@ html.is-iphone .zen-frame-workspace {
 .ls-dot.amber { background: var(--lcars-amber); }
 
 .ls-spend-bars {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(30, minmax(0, 1fr));
   gap: 3px;
-  height: 44px;
+  min-height: 76px;
   align-items: end;
 }
 
@@ -2390,9 +2397,33 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .ls-battery-section {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ls-cell-health-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  gap: 2px;
+}
+
+.ls-cell-health-ok {
+  height: 100%;
+  background: #4ce0b3;
+  border-radius: 999px;
+}
+
+.ls-cell-health-low {
+  height: 100%;
+  background: var(--lcars-coral);
+  border-radius: 999px;
 }
 
 .ls-battery-head {

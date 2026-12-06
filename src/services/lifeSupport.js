@@ -11,9 +11,62 @@ import {
   haBoolState,
   haNumericState,
   isHomeAssistantConfigured,
+  queryHomeAssistantStatistics,
 } from "./homeAssistant.js";
 
 const lifeSupportCache = createAsyncCache(10 * 1000);
+const energyHistoryCache = createAsyncCache(60 * 60 * 1000);
+
+const ELEC_PREV_COST_ID = "sensor.octopus_energy_electricity_22j0011993_1580000343668_previous_accumulative_consumption_cost";
+const GAS_PREV_KWH_ID = "sensor.octopus_energy_gas_g4f91876841900_7439418309_previous_accumulative_consumption_kwh";
+
+async function get30DayEnergySpend(gasRateGbp, gasStandingGbp) {
+  return energyHistoryCache.get(async () => {
+    try {
+      const stats = await queryHomeAssistantStatistics([ELEC_PREV_COST_ID, GAS_PREV_KWH_ID], {
+        days: 31,
+        period: "day",
+        types: ["state"],
+      });
+      if (!stats) return null;
+      const elecSeries = (stats[ELEC_PREV_COST_ID] || []).slice(-30);
+      const gasSeries = (stats[GAS_PREV_KWH_ID] || []).slice(-30);
+      const rate = Number.isFinite(gasRateGbp) ? gasRateGbp : 0.0665;
+      const standing = Number.isFinite(gasStandingGbp) ? gasStandingGbp : 0.29;
+
+      const byDate = new Map();
+      for (const pt of elecSeries) {
+        const dayKey = new Date(pt.start).toISOString().slice(0, 10);
+        const val = Number(pt.state);
+        if (!byDate.has(dayKey)) byDate.set(dayKey, { date: dayKey, elecGbp: 0, gasGbp: 0, gasKwh: 0 });
+        if (Number.isFinite(val) && val >= 0) byDate.get(dayKey).elecGbp = Math.round(val * 100) / 100;
+      }
+      for (const pt of gasSeries) {
+        const dayKey = new Date(pt.start).toISOString().slice(0, 10);
+        const kwh = Number(pt.state);
+        if (!byDate.has(dayKey)) byDate.set(dayKey, { date: dayKey, elecGbp: 0, gasGbp: 0, gasKwh: 0 });
+        if (Number.isFinite(kwh) && kwh >= 0) {
+          byDate.get(dayKey).gasKwh = Math.round(kwh * 10) / 10;
+          byDate.get(dayKey).gasGbp = Math.round((kwh * rate + standing) * 100) / 100;
+        }
+      }
+      const daily = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+      const electricityGbp = Math.round(daily.reduce((acc, d) => acc + d.elecGbp, 0) * 100) / 100;
+      const gasGbp = Math.round(daily.reduce((acc, d) => acc + d.gasGbp, 0) * 100) / 100;
+      const gasKwh = Math.round(daily.reduce((acc, d) => acc + d.gasKwh, 0) * 10) / 10;
+      return {
+        days: daily.length,
+        electricityGbp,
+        gasGbp,
+        gasKwh,
+        totalGbp: Math.round((electricityGbp + gasGbp) * 100) / 100,
+        daily,
+      };
+    } catch {
+      return null;
+    }
+  });
+}
 
 const ROOM_SENSORS = {
   bedroom: {
@@ -141,19 +194,30 @@ export async function getLifeSupport(forceRefresh = false) {
     const waterHeater = byId.get("water_heater.your_thermostat")?.state || null;
     const thermostatMode = byId.get("sensor.your_thermostat_mode")?.state || null;
 
+    const gasRate = haNumericState(byId, "sensor.octopus_energy_gas_g4f91876841900_7439418309_current_rate");
+    const gasStanding = haNumericState(byId, "sensor.octopus_energy_gas_g4f91876841900_7439418309_current_standing_charge");
+    const elecPrevCost = haNumericState(byId, ELEC_PREV_COST_ID);
+    const elecPrevKwh = haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_previous_accumulative_consumption");
+    const gasPrevKwh = haNumericState(byId, GAS_PREV_KWH_ID);
+    const gasPrevCost = gasPrevKwh !== null
+      ? Math.round((gasPrevKwh * (gasRate ?? 0.0665) + (gasStanding ?? 0.29)) * 100) / 100
+      : null;
+
     const electricity = {
       demandW: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_demand"),
-      todayKwh: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_accumulative_consumption"),
-      todayCostGbp: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_accumulative_cost"),
+      yesterdayKwh: elecPrevKwh,
+      yesterdayGbp: elecPrevCost !== null ? Math.round(elecPrevCost * 100) / 100 : null,
       rateGbp: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_rate"),
       offPeak: haBoolState(byId, "binary_sensor.octopus_energy_electricity_22j0011993_1580000343668_off_peak"),
     };
 
     const gas = {
-      todayKwh: haNumericState(byId, "sensor.octopus_energy_gas_g4f91876841900_7439418309_current_accumulative_consumption_kwh"),
-      todayCostGbp: haNumericState(byId, "sensor.octopus_energy_gas_g4f91876841900_7439418309_current_accumulative_cost"),
-      rateGbp: haNumericState(byId, "sensor.octopus_energy_gas_g4f91876841900_7439418309_current_rate"),
+      yesterdayKwh: gasPrevKwh,
+      yesterdayGbp: gasPrevCost,
+      rateGbp: gasRate,
     };
+
+    const spend30d = await get30DayEnergySpend(gasRate, gasStanding);
 
     const appliances = [
       {
@@ -219,7 +283,7 @@ export async function getLifeSupport(forceRefresh = false) {
         waterHeater,
         mode: thermostatMode,
       },
-      energy: { electricity, gas },
+      energy: { electricity, gas, spend30d },
       appliances,
       activeScenes,
       lights,

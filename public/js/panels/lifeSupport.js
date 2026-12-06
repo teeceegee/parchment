@@ -28,6 +28,7 @@ function buildZonesHtml(data) {
     const curTxt = Number.isFinite(z.currentTemp) ? `${z.currentTemp.toFixed(1)}°` : "—";
     const tgtTxt = Number.isFinite(z.targetTemp) ? `${z.targetTemp.toFixed(1)}°` : "—";
     const humTxt = Number.isFinite(z.humidity) ? `${z.humidity}% RH` : "";
+    const batLow = Number.isFinite(z.minBattery) && z.minBattery < 25;
     const batTxt = Number.isFinite(z.minBattery) ? `BAT ${z.minBattery}%` : "";
     return `
       <div class="ls-zone-row${z.heating ? " is-heating" : ""}${z.windowOpen ? " is-window-open" : ""}" data-ls-zone="${escapeHtml(z.id)}">
@@ -40,7 +41,7 @@ function buildZonesHtml(data) {
           <div class="ls-zone-meta">
             <span>NOW <strong>${escapeHtml(curTxt)}</strong></span>
             ${humTxt ? `<span>${escapeHtml(humTxt)}</span>` : ""}
-            ${batTxt ? `<span class="ls-meta-dim">${escapeHtml(batTxt)}</span>` : ""}
+            ${batTxt ? `<span class="${batLow ? "ls-meta-alert" : "ls-meta-dim"}">${escapeHtml(batTxt)}</span>` : ""}
           </div>
         </div>
         <div class="ls-zone-stepper" role="group" aria-label="${escapeHtml(z.label)} target temperature">
@@ -95,10 +96,38 @@ function buildLightingHtml(data) {
   `;
 }
 
+function buildSpendChartHtml(spend30d) {
+  const daily = Array.isArray(spend30d?.daily) ? spend30d.daily : [];
+  if (!daily.length) return "";
+  const maxDay = Math.max(1, ...daily.map((d) => (d.elecGbp || 0) + (d.gasGbp || 0)));
+  const bars = daily.map((d) => {
+    const elec = d.elecGbp || 0;
+    const gas = d.gasGbp || 0;
+    const total = elec + gas;
+    const elecPct = Math.round((elec / maxDay) * 100);
+    const gasPct = Math.round((gas / maxDay) * 100);
+    return `<div class="ls-spend-col" title="${escapeHtml(d.date)}: £${total.toFixed(2)} (Elec £${elec.toFixed(2)} · Gas £${gas.toFixed(2)})"><span class="ls-spend-seg gas" style="height:${gasPct}%"></span><span class="ls-spend-seg elec" style="height:${elecPct}%"></span></div>`;
+  }).join("");
+  return `
+    <div class="ls-spend-panel">
+      <div class="ls-spend-head">
+        <span class="ls-power-label">30-DAY SPEND · COMBINED</span>
+        <strong class="ls-spend-total">${formatGbp(spend30d.totalGbp)}</strong>
+      </div>
+      <div class="ls-spend-kpis">
+        <span class="ls-spend-kpi"><i class="ls-dot sky"></i>ELEC <strong>${formatGbp(spend30d.electricityGbp)}</strong></span>
+        <span class="ls-spend-kpi"><i class="ls-dot amber"></i>GAS <strong>${formatGbp(spend30d.gasGbp)}</strong> (${Math.round(spend30d.gasKwh || 0).toLocaleString("en-GB")} KWH)</span>
+      </div>
+      <div class="ls-spend-bars" aria-label="Daily electricity and gas spend over the last 30 days">${bars}</div>
+    </div>
+  `;
+}
+
 function buildReactorHtml(data) {
   const boiler = data?.boiler || {};
   const elec = data?.energy?.electricity || {};
   const gas = data?.energy?.gas || {};
+  const spend30d = data?.energy?.spend30d || null;
   const appliances = Array.isArray(data?.appliances) ? data.appliances : [];
 
   const demandW = Number.isFinite(elec.demandW) ? Math.round(elec.demandW) : null;
@@ -144,14 +173,16 @@ function buildReactorHtml(data) {
       <div class="ls-load-bar" aria-hidden="true">${meterHtml}</div>
     </div>
 
+    ${buildSpendChartHtml(spend30d)}
+
     <div class="ls-energy-totals">
       <div class="ls-energy-box">
-        <span class="ls-energy-k seg-sky">ELECTRICITY TODAY</span>
-        <strong class="ls-energy-v">${Number.isFinite(elec.todayKwh) ? `${elec.todayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(elec.todayCostGbp)}</strong>
+        <span class="ls-energy-k seg-sky">ELEC YESTERDAY</span>
+        <strong class="ls-energy-v">${Number.isFinite(elec.yesterdayKwh) ? `${elec.yesterdayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(elec.yesterdayGbp)}</strong>
       </div>
       <div class="ls-energy-box">
-        <span class="ls-energy-k seg-amber">GAS TODAY</span>
-        <strong class="ls-energy-v">${Number.isFinite(gas.todayKwh) ? `${gas.todayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(gas.todayCostGbp)}</strong>
+        <span class="ls-energy-k seg-amber">GAS YESTERDAY</span>
+        <strong class="ls-energy-v">${Number.isFinite(gas.yesterdayKwh) ? `${gas.yesterdayKwh.toFixed(1)} KWH` : "—"} · ${formatGbp(gas.yesterdayGbp)}</strong>
       </div>
     </div>
 

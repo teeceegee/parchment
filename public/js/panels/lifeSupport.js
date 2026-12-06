@@ -23,47 +23,44 @@ function formatPenceRate(gbpPerKwh) {
   return Number.isFinite(gbpPerKwh) ? `${(gbpPerKwh * 100).toFixed(1)}P` : "—";
 }
 
-function polarToCartesian(cx, cy, r, angleDeg) {
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  };
+function tempToPct(temp) {
+  if (!Number.isFinite(temp)) return 0;
+  return Math.max(0, Math.min(100, ((temp - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * 100));
 }
 
-function describeArc(cx, cy, r, startAngle, endAngle) {
-  const start = polarToCartesian(cx, cy, r, endAngle);
-  const end = polarToCartesian(cx, cy, r, startAngle);
-  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
-  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-}
-
-function tempToAngle(temp) {
-  const clamped = Math.max(TEMP_MIN, Math.min(TEMP_MAX, temp));
-  const ratio = (clamped - TEMP_MIN) / (TEMP_MAX - TEMP_MIN);
-  return 240 + ratio * 240; // 240° -> 480° (120°)
-}
-
-function buildThermalGaugeSvg(currentTemp, targetTemp, heating) {
-  const cx = 44;
-  const cy = 44;
-  const r = 34;
-  const trackPath = describeArc(cx, cy, r, 240, 480);
-  const curValid = Number.isFinite(currentTemp);
-  const tgtValid = Number.isFinite(targetTemp);
-  const curAngle = curValid ? tempToAngle(currentTemp) : 240;
-  const progPath = curValid && curAngle > 241 ? describeArc(cx, cy, r, 240, curAngle) : "";
-  const tgtPt = tgtValid ? polarToCartesian(cx, cy, r, tempToAngle(targetTemp)) : null;
-  const strokeColor = heating ? "var(--lcars-coral)" : "var(--lcars-sky)";
-  const curTxt = curValid ? `${currentTemp.toFixed(1)}°` : "—";
-
+function buildBiobedWaveSvg(heating, idx = 0) {
+  const path = "M 0 12 L 18 12 L 23 12 L 27 4 L 31 19 L 35 9 L 39 12 L 58 12 L 63 12 L 67 5 L 71 18 L 75 10 L 79 12 L 96 12";
+  const speed = heating ? "1.6s" : "2.8s";
+  const delay = `${(idx * 0.28).toFixed(2)}s`;
   return `
-    <svg class="ls-gauge-svg" viewBox="0 0 88 76" aria-hidden="true">
-      <path d="${trackPath}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7" stroke-linecap="round" />
-      ${progPath ? `<path d="${progPath}" fill="none" stroke="${strokeColor}" stroke-width="7" stroke-linecap="round" />` : ""}
-      ${tgtPt ? `<circle cx="${tgtPt.x.toFixed(2)}" cy="${tgtPt.y.toFixed(2)}" r="4.2" fill="var(--lcars-amber)" stroke="#000" stroke-width="1.5" />` : ""}
-      <text x="44" y="48" text-anchor="middle" class="ls-gauge-val${heating ? " is-heating" : ""}">${escapeHtml(curTxt)}</text>
+    <svg class="ls-bio-wave${heating ? " is-heating" : ""}" style="--bio-speed:${speed};--bio-delay:${delay}" viewBox="0 0 96 22" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="12" x2="96" y2="12" stroke="rgba(76,224,179,0.14)" stroke-width="0.7" />
+      <path d="${path}" fill="none" stroke="rgba(76,224,179,0.18)" stroke-width="1.3" stroke-linejoin="round" />
+      <path d="${path}" fill="none" class="ls-bio-trace" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
+  `;
+}
+
+function buildBiobedMeterHtml(roomId, currentTemp, targetTemp, heating) {
+  const totalSegs = 14;
+  const curPct = tempToPct(currentTemp);
+  const tgtPct = tempToPct(targetTemp);
+  const litSegs = Number.isFinite(currentTemp) ? Math.max(1, Math.round((curPct / 100) * totalSegs)) : 0;
+  const segs = Array.from({ length: totalSegs }, (_, i) => {
+    const lit = i < litSegs;
+    const zone = heating && i >= litSegs - 3
+      ? "z-coral"
+      : i >= 10
+        ? "z-amber"
+        : "z-teal";
+    return `<span class="ls-bio-seg${lit ? ` lit ${zone}` : ""}"></span>`;
+  }).join("");
+  const showSetpoint = Number.isFinite(targetTemp);
+  return `
+    <div class="ls-bio-meter" aria-hidden="true">
+      ${segs}
+      ${showSetpoint ? `<span class="ls-bio-setpoint" data-ls-setpoint="${escapeHtml(roomId)}" style="bottom:${tgtPct.toFixed(1)}%"></span>` : ""}
+    </div>
   `;
 }
 
@@ -71,9 +68,11 @@ function buildZonesHtml(data) {
   const zones = Array.isArray(data?.zones) ? data.zones : [];
   const ambient = Array.isArray(data?.ambient) ? data.ambient : [];
 
-  const zoneTiles = zones.map((z) => {
+  const zoneCols = zones.map((z, idx) => {
+    const curTxt = Number.isFinite(z.currentTemp) ? `${z.currentTemp.toFixed(1)}°` : "—";
     const tgtTxt = Number.isFinite(z.targetTemp) ? `${z.targetTemp.toFixed(1)}°` : "—";
-    const shortName = z.label.replace("/Extension", "").toUpperCase();
+    const humTxt = Number.isFinite(z.humidity) ? `${z.humidity}% RH` : "— RH";
+    const shortName = z.label.replace("/Extension", "").replace("Living Room", "LIVING").toUpperCase();
     const icons = [
       z.heating
         ? '<span class="ls-micro-badge hot" title="Heating"><svg viewBox="0 0 12 12"><path d="M6 1c1.8 2.1 3.2 3.8 3.2 5.9a3.2 3.2 0 1 1-6.4 0c0-1.3.7-2.6 1.6-3.7.1.9.6 1.5 1.2 1.7C5.4 3.5 5.6 2.1 6 1z" fill="currentColor"/></svg></span>'
@@ -81,18 +80,22 @@ function buildZonesHtml(data) {
       z.windowOpen
         ? '<span class="ls-micro-badge warn" title="Window Open"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="1.5" x2="6" y2="10.5" stroke="currentColor" stroke-width="1.2"/></svg></span>'
         : "",
-      Number.isFinite(z.humidity)
-        ? `<span class="ls-micro-hum" title="Humidity"><svg viewBox="0 0 10 12"><path d="M5 1C3 4 1.5 5.8 1.5 7.7a3.5 3.5 0 0 0 7 0C8.5 5.8 7 4 5 1z" fill="currentColor"/></svg>${z.humidity}%</span>`
-        : "",
     ].filter(Boolean).join("");
 
     return `
-      <div class="ls-zone-tile${z.heating ? " is-heating" : ""}${z.windowOpen ? " is-window-open" : ""}" data-ls-zone="${escapeHtml(z.id)}">
-        <div class="ls-tile-head">
+      <div class="ls-biobed-col${z.heating ? " is-heating" : ""}${z.windowOpen ? " is-window-open" : ""}" data-ls-zone="${escapeHtml(z.id)}">
+        <div class="ls-bio-head">
           <span class="ls-tile-name">${escapeHtml(shortName)}</span>
           <span class="ls-tile-icons">${icons}</span>
         </div>
-        ${buildThermalGaugeSvg(z.currentTemp, z.targetTemp, z.heating)}
+        ${buildBiobedWaveSvg(z.heating, idx)}
+        <div class="ls-bio-body">
+          ${buildBiobedMeterHtml(z.id, z.currentTemp, z.targetTemp, z.heating)}
+          <div class="ls-bio-readout">
+            <strong class="ls-bio-temp${z.heating ? " is-heating" : ""}">${escapeHtml(curTxt)}</strong>
+            <span class="ls-bio-hum">${escapeHtml(humTxt)}</span>
+          </div>
+        </div>
         <div class="ls-zone-stepper" role="group" aria-label="${escapeHtml(z.label)} target temperature">
           <button type="button" class="ls-step-btn" data-ls-step="-0.5" data-ls-room="${escapeHtml(z.id)}" aria-label="Decrease ${escapeHtml(z.label)} temperature">−</button>
           <span class="ls-step-val" data-ls-target="${escapeHtml(z.id)}">${escapeHtml(tgtTxt)}</span>
@@ -106,14 +109,17 @@ function buildZonesHtml(data) {
     const shortLabel = a.label.replace("Shuttle Bay (Garage)", "GARAGE").toUpperCase();
     return `
       <div class="ls-ambient-pill">
-        <span class="ls-ambient-name">${escapeHtml(shortLabel)}</span>
+        <span class="ls-ambient-label-wrap">
+          <span class="ls-ambient-dot" aria-hidden="true"></span>
+          <span class="ls-ambient-name">${escapeHtml(shortLabel)}</span>
+        </span>
         <strong class="ls-ambient-val">${Number.isFinite(a.temp) ? `${a.temp.toFixed(1)}°` : "—"}${Number.isFinite(a.humidity) ? ` · ${a.humidity}%` : ""}</strong>
       </div>
     `;
   }).join("");
 
   return `
-    <div class="ls-zone-grid">${zoneTiles}</div>
+    <div class="ls-biobed-grid">${zoneCols}</div>
     <div class="ls-ambient-strip">${ambientHtml}</div>
   `;
 }
@@ -392,6 +398,8 @@ function wireLifeSupportInteractions(modal) {
 
       const valEl = modal.querySelector(`[data-ls-target="${roomId}"]`);
       if (valEl) valEl.textContent = `${next.toFixed(1)}°`;
+      const spEl = modal.querySelector(`[data-ls-setpoint="${roomId}"]`);
+      if (spEl) spEl.style.bottom = `${tempToPct(next).toFixed(1)}%`;
       const tileEl = modal.querySelector(`[data-ls-zone="${roomId}"]`);
       if (tileEl) tileEl.classList.toggle("is-heating", Boolean(zone.heating));
       pulseClass(btn, "lcars-btn-ack");
@@ -553,8 +561,8 @@ export function openLifeSupportModal() {
           <div class="shuttle-left-col ls-left-col">
             <section class="lcars-bracket bracket-coral ls-climate-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">THERMAL ZONES</span>
-                <span class="lcars-head-pill seg-coral">5 ZONES</span>
+                <span class="lcars-head-title">THERMAL BIOBED MONITOR</span>
+                <span class="lcars-head-pill seg-coral">5 CHANNELS</span>
               </div>
               <div id="ls-zones-body" class="ls-card-body">
                 <p class="panel-placeholder">Scanning thermal sensors…</p>

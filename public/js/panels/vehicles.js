@@ -238,6 +238,12 @@ export function openShuttleModal(ev, triggerEl = null) {
         { code: "RR", val: d.tiresPsi.rr },
       ]
     : null;
+  const climateStatusText = Number.isFinite(d.cabinTemp)
+    ? `${d.cabinTemp}°C · ${d.climateOn || d.defrostOn ? "ACTIVE" : "STANDBY"}`
+    : d.climateOn || d.defrostOn
+      ? `ACTIVE${Number.isFinite(d.setTemp) ? ` · ${d.setTemp}°C` : ""}`
+      : `STANDBY${Number.isFinite(d.setTemp) ? ` · SET ${d.setTemp}°C` : ""}`;
+
   const tyreGaugeHtml = tyreCols
     ? `<div class="lcars-tyre-gauge" role="group" aria-label="Tyre pressures in PSI">
         <div class="lcars-gauge-ticks" aria-hidden="true">
@@ -394,7 +400,12 @@ export function openShuttleModal(ev, triggerEl = null) {
             <div class="shuttle-lcars-rows">
               <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">HATCHES</span><strong class="lcars-row-val${openingsText !== "ALL SECURE" ? " is-alert" : ""}">${escapeHtml(openingsText)}</strong></div>
               <div class="lcars-row-pair"><span class="lcars-row-key seg-blue">CHARGE PORT</span><strong class="lcars-row-val">${d.chargePortOpen === true ? "OPEN" : d.chargePortOpen === false ? "CLOSED" : "—"}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-sky">CLIMATE</span><strong class="lcars-row-val">${d.climateOn || d.defrostOn ? "ACTIVE" : "STANDBY"}</strong></div>
+              <div class="lcars-row-pair"><span class="lcars-row-key seg-sky">CLIMATE</span><strong class="lcars-row-val" id="shuttle-climate-val">${escapeHtml(climateStatusText)}</strong></div>
+            </div>
+            <div class="shuttle-climate-actions" role="group" aria-label="Cabin climate controls">
+              <button type="button" class="shuttle-clim-btn is-heat" data-shuttle-climate="heat">HEAT 22°</button>
+              <button type="button" class="shuttle-clim-btn is-cool" data-shuttle-climate="cool">COOL 16°</button>
+              <button type="button" class="shuttle-clim-btn is-off" data-shuttle-climate="off">STOP</button>
             </div>
             <div class="lcars-tyre-section">
               <div class="lcars-tyre-title">TYRE PRESSURES (PSI)</div>
@@ -440,6 +451,31 @@ export function openShuttleModal(ev, triggerEl = null) {
       setTimeout(() => shuttleScanMap?.invalidateSize(), 60);
     }
   }
+
+  modal.querySelectorAll("[data-shuttle-climate]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const action = btn.dataset.shuttleClimate;
+      if (!action) return;
+      pulseClass(btn, "lcars-btn-ack");
+      const valEl = modal.querySelector("#shuttle-climate-val");
+      if (valEl) {
+        valEl.textContent = action === "heat" ? "HEATING · 22°C" : action === "cool" ? "COOLING · 16°C" : "STANDBY";
+      }
+      modal.querySelectorAll("[data-shuttle-climate]").forEach((b) => {
+        b.classList.toggle("is-active", b === btn && action !== "off");
+      });
+      try {
+        await fetch("/api/vehicles/climate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ vehicle: ev.name, action }),
+        });
+        setTimeout(() => loadVehicles(), 3500);
+      } catch {
+        setTimeout(() => loadVehicles(), 2000);
+      }
+    });
+  });
 
   $("#shuttle-modal-close")?.addEventListener("click", () => closeShuttleModal());
   const onKeyDown = (event) => {

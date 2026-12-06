@@ -7,7 +7,7 @@ import { getHomeControls, setRoomTemperature, triggerHomeScript } from "./servic
 import { getLifeSupport, toggleLifeSupportLight } from "./services/lifeSupport.js";
 import { getTileCacheStats, handleTileProxy } from "./services/tileProxy.js";
 import { getCommuteTransit } from "./services/transit.js";
-import { getCachedVehiclesFallback, getVehiclesTelemetry } from "./services/vehicles.js";
+import { getCachedVehiclesFallback, getVehiclesTelemetry, setVehicleClimate } from "./services/vehicles.js";
 import { getWeather } from "./services/weather.js";
 
 const MIME_TYPES = {
@@ -197,6 +197,17 @@ export function createRequestHandler({ publicDir }) {
       try {
         const body = await readJsonBody(request);
         const result = await toggleLifeSupportLight(body.entityId, body.on);
+        sendJson(response, result.status, result.body);
+      } catch (error) {
+        sendJson(response, 502, { error: error.message });
+      }
+      return;
+    }
+
+    if (url.pathname === "/api/vehicles/climate" && request.method === "POST") {
+      try {
+        const body = await readJsonBody(request);
+        const result = await setVehicleClimate(body.vehicle, body.action);
         sendJson(response, result.status, result.body);
       } catch (error) {
         sendJson(response, 502, { error: error.message });

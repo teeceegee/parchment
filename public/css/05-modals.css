@@ -2513,3 +2513,57 @@ html.is-iphone .zen-frame-workspace {
   border-radius: 50%;
   background: var(--lcars-sky);
 }
+
+/* Shuttle Bay Cabin Climate Controls */
+.shuttle-climate-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.shuttle-clim-btn {
+  padding: 7px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.shuttle-clim-btn.is-heat {
+  border-color: var(--lcars-coral);
+  color: var(--lcars-coral);
+}
+
+.shuttle-clim-btn.is-heat:hover,
+.shuttle-clim-btn.is-heat.is-active {
+  background: var(--lcars-coral);
+  color: #000;
+}
+
+.shuttle-clim-btn.is-cool {
+  border-color: var(--lcars-sky);
+  color: var(--lcars-sky);
+}
+
+.shuttle-clim-btn.is-cool:hover,
+.shuttle-clim-btn.is-cool.is-active {
+  background: var(--lcars-sky);
+  color: #000;
+}
+
+.shuttle-clim-btn.is-off {
+  border-color: rgba(255, 170, 68, 0.5);
+  color: var(--lcars-amber);
+}
+
+.shuttle-clim-btn.is-off:hover {
+  background: var(--lcars-amber);
+  color: #000;
+}

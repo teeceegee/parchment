@@ -1,6 +1,12 @@
 import { VEHICLES } from "../../config/household.js";
 import { createAsyncCache } from "../lib/cache.js";
-import { getHomeAssistantStates, haBoolState, haNumericState, isHomeAssistantConfigured } from "./homeAssistant.js";
+import {
+  callHomeAssistantService,
+  getHomeAssistantStates,
+  haBoolState,
+  haNumericState,
+  isHomeAssistantConfigured,
+} from "./homeAssistant.js";
 
 const vehiclesCache = createAsyncCache(25 * 1000);
 
@@ -32,6 +38,13 @@ function projectEv(byId, cfg) {
     : null;
   const lastUpdatedRaw = byId.get(cfg.lastUpdatedId)?.state;
   const locState = cfg.locationId ? byId.get(cfg.locationId) : null;
+  const climateEntity = cfg.climateControlId ? byId.get(cfg.climateControlId) : null;
+  const attrTemp = Number(climateEntity?.attributes?.temperature);
+  const setTemp = Number.isFinite(attrTemp) ? attrTemp : haNumericState(byId, cfg.setTempId);
+  const attrCabin = Number(climateEntity?.attributes?.current_temperature);
+  const cabinTemp = climateEntity?.attributes?.current_temperature != null && Number.isFinite(attrCabin)
+    ? attrCabin
+    : null;
   const lat = Number(locState?.attributes?.latitude);
   const lon = Number(locState?.attributes?.longitude);
   const rawZone = locState?.state;
@@ -61,7 +74,9 @@ function projectEv(byId, cfg) {
       estFastChargeMin: estFastChargeMin !== null ? Math.round(estFastChargeMin) : null,
       regenKwh: regenWh !== null ? Number((regenWh / 1000).toFixed(1)) : null,
       chargePortOpen: haBoolState(byId, cfg.chargePortId),
-      climateOn: haBoolState(byId, cfg.climateId),
+      climateOn: haBoolState(byId, cfg.climateId) || climateEntity?.state === "auto",
+      setTemp: setTemp !== null ? Number(setTemp.toFixed(1)) : null,
+      cabinTemp: cabinTemp !== null ? Number(cabinTemp.toFixed(1)) : null,
       defrostOn: haBoolState(byId, cfg.defrostId),
       tireWarning: haBoolState(byId, cfg.tireWarnId),
       tiresPsi,
@@ -87,4 +102,32 @@ export async function getVehiclesTelemetry() {
 
 export function getCachedVehiclesFallback() {
   return vehiclesCache.cached?.evs || [];
+}
+
+export async function setVehicleClimate(vehicleName, actionInput) {
+  if (!isHomeAssistantConfigured()) {
+    return { status: 503, body: { error: "Home Assistant token not configured." } };
+  }
+  const key = String(vehicleName || "").trim().toLowerCase();
+  const cfg = VEHICLES.find((v) => v.name.toLowerCase() === key);
+  const action = String(actionInput || "").trim().toLowerCase();
+  if (!cfg || !cfg.climateControlId || !["heat", "cool", "off"].includes(action)) {
+    return { status: 400, body: { error: "Invalid vehicle or climate action (heat|cool|off)" } };
+  }
+
+  let temperature = null;
+  if (action === "off") {
+    await callHomeAssistantService("climate", "turn_off", {
+      entity_id: cfg.climateControlId,
+    });
+  } else {
+    temperature = action === "heat" ? 22 : 16;
+    await callHomeAssistantService("climate", "set_temperature", {
+      entity_id: cfg.climateControlId,
+      temperature,
+      hvac_mode: "auto",
+    });
+  }
+  vehiclesCache.invalidate();
+  return { status: 200, body: { ok: true, vehicle: cfg.name, action, temperature } };
 }

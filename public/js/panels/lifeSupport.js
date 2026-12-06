@@ -363,14 +363,14 @@ function buildSecurityHtml(data) {
           ${buildBatterySvg(b.pct, b.critical)}
           <span class="ls-bat-meta">
             <span class="ls-bat-name">${escapeHtml(b.label.toUpperCase())}</span>
-            <span class="ls-bat-sub">${b.critical ? "REPLACE NOW" : "LOW BATTERY"}</span>
+            <span class="ls-bat-sub">${b.critical ? "REPLACE NOW" : "LOW POWER CELL"}</span>
           </span>
           <strong class="ls-bat-pct">${Number.isFinite(b.pct) ? `${b.pct}%` : "LOW"}</strong>
         </div>
       `).join("")}</div>`
     : `<div class="ls-battery-ok">
         <span class="ls-bat-ok-dot" aria-hidden="true"></span>
-        <span>ALL ${totalCells} HOME BATTERIES HEALTHY</span>
+        <span>ALL ${totalCells} POWER CELLS HEALTHY</span>
       </div>`;
 
   return `
@@ -395,7 +395,7 @@ function buildSecurityHtml(data) {
 
     <div class="ls-battery-section">
       <div class="ls-battery-head">
-        <span class="ls-power-label">LOW BATTERIES</span>
+        <span class="ls-power-label">LOW POWER CELLS</span>
         <strong class="ls-bat-count${lowList.length ? " is-warn" : ""}">${lowList.length ? `${lowList.length} NEED ATTENTION` : `ALL ${totalCells} OK`}</strong>
       </div>
       ${batteryHtml}
@@ -642,7 +642,7 @@ export function openLifeSupportModal() {
 
             <section class="lcars-bracket bracket-lilac ls-crew-card">
               <div class="lcars-bracket-head">
-                <span class="lcars-head-title">DECK STATUS &amp; BATTERIES</span>
+                <span class="lcars-head-title">DECK STATUS &amp; POWER CELLS</span>
                 <span class="lcars-head-pill seg-lilac">HOME · SECURITY</span>
               </div>
               <div id="ls-security-body" class="ls-card-body">

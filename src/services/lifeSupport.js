@@ -246,7 +246,8 @@ export async function getLifeSupport(forceRefresh = false) {
     const gasPrevCost = haNumericState(byId, GAS_PREV_COST_ID);
 
     const electricity = {
-      demandW: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_demand"),
+      demandW: haNumericState(byId, "sensor.myenergi_hub_20867418_power_grid")
+        ?? haNumericState(byId, "sensor.myenergi_hub_20867418_home_consumption"),
       yesterdayKwh: elecPrevKwh,
       yesterdayGbp: elecPrevCost !== null ? Math.round(elecPrevCost * 100) / 100 : null,
       rateGbp: haNumericState(byId, "sensor.octopus_energy_electricity_22j0011993_1580000343668_current_rate"),

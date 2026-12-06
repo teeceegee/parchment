@@ -1,5 +1,5 @@
 import { $, pulseClass } from "../core/dom.js";
-import { closeModalWithCollapse } from "../core/modal.js";
+import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
 
 let zenCloseTimer = null;
 
@@ -14,8 +14,10 @@ export function openZenModal() {
   if (!iframe.src && iframe.dataset.src) {
     iframe.src = iframe.dataset.src;
   }
+  applyModalOrigin(modal, $("#zen-button"));
   modal.classList.remove("lcars-modal-closing");
   modal.hidden = false;
+  syncBackdropRecedeState();
   pulseClass(modal.querySelector(".zen-lcars-frame"), "lcars-frame-poweron");
   $("#zen-modal-close")?.focus();
 }

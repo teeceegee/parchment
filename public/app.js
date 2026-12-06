@@ -44,7 +44,13 @@ function detectIphoneMode() {
   return isIphone;
 }
 
+const IPHONE_TAB_ORDER = ["calendar", "commute", "env", "vehicles"];
+let activeIphoneTabIdx = 0;
+
 function setIphoneTab(tabName, animate = false) {
+  const nextIdx = Math.max(0, IPHONE_TAB_ORDER.indexOf(tabName));
+  const dirClass = nextIdx >= activeIphoneTabIdx ? "lcars-tab-from-right" : "lcars-tab-from-left";
+  activeIphoneTabIdx = nextIdx;
   document.documentElement.dataset.iphoneTab = tabName;
   document.querySelectorAll(".iphone-tab").forEach((btn) => {
     const active = btn.dataset.tab === tabName;
@@ -60,7 +66,11 @@ function setIphoneTab(tabName, animate = false) {
         : tabName === "env"
           ? $("#home-controls-panel")
           : $("#ev-panel");
-  if (targetPanel) pulseClass(targetPanel, "lcars-enter");
+  if (targetPanel) {
+    targetPanel.classList.remove("lcars-tab-from-right", "lcars-tab-from-left", "lcars-enter");
+    void targetPanel.offsetWidth;
+    targetPanel.classList.add("lcars-enter", dirClass);
+  }
 }
 
 detectIphoneMode();

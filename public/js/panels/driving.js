@@ -1,4 +1,5 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
 import { commuteState } from "./transit.js";
 
 let activeRouteMap = null;
@@ -20,15 +21,15 @@ export function closeRouteMap(immediate = false) {
     existing.remove();
     return;
   }
-  if (existing.classList.contains("lcars-modal-closing")) return;
-  existing.classList.add("lcars-modal-closing");
-  setTimeout(() => {
-    if (activeRouteMap) {
-      activeRouteMap.remove();
-      activeRouteMap = null;
-    }
-    existing.remove();
-  }, 155);
+  closeModalWithCollapse(existing, {
+    onDone: () => {
+      if (activeRouteMap) {
+        activeRouteMap.remove();
+        activeRouteMap = null;
+      }
+      existing.remove();
+    },
+  });
 }
 
 function delayStyleForSection(section) {
@@ -43,7 +44,7 @@ function delayStyleForSection(section) {
   return { color: "#ffaa44", label: cat === "ROAD_WORK" ? "ROADWORKS" : "SLOW TRAFFIC", cls: "minor" };
 }
 
-export async function openDrivingMap(routeId, routeName) {
+export async function openDrivingMap(routeId, routeName, triggerEl = null) {
   closeRouteMap(true);
   const modal = document.createElement("div");
   modal.id = "route-map-modal";
@@ -245,7 +246,7 @@ export async function loadDriving() {
       pulseClass(container, "lcars-enter");
     }
     container.querySelectorAll(".driving-row").forEach((btn) => {
-      btn.addEventListener("click", () => openDrivingMap(btn.dataset.route, btn.dataset.name));
+      btn.addEventListener("click", () => openDrivingMap(btn.dataset.route, btn.dataset.name, btn));
     });
   } catch {
     container.innerHTML = '<div class="driving-empty">Driving times temporarily unavailable.</div>';

@@ -1,4 +1,5 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
+import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
 
 let latestVehicles = [];
 
@@ -198,18 +199,18 @@ export function closeShuttleModal(immediate = false) {
     modal.remove();
     return;
   }
-  if (modal.classList.contains("lcars-modal-closing")) return;
-  modal.classList.add("lcars-modal-closing");
-  setTimeout(() => {
-    if (shuttleScanMap) {
-      shuttleScanMap.remove();
-      shuttleScanMap = null;
-    }
-    modal.remove();
-  }, 155);
+  closeModalWithCollapse(modal, {
+    onDone: () => {
+      if (shuttleScanMap) {
+        shuttleScanMap.remove();
+        shuttleScanMap = null;
+      }
+      modal.remove();
+    },
+  });
 }
 
-export function openShuttleModal(ev) {
+export function openShuttleModal(ev, triggerEl = null) {
   if (!ev) return;
   closeShuttleModal(true);
   const d = ev.details || {};
@@ -423,7 +424,9 @@ export function openShuttleModal(ev) {
       </footer>
     </div>
   `;
+  applyModalOrigin(modal, triggerEl);
   document.body.appendChild(modal);
+  syncBackdropRecedeState();
 
   if (ev.location && window.L) {
     const mapEl = $("#shuttle-scan-map");
@@ -511,7 +514,7 @@ export async function loadVehicles() {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.evIndex);
         if (Number.isInteger(idx) && latestVehicles[idx]) {
-          openShuttleModal(latestVehicles[idx]);
+          openShuttleModal(latestVehicles[idx], btn.closest(".ev-card") || btn);
         }
       });
     });

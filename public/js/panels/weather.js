@@ -1,5 +1,6 @@
 import { $, dateKey, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
+import { applyModalOrigin, closeModalWithCollapse, syncBackdropRecedeState } from "../core/modal.js";
 import { formatDaylight, rainBand, uvBandLabel, weatherIcon, windBand } from "../core/weatherIcons.js";
 import { build24HourSvgGraph } from "../charts/weatherGraph.js";
 import {
@@ -116,13 +117,13 @@ export function closeWeatherModal(immediate = false) {
     modal.remove();
     return;
   }
-  if (modal.classList.contains("lcars-modal-closing")) return;
   stopWeatherRadarLoop();
-  modal.classList.add("lcars-modal-closing");
-  setTimeout(() => {
-    destroyWeatherRadarMap();
-    modal.remove();
-  }, 155);
+  closeModalWithCollapse(modal, {
+    onDone: () => {
+      destroyWeatherRadarMap();
+      modal.remove();
+    },
+  });
 }
 
 function buildWeatherLeftHtml(data) {
@@ -558,8 +559,10 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-label", "Detailed weather forecast");
+  applyModalOrigin(modal, $("#weather-card"));
   modal.innerHTML = buildWeatherModalMarkup(data);
   document.body.appendChild(modal);
+  syncBackdropRecedeState();
 
   modal.querySelector("#weather-modal-close")?.addEventListener("click", () => closeWeatherModal());
   wireWeatherDynamicEvents(modal, data);

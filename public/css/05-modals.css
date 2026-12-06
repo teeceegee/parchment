@@ -2515,11 +2515,49 @@ html.is-iphone .zen-frame-workspace {
 }
 
 /* Shuttle Bay Cabin Climate Controls */
+.shuttle-climate-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: auto;
+  border-radius: 10px;
+  background: rgba(153, 204, 255, 0.06);
+  border: 1px solid rgba(153, 204, 255, 0.22);
+  flex-wrap: wrap;
+}
+
+.shuttle-climate-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shuttle-climate-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.shuttle-climate-val {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--lcars-sky);
+}
+
 .shuttle-climate-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
-  margin-top: 2px;
+  flex: 1 1 240px;
+  max-width: 340px;
 }
 
 .shuttle-clim-btn {

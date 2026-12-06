@@ -325,6 +325,17 @@ export function openShuttleModal(ev, triggerEl = null) {
               <div class="shuttle-hero-status">
                 ${chargeBadge}${plugBadge}${lockBadge}
               </div>
+              <div class="shuttle-climate-dock">
+                <div class="shuttle-climate-readout">
+                  <span class="shuttle-climate-label">CABIN CLIMATE</span>
+                  <strong class="shuttle-climate-val" id="shuttle-climate-val">${escapeHtml(climateStatusText)}</strong>
+                </div>
+                <div class="shuttle-climate-actions" role="group" aria-label="Cabin climate controls">
+                  <button type="button" class="shuttle-clim-btn is-heat" data-shuttle-climate="heat">HEAT 22°</button>
+                  <button type="button" class="shuttle-clim-btn is-cool" data-shuttle-climate="cool">COOL 16°</button>
+                  <button type="button" class="shuttle-clim-btn is-off" data-shuttle-climate="off">STOP</button>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -400,12 +411,6 @@ export function openShuttleModal(ev, triggerEl = null) {
             <div class="shuttle-lcars-rows">
               <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">HATCHES</span><strong class="lcars-row-val${openingsText !== "ALL SECURE" ? " is-alert" : ""}">${escapeHtml(openingsText)}</strong></div>
               <div class="lcars-row-pair"><span class="lcars-row-key seg-blue">CHARGE PORT</span><strong class="lcars-row-val">${d.chargePortOpen === true ? "OPEN" : d.chargePortOpen === false ? "CLOSED" : "—"}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-sky">CLIMATE</span><strong class="lcars-row-val" id="shuttle-climate-val">${escapeHtml(climateStatusText)}</strong></div>
-            </div>
-            <div class="shuttle-climate-actions" role="group" aria-label="Cabin climate controls">
-              <button type="button" class="shuttle-clim-btn is-heat" data-shuttle-climate="heat">HEAT 22°</button>
-              <button type="button" class="shuttle-clim-btn is-cool" data-shuttle-climate="cool">COOL 16°</button>
-              <button type="button" class="shuttle-clim-btn is-off" data-shuttle-climate="off">STOP</button>
             </div>
             <div class="lcars-tyre-section">
               <div class="lcars-tyre-title">TYRE PRESSURES (PSI)</div>

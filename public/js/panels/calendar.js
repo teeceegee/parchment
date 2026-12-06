@@ -3,7 +3,8 @@ import { $, dateKey, escapeHtml, formatDate, pulseClass, startOfDay } from "../c
 const state = { view: "agenda", offset: 0, events: [], navTransition: "mode" };
 let onCalendarDateChange = null;
 const appointmentPattern = /\b(appointment|meeting|meet-up|meetup|conference|call|interview|session|lesson|class|school|workshop|briefing|review|check-in|catch-up|consultation|doctor|gp|dentist|dental|hygienist|orthodont|optician|optometrist|eye test|hospital|clinic|physio|physiotherapy|therapy|therapist|hair|haircut|barber|salon|nail|massage|chiropod|podiat|vaccin|flu jab)\b/i;
-const eventPattern = /\b(concert|gig|cinema|film|movie|theatre|theater|show|festival|match|ticket|booking|reservation|restaurant|dinner|lunch|brunch|exhibition|museum|tour|flight|train)\b/i;
+const eventPattern = /\b(concert|gig|cinema|film|movie|theatre|theater|show|comedy|festival|match|ticket|booking|reservation|restaurant|dinner|lunch|brunch|exhibition|museum|tour|flight|train|stay|hotel|apartment|apartamentos|resort|retreat|villa|holiday|(?:FR|BA|EK|LS|VN|KL|AF|LH|EI|EZY|U2|TOM)\s?\d{2,4})\b/i;
+const deadlineExcludePattern = /\bcancellation deadline\b/i;
 
 function rangeForState() {
   const base = startOfDay(new Date());
@@ -288,7 +289,7 @@ export async function loadCalendar() {
     const displayEvents = state.view === "appointments"
       ? state.events.filter((item) => appointmentPattern.test(eventSearchText(item)))
       : state.view === "events"
-        ? state.events.filter((item) => !appointmentPattern.test(eventSearchText(item)) && eventPattern.test(eventSearchText(item)))
+        ? state.events.filter((item) => !appointmentPattern.test(eventSearchText(item)) && !deadlineExcludePattern.test(eventSearchText(item)) && eventPattern.test(eventSearchText(item)))
         : state.events;
     renderLegend(displayEvents);
     if (state.view === "month") renderMonth(displayEvents, range);

@@ -4,6 +4,7 @@ import { extname, join, normalize } from "node:path";
 import { getCalendarEvents } from "./services/calendar.js";
 import { getDrivingRouteDetail, getDrivingTimes } from "./services/driving.js";
 import { getHomeControls, setRoomTemperature, triggerHomeScript } from "./services/homeControls.js";
+import { getLifeSupport, toggleLifeSupportLight } from "./services/lifeSupport.js";
 import { getTileCacheStats, handleTileProxy } from "./services/tileProxy.js";
 import { getCommuteTransit } from "./services/transit.js";
 import { getCachedVehiclesFallback, getVehiclesTelemetry } from "./services/vehicles.js";
@@ -176,6 +177,26 @@ export function createRequestHandler({ publicDir }) {
       try {
         const body = await readJsonBody(request);
         const result = await triggerHomeScript(body.script, body.action);
+        sendJson(response, result.status, result.body);
+      } catch (error) {
+        sendJson(response, 502, { error: error.message });
+      }
+      return;
+    }
+
+    if (url.pathname === "/api/life-support" && request.method === "GET") {
+      try {
+        sendJson(response, 200, await getLifeSupport());
+      } catch (error) {
+        sendJson(response, 502, { configured: true, error: error.message });
+      }
+      return;
+    }
+
+    if (url.pathname === "/api/life-support/light" && request.method === "POST") {
+      try {
+        const body = await readJsonBody(request);
+        const result = await toggleLifeSupportLight(body.entityId, body.on);
         sendJson(response, result.status, result.body);
       } catch (error) {
         sendJson(response, 502, { error: error.message });

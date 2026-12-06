@@ -11,11 +11,13 @@ export function hasOpenModal() {
   const routeModal = $("#route-map-modal");
   const shuttleModal = $("#shuttle-modal");
   const weatherModal = $("#weather-modal");
+  const lifeSupportModal = $("#life-support-modal");
   return Boolean(
     zenOpen ||
       (routeModal && !routeModal.classList.contains("lcars-screen-closing")) ||
       (shuttleModal && !shuttleModal.classList.contains("lcars-screen-closing")) ||
-      (weatherModal && !weatherModal.classList.contains("lcars-screen-closing"))
+      (weatherModal && !weatherModal.classList.contains("lcars-screen-closing")) ||
+      (lifeSupportModal && !lifeSupportModal.classList.contains("lcars-screen-closing"))
   );
 }
 

@@ -312,6 +312,14 @@ html.is-iphone .shuttle-modal .route-map-stats {
   width: 100%;
 }
 
+@media (max-width: 640px) {
+  .ls-lights-grid,
+  .ls-scenes-row,
+  .ls-ambient-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 
 @media (max-width: 960px), (max-height: 680px) {
   .weather-modal-body {

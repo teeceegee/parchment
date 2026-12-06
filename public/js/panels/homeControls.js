@@ -1,4 +1,5 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { openLifeSupportModal } from "./lifeSupport.js";
 
 const HOME_CONTROL_SCRIPTS = [
   { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
@@ -43,7 +44,8 @@ function renderHomeControls(animate = false) {
     pill.title = "Tap to show/hide Office & Study";
     if (!pill.dataset.bound) {
       pill.dataset.bound = "1";
-      const toggleExtra = () => {
+      const toggleExtra = (event) => {
+        event?.stopPropagation?.();
         homeControlsState.showExtraRooms = !homeControlsState.showExtraRooms;
         pulseClass(pill, "lcars-ack");
         renderHomeControls(false);
@@ -52,10 +54,29 @@ function renderHomeControls(animate = false) {
       pill.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          toggleExtra();
+          toggleExtra(event);
         }
       });
     }
+  }
+  const envBar = $("#home-controls-panel .panel-bar");
+  if (envBar && !envBar.dataset.lsBound) {
+    envBar.dataset.lsBound = "1";
+    envBar.classList.add("is-clickable-bar");
+    envBar.setAttribute("role", "button");
+    envBar.setAttribute("tabindex", "0");
+    envBar.title = "Open Life Support screen";
+    envBar.addEventListener("click", (event) => {
+      if (event.target.closest("#home-controls-pill")) return;
+      openLifeSupportModal();
+    });
+    envBar.addEventListener("keydown", (event) => {
+      if (event.target.closest("#home-controls-pill")) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLifeSupportModal();
+      }
+    });
   }
   const visibleRooms = homeControlsState.showExtraRooms
     ? homeControlsState.rooms

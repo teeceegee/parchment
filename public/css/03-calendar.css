@@ -226,10 +226,23 @@
   color: #4b5568;
 }
 
-.month-day.today > span:first-child {
+.month-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.month-day-num {
+  flex: 0 0 auto;
+}
+
+.month-day.today .month-day-num {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   place-items: center;
   border-radius: 50%;
   color: #000;
@@ -249,6 +262,87 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+
+.month-day-events {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  html.is-month-expanded:not(.is-iphone) .month-day {
+    align-items: stretch;
+    padding: 5px 6px;
+    gap: 3px;
+    text-align: left;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-day-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-day.today .month-day-num {
+    width: 24px;
+    height: 24px;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-indicators {
+    display: none;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-day-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-event-pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border-left: 3px solid var(--ev-color, var(--lcars-sky));
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--ink);
+    min-width: 0;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-ev-time {
+    color: var(--lcars-peach);
+    font-weight: 800;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-ev-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-event-more {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--lcars-sky);
+    padding-left: 4px;
+  }
+
+  html.is-month-expanded:not(.is-iphone) .month-day.muted .month-event-pill {
+    opacity: 0.45;
+  }
 }
 
 /* Bin Reminders */

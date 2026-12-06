@@ -183,18 +183,31 @@ function renderBinReminders(range) {
   container.innerHTML = reminders.map(({ date, reminder }) => `<p class="bin-reminder bin-reminder-${reminder.kind}"><span>${state.view === "week" ? `${formatDate(date, { weekday: "short", day: "numeric", month: "short" })} · ` : ""}</span>${escapeHtml(reminder.text)}</p>`).join("");
 }
 
-function renderMonth(events, range) {
+function renderMonth(items, range) {
+  const coloursByDay = new Map();
   const eventsByDay = new Map();
-  for (const item of events) {
+  for (const item of items) {
     const start = new Date(item.start);
     const end = new Date(item.end);
     const cursor = startOfDay(start);
     const last = startOfDay(end);
+    const timeLabel = item.allDay
+      ? ""
+      : formatDate(start, { hour: "2-digit", minute: "2-digit", hour12: false });
     while (cursor <= last) {
       const key = dateKey(cursor);
-      const days = eventsByDay.get(key) || new Map();
-      days.set(item.calendar, item.colour);
-      eventsByDay.set(key, days);
+      const colours = coloursByDay.get(key) || new Map();
+      colours.set(item.calendar, item.colour);
+      coloursByDay.set(key, colours);
+
+      const list = eventsByDay.get(key) || [];
+      list.push({
+        title: item.title || "Untitled",
+        timeLabel,
+        colour: item.colour,
+        allDay: Boolean(item.allDay),
+      });
+      eventsByDay.set(key, list);
       cursor.setDate(cursor.getDate() + 1);
     }
   }
@@ -206,13 +219,22 @@ function renderMonth(events, range) {
     const day = new Date(range.start);
     day.setDate(day.getDate() + index);
     const key = dateKey(day);
-    const coloursForDay = [...(eventsByDay.get(key)?.values() || [])];
+    const coloursForDay = [...(coloursByDay.get(key)?.values() || [])];
+    const dayEvents = eventsByDay.get(key) || [];
     const muted = `${day.getFullYear()}-${day.getMonth()}` !== monthKey;
     const today = key === todayKey;
     const indicators = coloursForDay.map((colour) => `<span class="month-indicator" style="background:${escapeHtml(colour)}"></span>`).join("");
+    const visibleEvents = dayEvents.slice(0, 3);
+    const extraCount = dayEvents.length - visibleEvents.length;
+    const eventsHtml = visibleEvents.map((ev) => `
+      <span class="month-event-pill" style="--ev-color:${escapeHtml(ev.colour)}">
+        ${ev.timeLabel ? `<span class="month-ev-time">${escapeHtml(ev.timeLabel)}</span>` : ""}
+        <span class="month-ev-title">${escapeHtml(ev.title)}</span>
+      </span>
+    `).join("") + (extraCount > 0 ? `<span class="month-event-more">+${extraCount} MORE</span>` : "");
     const rowIdx = Math.floor(index / 7);
     const colIdx = index % 7;
-    days.push(`<button class="month-day${muted ? " muted" : ""}${today ? " today" : ""}" style="--row-i:${rowIdx};--col-i:${colIdx}" data-date="${key}" aria-label="${formatDate(day, { weekday: "long", day: "numeric", month: "long" })}${coloursForDay.length ? `, ${coloursForDay.length} calendar${coloursForDay.length === 1 ? "" : "s"} with events` : ", no events"}"><span>${day.getDate()}</span><span class="month-indicators">${indicators}</span></button>`);
+    days.push(`<button class="month-day${muted ? " muted" : ""}${today ? " today" : ""}" style="--row-i:${rowIdx};--col-i:${colIdx}" data-date="${key}" aria-label="${formatDate(day, { weekday: "long", day: "numeric", month: "long" })}${dayEvents.length ? `, ${dayEvents.length} event${dayEvents.length === 1 ? "" : "s"}` : ", no events"}"><span class="month-day-head"><span class="month-day-num">${day.getDate()}</span><span class="month-indicators">${indicators}</span></span><span class="month-day-events">${eventsHtml}</span></button>`);
   }
 
   const container = $("#events");

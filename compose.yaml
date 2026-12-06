@@ -16,5 +16,7 @@ services:
     env_file:
       - path: .env
         required: false
+      - path: cameras.env
+        required: false
       - path: weather.env
         required: false

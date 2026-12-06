@@ -2,60 +2,242 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f1e8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Parchment Calendar</title>
-    <link rel="stylesheet" href="/styles.css?v=20260927-calendar-polish5" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Parchment" />
+    <title>Parchment · LCARS Interface</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/vendor/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css?v=20261206-wx9" />
   </head>
   <body>
     <div class="ios-top-tint" aria-hidden="true"></div>
-    <main class="dashboard">
-      <section class="calendar-panel">
-        <header class="calendar-toolbar">
-          <nav class="view-switcher" aria-label="Calendar view">
-            <button class="view-button active" data-view="agenda">Today</button>
-            <button class="view-button" data-view="day">Day</button>
-            <button class="view-button" data-view="week">Week</button>
-            <button class="view-button" data-view="month">Month</button>
-            <button class="view-button" data-view="appointments">Appointments</button>
-            <button class="view-button" data-view="events">Events</button>
-          </nav>
-          <div class="clock" id="clock" role="button" tabindex="0" aria-label="Refresh calendar and weather">
-            <span id="date" aria-label="Current date"><span>Loading…</span><span></span><span></span></span>
-            <span id="time">--:--</span>
+    <main class="lcars-viewport" id="lcars-shell">
+      <div class="lcars-frame">
+        <!-- Top Sweeping Elbow -->
+        <div class="lcars-elbow-top" aria-hidden="true">
+          <span class="rail-code">LCARS 47</span>
+        </div>
+
+        <!-- Top Header & Toolbar -->
+        <header class="lcars-header">
+          <div class="lcars-top-bar">
+            <nav class="view-switcher" aria-label="Calendar view">
+              <button class="view-button active" data-view="agenda">TODAY</button>
+              <button class="view-button" data-view="day">DAY</button>
+              <button class="view-button" data-view="week">WEEK</button>
+              <button class="view-button" data-view="month">MONTH</button>
+              <button class="view-button" data-view="appointments">APPOINTMENTS</button>
+              <button class="view-button" data-view="events">EVENTS</button>
+            </nav>
+            <div class="lcars-top-right">
+              <button type="button" class="zen-button" id="zen-button" title="Open Project Zen" aria-label="Open Project Zen">
+                <img class="zen-icon" src="/zen-icon.svg" alt="" aria-hidden="true" />
+              </button>
+              <div class="clock" id="clock" role="button" tabindex="0" aria-label="Refresh calendar and weather">
+                <div id="date" aria-label="Current date">
+                  <span>Loading…</span><span></span><span></span>
+                </div>
+                <span id="time">--:--</span>
+              </div>
+            </div>
+          </div>
+          <div class="lcars-sub-rule" aria-hidden="true">
+            <span class="rule-seg seg-amber rule-main"></span>
+            <span class="rule-seg seg-peach rule-mid"></span>
+            <span class="rule-seg seg-sky rule-side"></span>
+            <span class="rule-seg seg-blue rule-cap"></span>
           </div>
         </header>
 
-        <section class="content">
-        <div class="section-heading">
-          <button class="round-button" id="previous" aria-label="Previous day">‹</button>
-          <div>
-            <p class="eyebrow" id="range-label">TODAY</p>
-            <h2 id="heading">Today</h2>
-          </div>
-          <button class="round-button" id="next" aria-label="Next day">›</button>
+        <!-- Left Segmented Vertical Rail -->
+        <aside class="lcars-rail" aria-hidden="true">
+          <div class="rail-block seg-amber" id="rail-cal"><span>CAL-01</span></div>
+          <div class="rail-block seg-sky" id="rail-met"><span>MET-06</span></div>
+          <div class="rail-block seg-lilac" id="rail-trn"><span>TRN-04</span></div>
+          <div class="rail-block seg-coral" id="rail-sys"><span>SYS-47</span></div>
+          <div class="rail-block seg-blue" id="rail-ops"><span>OPS-12</span></div>
+        </aside>
+
+        <!-- Main Workspace Grid -->
+        <section class="lcars-workspace">
+          <!-- Calendar Panel -->
+          <article class="panel calendar-panel" id="calendar-panel">
+            <div class="panel-bar">
+              <span class="panel-lozenge left seg-amber" aria-hidden="true"></span>
+              <h2>CALENDAR</h2>
+              <span class="panel-lozenge right seg-amber" id="calendar-bar" aria-hidden="true"></span>
+              <span class="period-pill seg-amber-text" id="range-label">TODAY</span>
+            </div>
+
+            <section class="content">
+              <div class="section-heading">
+                <div class="heading-title-wrap">
+                  <h2 id="heading">Today</h2>
+                </div>
+                <span class="swipe-hint" id="swipe-hint" aria-hidden="true">‹ SWIPE ›</span>
+              </div>
+
+              <div class="legend" id="legend" aria-label="Calendars"></div>
+              <div class="events" id="events" aria-live="polite"></div>
+              <div class="bin-reminders" id="bin-reminders" aria-live="polite"></div>
+              <p class="status" id="status">Connecting…</p>
+            </section>
+          </article>
+
+          <!-- Side Stack: Weather & Photo -->
+          <aside class="side-panel">
+            <!-- Weather Card -->
+            <article class="panel weather-card" id="weather-card" role="button" tabindex="0" aria-label="Open detailed weather forecast">
+              <div class="panel-bar">
+                <span class="panel-lozenge left seg-sky" aria-hidden="true"></span>
+                <h2>WEATHER</h2>
+                <span class="panel-lozenge right seg-sky" id="weather-bar" aria-hidden="true"></span>
+                <span class="period-pill seg-sky-text" id="weather-period">· NOW</span>
+              </div>
+              <div id="weather" class="weather-content">
+                <p class="panel-placeholder">Loading weather…</p>
+              </div>
+            </article>
+
+            <!-- Rotating Transport / Driving Card (30s cycle) -->
+            <article class="panel commute-panel" id="commute-panel" aria-label="Transport and driving times">
+              <div class="panel-bar commute-bar-toggle" id="commute-toggle" role="button" tabindex="0" aria-label="Switch between Transport and Driving">
+                <span class="panel-lozenge left seg-lilac" id="commute-cap-left" aria-hidden="true"></span>
+                <h2 id="commute-heading">TRANSPORT</h2>
+                <span class="panel-lozenge right seg-lilac" id="commute-bar" aria-hidden="true"></span>
+                <span class="period-pill seg-lilac-text" id="commute-pill">NORTHUMBERLAND PARK</span>
+              </div>
+              <div class="commute-slides">
+                <div id="transport-body" class="transport-body commute-slide active">
+                  <p class="panel-placeholder">Awaiting transit telemetry…</p>
+                </div>
+                <div id="driving-body" class="driving-body commute-slide" hidden>
+                  <p class="panel-placeholder">Calculating routes…</p>
+                </div>
+              </div>
+              <div class="commute-cycle-bar" aria-hidden="true">
+                <div class="commute-cycle-fill" id="commute-cycle-fill"></div>
+              </div>
+            </article>
+          </aside>
+
+          <!-- Right Column: Environmental & Vehicles -->
+          <aside class="right-stack">
+            <article class="panel home-controls-panel" id="home-controls-panel" aria-label="Environmental controls">
+              <div class="panel-bar">
+                <span class="panel-lozenge left seg-coral" aria-hidden="true"></span>
+                <h2 id="home-controls-heading">ENVIRONMENTAL</h2>
+                <span class="panel-lozenge right seg-coral" id="home-controls-bar" aria-hidden="true"></span>
+                <span class="period-pill seg-coral-text" id="home-controls-pill">LIVE</span>
+              </div>
+              <div id="home-controls-body" class="home-controls-body">
+                <p class="panel-placeholder">Connecting to Home Assistant…</p>
+              </div>
+            </article>
+
+            <!-- Vehicles Card (Poppy & May) -->
+            <article class="panel ev-panel" id="ev-panel" aria-label="Electric vehicles">
+              <div class="panel-bar">
+                <span class="panel-lozenge left seg-blue" aria-hidden="true"></span>
+                <h2>SHUTTLES</h2>
+                <span class="panel-lozenge right seg-blue" id="ev-bar" aria-hidden="true"></span>
+                <span class="period-pill seg-blue-text" id="ev-source-pill">POPPY · MAY</span>
+              </div>
+              <div id="ev-body" class="ev-body">
+                <p class="panel-placeholder">Awaiting vehicle telemetry…</p>
+              </div>
+            </article>
+          </aside>
+        </section>
+
+        <!-- Bottom Sweeping Elbow -->
+        <div class="lcars-elbow-bottom" aria-hidden="true">
+          <span class="rail-code">NCC-1701</span>
         </div>
 
-        <div class="legend" id="legend" aria-label="Calendars"></div>
-        <div class="events" id="events" aria-live="polite"></div>
-        <div class="bin-reminders" id="bin-reminders" aria-live="polite"></div>
-        <p class="status" id="status">Connecting…</p>
-        </section>
-      </section>
+        <!-- LCARS Footer Bar -->
+        <footer class="lcars-footer">
+          <span class="foot-seg seg-blue"></span>
+          <span class="foot-seg seg-lilac"></span>
+          <span class="foot-label" id="stardate">SD ----.-</span>
+          <span class="foot-seg seg-amber foot-mid"></span>
+          <span class="foot-label foot-status" id="footer-status">SYS ONLINE</span>
+          <span class="foot-seg seg-amber foot-grow"></span>
+          <span class="foot-cap seg-peach"></span>
+        </footer>
 
-      <aside class="side-panel">
-        <section class="weather-card" aria-label="Weather forecast">
-          <div class="panel-heading"><div><p class="eyebrow">WEST ALLOTMENT <span id="weather-period">· NOW</span></p></div><span class="panel-icon" id="weather-icon" aria-hidden="true"></span></div>
-          <div id="weather" class="weather-content"><p class="panel-placeholder">Loading weather…</p></div>
-        </section>
-        <section class="photo-card" aria-labelledby="photo-heading">
-          <div class="panel-heading"><div><p class="eyebrow">NATIONAL GEOGRAPHIC</p><h2 id="photo-heading">Photo of the day</h2></div></div>
-          <div id="photo" class="photo-content"><p class="panel-placeholder">Loading today’s photograph…</p></div>
-        </section>
-      </aside>
+        <!-- iPhone Bottom Tab Bar (shown only on iPhone) -->
+        <nav class="iphone-tabbar" id="iphone-tabbar" aria-label="Dashboard sections">
+          <button type="button" class="iphone-tab active" data-tab="calendar">CALENDAR</button>
+          <button type="button" class="iphone-tab" data-tab="commute">WX · GO</button>
+          <button type="button" class="iphone-tab" data-tab="env">ENVIRO</button>
+          <button type="button" class="iphone-tab" data-tab="vehicles">SHUTTLES</button>
+        </nav>
+      </div>
     </main>
-    <script type="module" src="/app.js?v=20260927-calendar-polish6"></script>
+    <div class="zen-modal" id="zen-modal" role="dialog" aria-modal="true" aria-labelledby="zen-modal-title" hidden>
+      <div class="lcars-frame zen-lcars-frame">
+        <div class="lcars-elbow-top" aria-hidden="true">
+          <span class="rail-code">ZEN-7</span>
+        </div>
+
+        <header class="lcars-header">
+          <div class="lcars-top-bar zen-top-bar">
+            <div class="zen-title-group">
+              <img class="zen-modal-icon" src="/zen-icon.svg" alt="" aria-hidden="true" />
+              <h2 class="zen-modal-title" id="zen-modal-title">PROJECT ZEN · VOICE TERMINAL</h2>
+            </div>
+            <div class="zen-modal-actions">
+              <a class="zen-modal-pill seg-lilac" href="https://zen.home.echopost.net" target="_blank" rel="noopener noreferrer" aria-label="Open Zen in external tab">EXTERNAL</a>
+              <button type="button" class="zen-modal-pill seg-coral" id="zen-modal-close" aria-label="Close Project Zen">CLOSE</button>
+            </div>
+          </div>
+          <div class="lcars-sub-rule" aria-hidden="true">
+            <span class="rule-seg seg-amber rule-main"></span>
+            <span class="rule-seg seg-peach rule-mid"></span>
+            <span class="rule-seg seg-sky rule-side"></span>
+            <span class="rule-seg seg-blue rule-cap"></span>
+          </div>
+        </header>
+
+        <aside class="lcars-rail" aria-hidden="true">
+          <div class="rail-block seg-amber"><span>AI-01</span></div>
+          <div class="rail-block seg-sky"><span>VOX-2</span></div>
+          <div class="rail-block seg-lilac"><span>FLT-9</span></div>
+          <div class="rail-block seg-coral"><span>SYS-7</span></div>
+          <div class="rail-block seg-blue"><span>NET-4</span></div>
+        </aside>
+
+        <section class="zen-frame-workspace">
+          <iframe
+            id="zen-iframe"
+            title="Project Zen"
+            data-src="/zen/?voiceOnly=1"
+            allow="microphone; autoplay; clipboard-write"
+          ></iframe>
+        </section>
+
+        <div class="lcars-elbow-bottom" aria-hidden="true">
+          <span class="rail-code">ORAC-7</span>
+        </div>
+
+        <footer class="lcars-footer" aria-hidden="true">
+          <span class="foot-seg seg-blue"></span>
+          <span class="foot-seg seg-lilac"></span>
+          <span class="foot-label">VOICE &amp; FLEET TERMINAL</span>
+          <span class="foot-seg seg-amber foot-mid"></span>
+          <span class="foot-label foot-status">LINK ACTIVE</span>
+          <span class="foot-seg seg-amber foot-grow"></span>
+          <span class="foot-cap seg-peach"></span>
+        </footer>
+      </div>
+    </div>
+    <script src="/vendor/leaflet.js"></script>
+    <script type="module" src="/app.js?v=20261206-wx9"></script>
   </body>
 </html>

@@ -26,7 +26,7 @@ export function pulseClass(element, className) {
 
 export function buildLcarsHeaderClock() {
   return `
-    <div class="clock modal-clock" aria-label="Current date and time">
+    <div class="clock modal-clock" role="button" tabindex="0" aria-label="Refresh Parchment">
       <div class="modal-clock-date js-lcars-date"><span></span><span></span><span></span></div>
       <span class="modal-clock-time js-lcars-time">--:--</span>
     </div>

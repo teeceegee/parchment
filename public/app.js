@@ -33,10 +33,17 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") shiftView(1);
 });
 
-// Clock tap refreshes full dashboard
-$("#clock")?.addEventListener("click", () => window.location.reload());
-$("#clock")?.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") window.location.reload();
+// Clock tap on any screen refreshes full dashboard
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".clock")) {
+    window.location.reload();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.closest?.(".clock")) {
+    event.preventDefault();
+    window.location.reload();
+  }
 });
 
 // iPhone PADD responsive tab controller

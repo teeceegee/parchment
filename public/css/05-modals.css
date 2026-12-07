@@ -323,7 +323,6 @@
 }
 
 .modal-clock {
-  pointer-events: none;
   margin-left: 4px;
   padding: 2px 8px;
   flex: 0 0 auto;

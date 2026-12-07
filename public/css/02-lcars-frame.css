@@ -437,8 +437,8 @@
 }
 
 @keyframes lcars-rail-active-glow {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 0.28; }
+  0%, 100% { opacity: 0.04; }
+  50% { opacity: 0.52; }
 }
 
 .rail-nav-btn.is-active {
@@ -454,7 +454,7 @@
   inset: 0;
   background: #ffffff;
   pointer-events: none;
-  animation: lcars-rail-active-glow 2.2s ease-in-out infinite;
+  animation: lcars-rail-active-glow 1.8s ease-in-out infinite;
 }
 
 .rail-nav-btn:hover,

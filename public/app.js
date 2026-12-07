@@ -1,13 +1,14 @@
 import { $, pulseClass, updateClock } from "./js/core/dom.js";
-import { initDemoMode } from "./js/core/demo.js";
+import { initDemoMode, stopDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
+import { initWakeWord, pauseWakeWord, resumeWakeWord } from "./js/core/wakeword.js";
 import { initCalendarPanel, loadCalendar, shiftView, weatherDateForState } from "./js/panels/calendar.js";
 import { loadDriving } from "./js/panels/driving.js";
 import { loadHomeControls } from "./js/panels/homeControls.js";
 import { loadTransport, scheduleCommuteRotation, setCommuteSlide } from "./js/panels/transit.js";
 import { loadVehicles } from "./js/panels/vehicles.js";
 import { initWeatherPanel, loadWeather } from "./js/panels/weather.js";
-import { initZenModal } from "./js/panels/zen.js";
+import { initZenModal, openZenModal, preloadZenIframe } from "./js/panels/zen.js";
 
 // Pull-down reload gesture for iPad kiosk mode
 let pullStartY = null;
@@ -83,7 +84,17 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 
 // Initialize interactive panels & modals
 initDemoMode();
-initZenModal();
+initZenModal({
+  onBeforeOpen: () => pauseWakeWord(),
+  onAfterClose: () => resumeWakeWord(),
+});
+initWakeWord({
+  onArm: () => preloadZenIframe(),
+  onWake: () => {
+    stopDemoMode();
+    openZenModal({ handsFree: true });
+  },
+});
 initWeatherPanel(weatherDateForState);
 initCalendarPanel({ onDateChange: () => loadWeather() });
 

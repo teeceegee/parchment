@@ -10,6 +10,7 @@ import {
   isAnyRegisteredScreenOpen,
   registerScreen,
 } from "../public/js/core/screens.js";
+import { createFeatureBuffers, normalizeMelFrame } from "../public/js/core/wakewordFeatures.js";
 
 test("dedupeAndSortEvents orders chronologically and keeps richer location on duplicates", () => {
   const input = [
@@ -188,4 +189,37 @@ test("screens registry orders demo steps, expands multi-instance screens, and re
   assert.equal(isAnyRegisteredScreenOpen(), false);
   assert.ok(closeCalls.some(([id, imm]) => id === "shuttles" && imm === true));
   clearRegisteredScreens();
+});
+
+test("wakewordFeatures maintains 480-sample overlap and rolling mel/embedding buffers", () => {
+  assert.equal(normalizeMelFrame(10), 3);
+  const buf = createFeatureBuffers({
+    frameSamples: 4,
+    overlapSamples: 2,
+    melFrames: 4,
+    melBins: 2,
+    embFrames: 3,
+    embDim: 2,
+  });
+
+  const w1 = buf.pushRawFrame(new Float32Array([1, 2, 3, 4]));
+  assert.deepEqual([...w1], [0, 0, 1, 2, 3, 4]);
+  const w2 = buf.pushRawFrame(new Float32Array([5, 6, 7, 8]));
+  assert.deepEqual([...w2], [3, 4, 5, 6, 7, 8]);
+
+  assert.equal(buf.pushMelFrames(new Float32Array([0, 10, 20, 30])), false);
+  assert.equal(buf.getMelCount(), 2);
+  assert.equal(buf.pushMelFrames(new Float32Array([40, 50, 60, 70])), true);
+  assert.equal(buf.getMelCount(), 4);
+  assert.deepEqual([...buf.melBuffer.slice(0, 4)], [2, 3, 4, 5]);
+
+  assert.equal(buf.pushEmbedding(new Float32Array([1, 2])), false);
+  assert.equal(buf.pushEmbedding(new Float32Array([3, 4])), false);
+  assert.equal(buf.pushEmbedding(new Float32Array([5, 6])), true);
+  assert.equal(buf.pushEmbedding(new Float32Array([7, 8])), true);
+  assert.deepEqual([...buf.embBuffer], [3, 4, 5, 6, 7, 8]);
+
+  buf.reset();
+  assert.equal(buf.getMelCount(), 0);
+  assert.equal(buf.getEmbCount(), 0);
 });

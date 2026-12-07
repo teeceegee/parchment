@@ -1,0 +1,6 @@
+{
+  "model": "/vendor/wakeword/hey_jarvis_v0.1.onnx",
+  "label": "HEY JARVIS",
+  "threshold": 0.5,
+  "cooldownMs": 2500
+}

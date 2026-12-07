@@ -125,7 +125,6 @@ export const NAV_RAIL_ITEMS = [
   { id: "airspace", code: "AIR-09", color: "seg-lilac", title: "Airspace & NCL Radar" },
   { id: "life-support", code: "ENG-04", color: "seg-coral", title: "Engineering & Life Support" },
   { id: "shuttles", code: "OPS-12", color: "seg-blue", title: "Shuttles" },
-  { id: "zen", code: "ZEN-07", color: "seg-peach", title: "Project Zen" },
 ];
 
 /**

@@ -93,21 +93,17 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
   animation: none !important;
 }
 
-/* 1. Weather Screen Cards */
-.weather-modal.lcars-screen-slidein .wx-atmo-card {
-  animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
+@keyframes lcars-content-fadein {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
-.weather-modal.lcars-screen-slidein .wx-chrono-card {
-  animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
-}
-
-.weather-modal.lcars-screen-slidein .wx-radar-card {
-  animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
-}
-
-.weather-modal.lcars-screen-slidein .wx-outlook-card {
-  animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
+/* Smooth unified content fade-in across all full-screen views */
+.weather-modal.lcars-screen-slidein .weather-modal-body,
+.shuttle-modal.lcars-screen-slidein .shuttle-body,
+.life-support-modal.lcars-screen-slidein .ls-body,
+.zen-modal.lcars-screen-slidein .zen-frame-workspace {
+  animation: lcars-content-fadein 190ms ease-out both !important;
 }
 
 .weather-modal.lcars-screen-closing .wx-atmo-card,
@@ -115,50 +111,20 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 .weather-modal.lcars-screen-closing .wx-radar-card,
 .weather-modal.lcars-screen-closing .wx-outlook-card {
   transform-origin: top center;
-  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
-
-.weather-modal.lcars-screen-closing .wx-atmo-card { animation-delay: 0ms !important; }
-.weather-modal.lcars-screen-closing .wx-radar-card { animation-delay: 35ms !important; }
-.weather-modal.lcars-screen-closing .wx-chrono-card { animation-delay: 65ms !important; }
-.weather-modal.lcars-screen-closing .wx-outlook-card { animation-delay: 90ms !important; }
 
 /* 2. Shuttle Bay Screen Cards */
-.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(1) {
-  animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
-}
-
-.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(2) {
-  animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
-}
-
-.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(1) {
-  animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
-}
-
-.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(2) {
-  animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
-}
-
 .shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket,
 .shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket {
   transform-origin: top center;
-  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
-
-.shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket:nth-child(1) { animation-delay: 0ms !important; }
-.shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket:nth-child(1) { animation-delay: 35ms !important; }
-.shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket:nth-child(2) { animation-delay: 65ms !important; }
-.shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket:nth-child(2) { animation-delay: 90ms !important; }
 
 /* 3. Project Zen Screen */
-.zen-modal.lcars-screen-slidein .zen-frame-workspace {
-  animation: lcars-wx-slide-up 560ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both !important;
-}
-
 .zen-modal.lcars-screen-closing .zen-frame-workspace {
   transform-origin: top center;
-  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
 
 /* 4. Driving Route Map Screen */
@@ -186,34 +152,13 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 .route-map-modal.lcars-screen-closing > .route-map-footer { animation-delay: 85ms !important; }
 
 /* 5. Life Support Screen Cards */
-.life-support-modal.lcars-screen-slidein .ls-climate-card {
-  animation: lcars-wx-slide-left 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
-}
-
-.life-support-modal.lcars-screen-slidein .ls-lighting-card {
-  animation: lcars-wx-slide-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
-}
-
-.life-support-modal.lcars-screen-slidein .ls-reactor-card {
-  animation: lcars-wx-slide-right 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
-}
-
-.life-support-modal.lcars-screen-slidein .ls-crew-card {
-  animation: lcars-wx-slide-right 580ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important;
-}
-
 .life-support-modal.lcars-screen-closing .ls-climate-card,
 .life-support-modal.lcars-screen-closing .ls-lighting-card,
 .life-support-modal.lcars-screen-closing .ls-reactor-card,
 .life-support-modal.lcars-screen-closing .ls-crew-card {
   transform-origin: top center;
-  animation: lcars-card-rollup 340ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
-
-.life-support-modal.lcars-screen-closing .ls-climate-card { animation-delay: 0ms !important; }
-.life-support-modal.lcars-screen-closing .ls-reactor-card { animation-delay: 35ms !important; }
-.life-support-modal.lcars-screen-closing .ls-lighting-card { animation-delay: 65ms !important; }
-.life-support-modal.lcars-screen-closing .ls-crew-card { animation-delay: 90ms !important; }
 
 /* Tactile press-shrink feedback on interactive cards & pills */
 .weather-card,
@@ -486,7 +431,7 @@ html.is-iphone .side-panel.lcars-tab-from-left {
 .shuttle-modal.lcars-screen-slidein .lcars-sub-rule,
 .life-support-modal.lcars-screen-slidein .lcars-sub-rule,
 .zen-modal.lcars-screen-slidein .lcars-sub-rule {
-  animation: lcars-dyn-bus-expand 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+  animation: none !important;
 }
 
 /* Weather Modal Instrument Gauges & Day Switch (Content-Only, Cards Stay Still) */

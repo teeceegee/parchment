@@ -2782,28 +2782,28 @@ html.is-iphone .zen-frame-workspace {
 
 .airspace-plane-wrap {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .airspace-plane-svg {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
 }
 
 .airspace-plane-pin.is-overflight .airspace-plane-svg {
-  width: 18px;
-  height: 18px;
-  opacity: 0.82;
+  width: 24px;
+  height: 24px;
+  opacity: 0.85;
 }
 
 .airspace-plane-pin.is-selected .airspace-plane-svg {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   opacity: 1;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
 }
@@ -2857,7 +2857,7 @@ html.is-iphone .zen-frame-workspace {
 
 .airspace-plane-tag {
   position: absolute;
-  top: 22px;
+  top: 32px;
   left: 50%;
   transform: translateX(-50%);
   padding: 1px 5px;

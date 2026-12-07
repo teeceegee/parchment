@@ -244,8 +244,8 @@ function renderRadarMarkers(aircraft) {
           ${tagHtml}
         </div>
       `,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
     });
     const marker = L.marker([ac.lat, ac.lon], { icon, zIndexOffset: isSelected ? 500 : 100 });
     marker.on("click", () => {

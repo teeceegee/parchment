@@ -109,6 +109,27 @@ export function getDemoCycleSteps() {
   return steps;
 }
 
+export const NAV_RAIL_ITEMS = [
+  { id: "home", code: "CAL-01", color: "seg-amber", title: "Home / Calendar" },
+  { id: "weather", code: "MET-06", color: "seg-sky", title: "Weather Forecast" },
+  { id: "airspace", code: "AIR-09", color: "seg-lilac", title: "Airspace & NCL Radar" },
+  { id: "life-support", code: "ENG-04", color: "seg-coral", title: "Engineering & Life Support" },
+  { id: "shuttles", code: "OPS-12", color: "seg-blue", title: "Shuttles" },
+  { id: "zen", code: "ZEN-07", color: "seg-peach", title: "Project Zen" },
+];
+
+/**
+ * Builds the shared LCARS vertical navigation rail markup for any full-screen view.
+ */
+export function buildLcarsNavRail(activeId = "home") {
+  const buttons = NAV_RAIL_ITEMS.map((item) => {
+    const activeCls = item.id === activeId ? " is-active" : "";
+    const ariaCur = item.id === activeId ? ' aria-current="page"' : "";
+    return `<button type="button" class="rail-block rail-nav-btn ${item.color}${activeCls}" data-screen="${item.id}" title="${item.title}"${ariaCur}><span>${item.code}</span></button>`;
+  }).join("");
+  return `<nav class="lcars-rail" aria-label="LCARS screen navigation">${buttons}</nav>`;
+}
+
 /**
  * Opens a registered screen by id (or its first demo step for multi-instance screens).
  */
@@ -127,6 +148,21 @@ export function openScreenById(id) {
     }
   }
   return false;
+}
+
+/**
+ * Switches cleanly from any screen (or Home) to the requested target screen or Home.
+ */
+export function switchToScreen(id) {
+  if (id === "home") {
+    closeAllScreens(false);
+    return true;
+  }
+  const target = screenMap.get(id);
+  if (!target) return false;
+  if (target.isOpen?.()) return false;
+  closeAllScreens(true);
+  return openScreenById(id);
 }
 
 /**

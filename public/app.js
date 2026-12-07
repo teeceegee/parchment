@@ -1,7 +1,7 @@
 import { $, pulseClass, updateClock } from "./js/core/dom.js";
 import { initDemoMode, stopDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
-import { openScreenById } from "./js/core/screens.js";
+import { switchToScreen } from "./js/core/screens.js";
 import { initWakeWord, pauseWakeWord, resumeWakeWord } from "./js/core/wakeword.js";
 import { initCalendarPanel, loadCalendar, shiftView, weatherDateForState } from "./js/panels/calendar.js";
 import { initAirspacePanel } from "./js/panels/airspace.js";
@@ -86,16 +86,16 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 
 // Initialize interactive panels & modals
 initDemoMode();
-document.querySelectorAll(".rail-nav-btn[data-screen]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    pulseClass(btn, "lcars-btn-ack");
-    const screenId = btn.dataset.screen;
-    if (screenId === "home") {
-      $(".view-button[data-view='agenda']")?.click();
-      return;
-    }
-    openScreenById(screenId);
-  });
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest(".rail-nav-btn[data-screen]");
+  if (!btn) return;
+  pulseClass(btn, "lcars-btn-ack");
+  const screenId = btn.dataset.screen;
+  if (screenId === "home" && !hasOpenModal()) {
+    $(".view-button[data-view='agenda']")?.click();
+    return;
+  }
+  switchToScreen(screenId);
 });
 initAirspacePanel();
 initZenModal({

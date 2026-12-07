@@ -1,6 +1,6 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
-import { registerScreen } from "../core/screens.js";
+import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 const AIRSPACE_POLL_MS = 15_000;
 const NM_TO_METERS = 1852;
@@ -446,13 +446,7 @@ export async function openAirspaceModal() {
           </div>
         </header>
 
-        <aside class="lcars-rail" aria-hidden="true">
-          <div class="rail-block shuttle-rail-block seg-sky"><span>ADS-B</span></div>
-          <div class="rail-block shuttle-rail-block seg-amber"><span>NCL-01</span></div>
-          <div class="rail-block shuttle-rail-block seg-peach"><span>ARR-2</span></div>
-          <div class="rail-block shuttle-rail-block seg-lilac"><span>DEP-3</span></div>
-          <div class="rail-block shuttle-rail-block seg-blue"><span>SEC-60</span></div>
-        </aside>
+        ${buildLcarsNavRail("airspace")}
 
         <main class="shuttle-body airspace-body">
           <div class="shuttle-left-col airspace-left-col">

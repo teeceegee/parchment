@@ -1,6 +1,6 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
-import { registerScreen } from "../core/screens.js";
+import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 let latestVehicles = [];
 
@@ -348,13 +348,7 @@ export function openShuttleModal(ev, triggerEl = null) {
         </div>
       </header>
 
-      <aside class="lcars-rail shuttle-rail" aria-hidden="true">
-        <span class="rail-seg seg-amber shuttle-rail-block"><span>PROPULSION</span></span>
-        <span class="rail-seg seg-sky shuttle-rail-block"><span>BATTERY</span></span>
-        <span class="rail-seg seg-peach shuttle-rail-block"><span>MISSION</span></span>
-        <span class="rail-seg seg-lilac shuttle-rail-block"><span>HULL · TYRES</span></span>
-        <span class="rail-seg seg-blue" style="flex:0.6"></span>
-      </aside>
+      ${buildLcarsNavRail("shuttles")}
 
       <div class="shuttle-body">
         <div class="shuttle-left-col">

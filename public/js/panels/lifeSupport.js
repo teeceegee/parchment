@@ -1,6 +1,6 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
-import { registerScreen } from "../core/screens.js";
+import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 const LIFE_SUPPORT_SCRIPTS = [
   { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
@@ -599,13 +599,7 @@ export function openLifeSupportModal() {
           </div>
         </header>
 
-        <aside class="lcars-rail" aria-hidden="true">
-          <div class="rail-block shuttle-rail-block seg-coral"><span>LIFE-1</span></div>
-          <div class="rail-block shuttle-rail-block seg-amber"><span>TEMP-2</span></div>
-          <div class="rail-block shuttle-rail-block seg-sky"><span>CORE-3</span></div>
-          <div class="rail-block shuttle-rail-block seg-lilac"><span>CELL-4</span></div>
-          <div class="rail-block shuttle-rail-block seg-peach"><span>DECK-5</span></div>
-        </aside>
+        ${buildLcarsNavRail("life-support")}
 
         <main class="shuttle-body ls-body">
           <div class="shuttle-left-col ls-left-col">

@@ -416,11 +416,21 @@
 .rail-nav-btn {
   border: 0;
   width: 100%;
-  font: inherit;
+  flex: 1 1 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.66rem, 0.78vw, 0.8rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #000;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  transition: filter 0.14s ease;
+  transition: filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rail-nav-btn.is-active {
+  box-shadow: inset 5px 0 0 #ffffff;
+  filter: brightness(1.16);
 }
 
 .rail-nav-btn:hover,

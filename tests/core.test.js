@@ -5,12 +5,14 @@ import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
 import { classifyNclMovement, clearAirspaceBoardCache, formatAltitude, haversineNm, mergeNclTimetable, normalizeAeroDataBoxSchedule } from "../src/services/airspace.js";
 import {
+  buildLcarsNavRail,
   clearRegisteredScreens,
   closeAllScreens,
   getDemoCycleSteps,
   isAnyRegisteredScreenOpen,
   openScreenById,
   registerScreen,
+  switchToScreen,
 } from "../public/js/core/screens.js";
 import { createFeatureBuffers, normalizeMelFrame } from "../public/js/core/wakewordFeatures.js";
 
@@ -193,9 +195,21 @@ test("screens registry orders demo steps, expands multi-instance screens, and re
 
   assert.equal(openScreenById("weather"), true);
   assert.equal(openState.c, true);
+  closeAllScreens(true);
   assert.equal(openScreenById("shuttles"), true);
   assert.equal(openState.b, true);
   assert.equal(openScreenById("non-existent"), false);
+
+  assert.equal(switchToScreen("weather"), true);
+  assert.equal(openState.c, true);
+  assert.equal(openState.b, false);
+  assert.equal(switchToScreen("weather"), false); // already open
+  assert.equal(switchToScreen("home"), true);
+  assert.equal(isAnyRegisteredScreenOpen(), false);
+
+  const railHtml = buildLcarsNavRail("airspace");
+  assert.ok(railHtml.includes('data-screen="airspace"'));
+  assert.ok(railHtml.includes('class="rail-block rail-nav-btn seg-lilac is-active"'));
 
   clearRegisteredScreens();
 });

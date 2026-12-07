@@ -400,7 +400,12 @@ html.is-iphone .route-map-modal .route-map-footer {
   gap: 6px;
 }
 
-html.is-iphone .route-map-close {
+html.is-iphone .route-map-close,
+html.is-iphone .shuttle-modal .route-map-close,
+html.is-iphone #zen-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 40px;
 }
 

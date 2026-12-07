@@ -2,6 +2,7 @@ import { $, dateKey, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
+import { buildLcarsNavRail } from "../core/screens.js";
 import { formatDaylight, rainBand, uvBandLabel, weatherIcon, windBand } from "../core/weatherIcons.js";
 import { build24HourSvgGraph } from "../charts/weatherGraph.js";
 import {
@@ -334,13 +335,7 @@ function buildWeatherModalMarkup(data) {
         </div>
       </header>
 
-      <aside class="lcars-rail" aria-hidden="true">
-        <div class="rail-block shuttle-rail-block seg-sky"><span>MET-06</span></div>
-        <div class="rail-block shuttle-rail-block seg-amber"><span>ATM-01</span></div>
-        <div class="rail-block shuttle-rail-block seg-peach"><span>CHR-24</span></div>
-        <div class="rail-block shuttle-rail-block seg-blue"><span>RDR-09</span></div>
-        <div class="rail-block shuttle-rail-block seg-lilac"><span>OUT-10</span></div>
-      </aside>
+      ${buildLcarsNavRail("weather")}
 
       <div class="shuttle-body weather-modal-body" id="weather-modal-body">
         <div class="shuttle-left-col weather-modal-left" id="weather-modal-left">

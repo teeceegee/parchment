@@ -201,7 +201,7 @@
 }
 
 .airspace-button {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 6px;
   height: 32px;
@@ -411,6 +411,27 @@
 #rail-trn { flex: 1.35 1 0; }
 #rail-sys { flex: 1.05 1 0; }
 #rail-ops { flex: 0.9 1 0; }
+#rail-zen { flex: 0.85 1 0; }
+
+.rail-nav-btn {
+  border: 0;
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: filter 0.14s ease;
+}
+
+.rail-nav-btn:hover,
+.rail-nav-btn:focus-visible {
+  filter: brightness(1.18);
+  outline: none;
+}
+
+.rail-nav-btn:active {
+  filter: brightness(1.32);
+}
 
 /* Main Content Workspace — 3 equal columns (expands Calendar to 2/3 in Month view) */
 .lcars-workspace {

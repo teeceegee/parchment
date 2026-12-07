@@ -9,6 +9,7 @@ import {
   closeAllScreens,
   getDemoCycleSteps,
   isAnyRegisteredScreenOpen,
+  openScreenById,
   registerScreen,
 } from "../public/js/core/screens.js";
 import { createFeatureBuffers, normalizeMelFrame } from "../public/js/core/wakewordFeatures.js";
@@ -189,6 +190,13 @@ test("screens registry orders demo steps, expands multi-instance screens, and re
   closeAllScreens(true);
   assert.equal(isAnyRegisteredScreenOpen(), false);
   assert.ok(closeCalls.some(([id, imm]) => id === "shuttles" && imm === true));
+
+  assert.equal(openScreenById("weather"), true);
+  assert.equal(openState.c, true);
+  assert.equal(openScreenById("shuttles"), true);
+  assert.equal(openState.b, true);
+  assert.equal(openScreenById("non-existent"), false);
+
   clearRegisteredScreens();
 });
 

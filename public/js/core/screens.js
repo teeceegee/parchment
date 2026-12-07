@@ -110,6 +110,26 @@ export function getDemoCycleSteps() {
 }
 
 /**
+ * Opens a registered screen by id (or its first demo step for multi-instance screens).
+ */
+export function openScreenById(id) {
+  const screen = screenMap.get(id);
+  if (!screen) return false;
+  if (screen.open) {
+    void screen.open();
+    return true;
+  }
+  if (screen.getDemoSteps) {
+    const steps = screen.getDemoSteps() || [];
+    if (steps[0]?.open) {
+      void steps[0].open();
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Clears all registered screens (intended for unit tests).
  */
 export function clearRegisteredScreens() {

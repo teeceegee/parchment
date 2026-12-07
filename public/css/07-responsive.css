@@ -99,6 +99,10 @@ html.is-iphone .lcars-top-right {
   gap: 8px;
 }
 
+html.is-iphone .airspace-button {
+  display: inline-flex;
+}
+
 html.is-iphone .airspace-button,
 html.is-iphone .vox-button {
   height: 30px;

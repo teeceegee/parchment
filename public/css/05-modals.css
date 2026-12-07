@@ -145,6 +145,61 @@
   border: 2px solid #000;
 }
 
+@keyframes lcars-dest-pin-ping {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+  32% {
+    transform: translate(-50%, -50%) scale(1.16);
+    background: #ffe0a3;
+    box-shadow: 0 0 18px rgba(255, 170, 68, 0.95), 0 0 6px #fff;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+}
+
+.lcars-map-pin.dest.is-pinged span {
+  animation: lcars-dest-pin-ping 0.85s ease-out;
+}
+
+.route-scan-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 450;
+  overflow: hidden;
+}
+
+.route-scan-ring {
+  fill: none;
+  stroke: #66ccff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(102, 204, 255, 0.75));
+}
+
+.route-scan-ring-inner {
+  fill: none;
+  stroke: rgba(102, 204, 255, 0.45);
+  stroke-width: 1;
+}
+
+.route-dest-ping {
+  fill: none;
+  stroke: var(--lcars-amber);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 8px rgba(255, 170, 68, 0.85));
+}
+
+.route-dest-ping-2 {
+  stroke: #ffe0a3;
+  stroke-width: 1.5;
+}
+
 .lcars-delay-pin span {
   display: inline-block;
   transform: translate(-50%, -120%);

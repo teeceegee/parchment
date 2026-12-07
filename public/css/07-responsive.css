@@ -470,10 +470,24 @@ html.is-iphone .wx-chrono-card {
   min-height: 230px;
 }
 
+html.is-iphone .wx-chart-wrap {
+  flex: 0 0 auto;
+  height: 200px;
+  min-height: 200px;
+}
+
 html.is-iphone .weather-modal-right .wx-radar-wrap {
   height: 240px;
   min-height: 240px;
   flex: 0 0 auto;
+}
+
+html.is-iphone .wx-daily-list {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: auto;
+  overflow: visible;
+  gap: 6px;
 }
 
 html.is-iphone .wx-day-row {

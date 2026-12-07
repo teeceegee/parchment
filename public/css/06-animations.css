@@ -88,13 +88,24 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* Smooth unified content fade-in across all full-screen views */
-.weather-modal.lcars-screen-slidein .weather-modal-body,
-.shuttle-modal.lcars-screen-slidein .shuttle-body,
-.life-support-modal.lcars-screen-slidein .ls-body,
-.zen-modal.lcars-screen-slidein .zen-frame-workspace {
-  animation: lcars-content-fadein 190ms ease-out both !important;
+@keyframes lcars-modal-card-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.982); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* Staggered per-card entrance across all full-screen views (outer frame & rail stay stationary) */
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket,
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket,
+.zen-modal.lcars-screen-slidein .zen-frame-workspace {
+  animation: lcars-modal-card-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(1) { animation-delay: 0ms !important; }
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(2) { animation-delay: 60ms !important; }
+.shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(3) { animation-delay: 120ms !important; }
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(1) { animation-delay: 40ms !important; }
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(2) { animation-delay: 100ms !important; }
+.shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(3) { animation-delay: 160ms !important; }
 
 .weather-modal.lcars-screen-closing .wx-atmo-card,
 .weather-modal.lcars-screen-closing .wx-chrono-card,
@@ -278,16 +289,6 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 @keyframes lcars-dyn-modal-close {
   0% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(0.42); }
-}
-
-@keyframes lcars-dyn-bracket-left {
-  0% { opacity: 0; transform: translateX(-34px) scale(0.94); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
-}
-
-@keyframes lcars-dyn-bracket-right {
-  0% { opacity: 0; transform: translateX(34px) scale(0.94); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 
 @keyframes lcars-dyn-gauge-pop {

@@ -212,10 +212,21 @@ html.is-iphone .ev-card {
 html.is-iphone[data-iphone-tab="env"] .right-stack {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100%;
 }
 
 html.is-iphone[data-iphone-tab="env"] .home-controls-panel {
   display: flex;
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+html.is-iphone[data-iphone-tab="env"] .home-controls-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 10px;
 }
 
 html.is-iphone[data-iphone-tab="vehicles"] .right-stack {
@@ -237,26 +248,56 @@ html.is-iphone .hc-scene-btn {
   font-size: 0.85rem;
 }
 
+html.is-iphone .hc-rooms {
+  flex: 1 1 auto;
+  gap: 10px;
+  padding: 10px 10px 12px;
+}
+
+html.is-iphone .hc-rooms.has-extra {
+  gap: 6px;
+  padding: 8px 6px 10px;
+}
+
+html.is-iphone .hc-room-name {
+  font-size: 0.84rem;
+}
+
+html.is-iphone .hc-rooms.has-extra .hc-room-name {
+  font-size: 0.7rem;
+}
+
+html.is-iphone .hc-room-cur {
+  font-size: 1.35rem;
+}
+
+html.is-iphone .hc-rooms.has-extra .hc-room-cur {
+  font-size: 1.05rem;
+}
+
 html.is-iphone .hc-slider-wrap {
-  min-height: 160px;
+  flex: 1 1 auto;
+  min-height: 280px;
 }
 
 html.is-iphone .hc-slider-track {
-  width: 66px;
+  width: min(86%, 92px);
+  border-radius: 30px;
 }
 
 html.is-iphone .hc-rooms.has-extra .hc-slider-track {
-  width: 46px;
+  width: min(90%, 58px);
+  border-radius: 22px;
 }
 
 html.is-iphone .hc-slider-thumb {
-  height: 26px;
-  font-size: 0.9rem;
+  height: 32px;
+  font-size: 1rem;
 }
 
 html.is-iphone .hc-rooms.has-extra .hc-slider-thumb {
-  height: 24px;
-  font-size: 0.78rem;
+  height: 26px;
+  font-size: 0.82rem;
 }
 
 html.is-iphone .iphone-tabbar {

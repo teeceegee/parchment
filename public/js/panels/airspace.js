@@ -1,6 +1,6 @@
-import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
-import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
-import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
+import { $, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
+import { buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 
 const AIRSPACE_POLL_MS = 15_000;
 const NM_TO_METERS = 1852;
@@ -423,91 +423,72 @@ export async function openAirspaceModal() {
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Airspace & Newcastle Airport Flight Scanner");
-    modal.innerHTML = `
-      <div class="shuttle-lcars-frame">
-        <div class="lcars-elbow-top" aria-hidden="true">
-          <span class="rail-code">ATC-09</span>
-        </div>
-        <header class="shuttle-lcars-header">
-          <div class="route-map-header">
-            <h2 class="route-map-title">AIRSPACE · NCL</h2>
-            <div class="route-map-stats">
-              <span class="period-pill seg-sky-text" id="airspace-header-status">SCANNING SECTOR…</span>
-              <span class="period-pill seg-amber-text">60 NM · EGNT</span>
+    modal.innerHTML = buildLcarsModalFrame({
+      elbowTop: "ATC-09",
+      titleHtml: "AIRSPACE · NCL",
+      statsHtml: `
+        <span class="period-pill seg-sky-text" id="airspace-header-status">SCANNING SECTOR…</span>
+        <span class="period-pill seg-amber-text">60 NM · EGNT</span>
+      `,
+      lozengeClass: "seg-sky",
+      closeId: "airspace-modal-close",
+      subRuleHtml: `
+        <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
+          <span class="sub-seg seg-sky" style="flex:1.1"></span>
+          <span class="sub-seg seg-amber" style="flex:0.6"></span>
+          <span class="sub-seg seg-lilac" style="flex:0.8"></span>
+          <span class="sub-seg seg-peach" style="flex:0.5"></span>
+        </div>`,
+      activeScreen: "airspace",
+      bodyTag: "main",
+      bodyClass: "airspace-body",
+      bodyHtml: `
+        <div class="shuttle-left-col airspace-left-col">
+          <section class="lcars-bracket bracket-sky airspace-radar-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">TACTICAL SECTOR RADAR</span>
+              <span class="lcars-head-pill seg-sky">10 · 25 · 50 NM</span>
             </div>
-            <span class="panel-lozenge right seg-sky" aria-hidden="true"></span>
-            ${buildLcarsHeaderClock()}
-            <button type="button" class="route-map-close" id="airspace-modal-close">CLOSE</button>
-          </div>
-          <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
-            <span class="sub-seg seg-sky" style="flex:1.1"></span>
-            <span class="sub-seg seg-amber" style="flex:0.6"></span>
-            <span class="sub-seg seg-lilac" style="flex:0.8"></span>
-            <span class="sub-seg seg-peach" style="flex:0.5"></span>
-          </div>
-        </header>
-
-        ${buildLcarsNavRail("airspace")}
-
-        <main class="shuttle-body airspace-body">
-          <div class="shuttle-left-col airspace-left-col">
-            <section class="lcars-bracket bracket-sky airspace-radar-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">TACTICAL SECTOR RADAR</span>
-                <span class="lcars-head-pill seg-sky">10 · 25 · 50 NM</span>
-              </div>
-              <div class="airspace-radar-wrap">
-                <div id="airspace-radar-canvas" class="airspace-radar-canvas"></div>
-                <div class="airspace-radar-sweep" id="airspace-radar-sweep" aria-hidden="true"></div>
-              </div>
-              <div class="airspace-selected-bar" id="airspace-selected-bar">
-                <span class="airspace-sel-empty">AWAITING TRANSPONDER LOCK…</span>
-              </div>
-            </section>
-          </div>
-
-          <div class="shuttle-right-col airspace-right-col">
-            <section class="lcars-bracket bracket-amber airspace-ncl-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">NEWCASTLE AIRPORT (NCL)</span>
-                <span class="lcars-head-pill seg-amber" id="airspace-ncl-pill">0 ARR · 0 DEP</span>
-              </div>
-              <div class="airspace-ncl-tabs" role="tablist" aria-label="Newcastle Airport flight filter">
-                <button type="button" class="airspace-tab-btn is-active" data-ncl-filter="all">ALL</button>
-                <button type="button" class="airspace-tab-btn" data-ncl-filter="arrivals">ARRIVALS</button>
-                <button type="button" class="airspace-tab-btn" data-ncl-filter="departures">DEPARTURES</button>
-              </div>
-              <div class="airspace-list" id="airspace-ncl-list">
-                <p class="panel-placeholder">Scanning NCL traffic…</p>
-              </div>
-            </section>
-
-            <section class="lcars-bracket bracket-lilac airspace-contacts-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">SECTOR CONTACTS</span>
-                <span class="lcars-head-pill seg-lilac" id="airspace-contacts-pill">0 TRACKED</span>
-              </div>
-              <div class="airspace-list" id="airspace-contacts-list">
-                <p class="panel-placeholder">Scanning 60 NM radius…</p>
-              </div>
-            </section>
-          </div>
-        </main>
-
-        <div class="lcars-elbow-bottom" aria-hidden="true">
-          <span class="rail-code">EGNT-60</span>
+            <div class="airspace-radar-wrap">
+              <div id="airspace-radar-canvas" class="airspace-radar-canvas"></div>
+              <div class="airspace-radar-sweep" id="airspace-radar-sweep" aria-hidden="true"></div>
+            </div>
+            <div class="airspace-selected-bar" id="airspace-selected-bar">
+              <span class="airspace-sel-empty">AWAITING TRANSPONDER LOCK…</span>
+            </div>
+          </section>
         </div>
-        <footer class="lcars-footer shuttle-footer" aria-hidden="true">
-          <span class="foot-seg seg-blue"></span>
-          <span class="foot-seg seg-lilac"></span>
-          <span class="foot-label">AIRSPACE TRANSPONDER SCANNER</span>
-          <span class="foot-seg seg-amber foot-mid"></span>
-          <span class="foot-label foot-status">SECTOR ACTIVE</span>
-          <span class="foot-seg seg-amber foot-grow"></span>
-          <span class="foot-cap seg-peach"></span>
-        </footer>
-      </div>
-    `;
+
+        <div class="shuttle-right-col airspace-right-col">
+          <section class="lcars-bracket bracket-amber airspace-ncl-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">NEWCASTLE AIRPORT (NCL)</span>
+              <span class="lcars-head-pill seg-amber" id="airspace-ncl-pill">0 ARR · 0 DEP</span>
+            </div>
+            <div class="airspace-ncl-tabs" role="tablist" aria-label="Newcastle Airport flight filter">
+              <button type="button" class="airspace-tab-btn is-active" data-ncl-filter="all">ALL</button>
+              <button type="button" class="airspace-tab-btn" data-ncl-filter="arrivals">ARRIVALS</button>
+              <button type="button" class="airspace-tab-btn" data-ncl-filter="departures">DEPARTURES</button>
+            </div>
+            <div class="airspace-list" id="airspace-ncl-list">
+              <p class="panel-placeholder">Scanning NCL traffic…</p>
+            </div>
+          </section>
+
+          <section class="lcars-bracket bracket-lilac airspace-contacts-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">SECTOR CONTACTS</span>
+              <span class="lcars-head-pill seg-lilac" id="airspace-contacts-pill">0 TRACKED</span>
+            </div>
+            <div class="airspace-list" id="airspace-contacts-list">
+              <p class="panel-placeholder">Scanning 60 NM radius…</p>
+            </div>
+          </section>
+        </div>`,
+      elbowBottom: "EGNT-60",
+      footerLabel: "AIRSPACE TRANSPONDER SCANNER",
+      footerStatus: "SECTOR ACTIVE",
+    });
     document.body.append(modal);
     updateClock();
 

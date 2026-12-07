@@ -1,0 +1,462 @@
+/* Airspace & NCL Flight Scanner Screen */
+.airspace-body {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+}
+
+.airspace-left-col,
+.airspace-right-col {
+  gap: 10px;
+}
+
+.airspace-left-col .airspace-radar-card {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.airspace-radar-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 220px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(153, 204, 255, 0.28);
+  background: #070b14;
+}
+
+.airspace-radar-canvas {
+  width: 100%;
+  height: 100%;
+  background: #070b14;
+}
+
+.airspace-radar-sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1800px;
+  height: 1800px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(102, 204, 255, 0) 0deg,
+    rgba(102, 204, 255, 0) 320deg,
+    rgba(102, 204, 255, 0.14) 356deg,
+    rgba(102, 204, 255, 0.36) 360deg
+  );
+  pointer-events: none;
+  z-index: 410;
+  animation: airspace-sweep-spin 6s linear infinite;
+}
+
+@keyframes airspace-sweep-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.airspace-plane-pin {
+  background: transparent;
+  border: 0;
+}
+
+.airspace-plane-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.airspace-plane-svg {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
+}
+
+.airspace-plane-pin.is-overflight .airspace-plane-svg {
+  width: 24px;
+  height: 24px;
+  opacity: 0.85;
+}
+
+.airspace-plane-pin.is-selected .airspace-plane-svg {
+  width: 34px;
+  height: 34px;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+}
+
+.airspace-ncl-origin {
+  background: transparent;
+  border: 0;
+  position: relative;
+}
+
+.airspace-ncl-cross {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 170, 68, 0.85);
+  background: rgba(255, 170, 68, 0.14);
+  box-shadow: 0 0 10px rgba(255, 170, 68, 0.45);
+}
+
+.airspace-ncl-label {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(7, 11, 20, 0.85);
+  border: 1px solid rgba(255, 170, 68, 0.55);
+  color: var(--lcars-amber);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.airspace-home-dot {
+  background: transparent;
+  border: 0;
+}
+
+.airspace-home-dot span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lcars-sky);
+  border: 1.5px solid #000;
+  box-shadow: 0 0 8px rgba(153, 204, 255, 0.85);
+}
+
+.airspace-plane-tag {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(7, 11, 20, 0.86);
+  border: 1px solid rgba(153, 204, 255, 0.3);
+  color: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.airspace-plane-pin.is-arrival .airspace-plane-tag {
+  border-color: rgba(255, 170, 68, 0.55);
+  color: var(--lcars-amber);
+}
+
+.airspace-plane-pin.is-departure .airspace-plane-tag {
+  border-color: rgba(76, 224, 179, 0.55);
+  color: #4ce0b3;
+}
+
+.airspace-plane-pin.is-selected .airspace-plane-tag {
+  border-color: #fff;
+  color: #fff;
+  background: rgba(16, 20, 32, 0.95);
+}
+
+.airspace-selected-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(153, 204, 255, 0.22);
+  background: rgba(16, 20, 32, 0.85);
+  font-family: var(--font-display);
+}
+
+.airspace-sel-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.airspace-sel-callsign {
+  font-size: 0.95rem;
+  color: var(--lcars-amber);
+  letter-spacing: 0.06em;
+}
+
+.airspace-sel-route {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--lcars-sky);
+}
+
+.airspace-sel-airline {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.airspace-sel-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--lcars-peach);
+  letter-spacing: 0.04em;
+}
+
+.airspace-sel-empty {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+.airspace-right-col .airspace-ncl-card {
+  flex: 1.15 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.airspace-right-col .airspace-contacts-card {
+  flex: 0.85 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.airspace-ncl-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.airspace-tab-btn {
+  border: 1px solid rgba(255, 170, 68, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(255, 170, 68, 0.06);
+  color: var(--lcars-peach);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.airspace-tab-btn.is-active {
+  background: var(--lcars-amber);
+  border-color: var(--lcars-amber);
+  color: #000;
+}
+
+.airspace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.airspace-flight-row,
+.airspace-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(153, 204, 255, 0.16);
+  background: var(--surface-card);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.airspace-flight-row:hover,
+.airspace-contact-row:hover,
+.airspace-flight-row.is-selected,
+.airspace-contact-row.is-selected {
+  border-color: var(--lcars-sky);
+  background: rgba(153, 204, 255, 0.12);
+}
+
+.airspace-dir-tag {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.airspace-dir-tag.arr {
+  background: rgba(255, 170, 68, 0.2);
+  color: var(--lcars-amber);
+  border: 1px solid rgba(255, 170, 68, 0.45);
+}
+
+.airspace-dir-tag.dep {
+  background: rgba(76, 224, 179, 0.16);
+  color: #4ce0b3;
+  border: 1px solid rgba(76, 224, 179, 0.45);
+}
+
+.airspace-flight-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.airspace-flight-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+}
+
+.airspace-flight-top strong {
+  color: var(--lcars-peach);
+}
+
+.airspace-flight-top span {
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.airspace-flight-sub {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.airspace-status-pill {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.airspace-status-pill.is-arrival {
+  background: rgba(255, 170, 68, 0.22);
+  color: var(--lcars-amber);
+}
+
+.airspace-status-pill.is-departure {
+  background: rgba(76, 224, 179, 0.18);
+  color: #4ce0b3;
+}
+
+.airspace-status-pill.is-historic {
+  background: rgba(154, 163, 178, 0.16);
+  color: var(--ink-muted);
+}
+
+.airspace-status-pill.is-delayed {
+  background: rgba(255, 82, 82, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 82, 82, 0.4);
+}
+
+.airspace-status-pill.is-scheduled {
+  background: rgba(153, 204, 255, 0.12);
+  color: var(--lcars-sky);
+}
+
+.airspace-time-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 44px;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.airspace-time-col strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.airspace-time-col small {
+  font-size: 0.66rem;
+  color: var(--lcars-amber);
+}
+
+.airspace-gate-tag {
+  color: var(--lcars-lilac);
+  font-weight: 700;
+}
+
+.airspace-contact-row {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  gap: 6px;
+}
+
+.airspace-role-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--lcars-sky);
+}
+
+.airspace-role-dot.is-arrival { background: var(--lcars-amber); }
+.airspace-role-dot.is-departure { background: #4ce0b3; }
+
+.airspace-contact-cs {
+  font-weight: 800;
+  color: var(--lcars-peach);
+  min-width: 68px;
+}
+
+.airspace-contact-type {
+  color: var(--ink-muted);
+  min-width: 38px;
+}
+
+.airspace-contact-route {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lcars-sky);
+}
+
+.airspace-contact-alt {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.airspace-contact-dist {
+  color: var(--lcars-lilac);
+  white-space: nowrap;
+}
+

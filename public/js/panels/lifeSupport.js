@@ -1,6 +1,6 @@
-import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
-import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
-import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
+import { $, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
+import { buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 
 const LIFE_SUPPORT_SCRIPTS = [
   { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
@@ -576,92 +576,66 @@ export function openLifeSupportModal() {
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Engineering & Life Support");
-    modal.innerHTML = `
-      <div class="shuttle-lcars-frame">
-        <div class="lcars-elbow-top" aria-hidden="true">
-          <span class="rail-code">DECK-04</span>
-        </div>
-        <header class="shuttle-lcars-header">
-          <div class="route-map-header">
-            <h2 class="route-map-title">ENGINEERING</h2>
-            <div class="route-map-stats">
-              <span class="period-pill seg-coral-text" id="ls-header-status">SYNCING…</span>
-              <span class="period-pill seg-sky-text">HOME ASSISTANT</span>
+    modal.innerHTML = buildLcarsModalFrame({
+      elbowTop: "DECK-04",
+      titleHtml: "ENGINEERING",
+      statsHtml: `
+        <span class="period-pill seg-coral-text" id="ls-header-status">SYNCING…</span>
+        <span class="period-pill seg-sky-text">HOME ASSISTANT</span>
+      `,
+      lozengeClass: "seg-amber",
+      closeId: "ls-modal-close",
+      activeScreen: "life-support",
+      bodyTag: "main",
+      bodyClass: "ls-body",
+      bodyHtml: `
+        <div class="shuttle-left-col ls-left-col">
+          <section class="lcars-bracket bracket-coral ls-climate-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">LIFE SUPPORT</span>
+              <span class="lcars-head-pill seg-coral">5 CHANNELS</span>
             </div>
-            <span class="panel-lozenge right seg-amber" aria-hidden="true"></span>
-            ${buildLcarsHeaderClock()}
-            <button type="button" class="route-map-close" id="ls-modal-close">CLOSE</button>
-          </div>
-          <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
-            <span class="sub-seg seg-amber" style="flex:0.8"></span>
-            <span class="sub-seg seg-peach" style="flex:0.4"></span>
-            <span class="sub-seg seg-sky" style="flex:1.3"></span>
-            <span class="sub-seg seg-lilac" style="flex:0.5"></span>
-          </div>
-        </header>
+            <div id="ls-zones-body" class="ls-card-body">
+              <p class="panel-placeholder">Scanning thermal sensors…</p>
+            </div>
+          </section>
 
-        ${buildLcarsNavRail("life-support")}
-
-        <main class="shuttle-body ls-body">
-          <div class="shuttle-left-col ls-left-col">
-            <section class="lcars-bracket bracket-coral ls-climate-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">LIFE SUPPORT</span>
-                <span class="lcars-head-pill seg-coral">5 CHANNELS</span>
-              </div>
-              <div id="ls-zones-body" class="ls-card-body">
-                <p class="panel-placeholder">Scanning thermal sensors…</p>
-              </div>
-            </section>
-
-            <section class="lcars-bracket bracket-amber ls-lighting-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">ILLUMINATION</span>
-                <span class="lcars-head-pill seg-amber" id="ls-lights-pill">SCENES &amp; LIGHTS</span>
-              </div>
-              <div id="ls-lighting-body" class="ls-card-body">
-                <p class="panel-placeholder">Querying lighting bus…</p>
-              </div>
-            </section>
-          </div>
-
-          <div class="shuttle-right-col ls-right-col">
-            <section class="lcars-bracket bracket-sky ls-reactor-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">WARP CORE</span>
-                <span class="lcars-head-pill seg-sky">INTERMIX · ENERGY</span>
-              </div>
-              <div id="ls-reactor-body" class="ls-card-body">
-                <p class="panel-placeholder">Initializing warp core telemetry…</p>
-              </div>
-            </section>
-
-            <section class="lcars-bracket bracket-lilac ls-crew-card">
-              <div class="lcars-bracket-head">
-                <span class="lcars-head-title">DECK STATUS &amp; POWER CELLS</span>
-                <span class="lcars-head-pill seg-lilac">HOME · SECURITY</span>
-              </div>
-              <div id="ls-security-body" class="ls-card-body">
-                <p class="panel-placeholder">Scanning deck sensors…</p>
-              </div>
-            </section>
-          </div>
-        </main>
-
-        <div class="lcars-elbow-bottom" aria-hidden="true">
-          <span class="rail-code">ENG-04</span>
+          <section class="lcars-bracket bracket-amber ls-lighting-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">ILLUMINATION</span>
+              <span class="lcars-head-pill seg-amber" id="ls-lights-pill">SCENES &amp; LIGHTS</span>
+            </div>
+            <div id="ls-lighting-body" class="ls-card-body">
+              <p class="panel-placeholder">Querying lighting bus…</p>
+            </div>
+          </section>
         </div>
-        <footer class="lcars-footer shuttle-footer" aria-hidden="true">
-          <span class="foot-seg seg-blue"></span>
-          <span class="foot-seg seg-lilac"></span>
-          <span class="foot-label">ENGINEERING TELEMETRY</span>
-          <span class="foot-seg seg-amber foot-mid"></span>
-          <span class="foot-label foot-status">DECK 04 ACTIVE</span>
-          <span class="foot-seg seg-amber foot-grow"></span>
-          <span class="foot-cap seg-peach"></span>
-        </footer>
-      </div>
-    `;
+
+        <div class="shuttle-right-col ls-right-col">
+          <section class="lcars-bracket bracket-sky ls-reactor-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">WARP CORE</span>
+              <span class="lcars-head-pill seg-sky">INTERMIX · ENERGY</span>
+            </div>
+            <div id="ls-reactor-body" class="ls-card-body">
+              <p class="panel-placeholder">Initializing warp core telemetry…</p>
+            </div>
+          </section>
+
+          <section class="lcars-bracket bracket-lilac ls-crew-card">
+            <div class="lcars-bracket-head">
+              <span class="lcars-head-title">DECK STATUS &amp; POWER CELLS</span>
+              <span class="lcars-head-pill seg-lilac">HOME · SECURITY</span>
+            </div>
+            <div id="ls-security-body" class="ls-card-body">
+              <p class="panel-placeholder">Scanning deck sensors…</p>
+            </div>
+          </section>
+        </div>`,
+      elbowBottom: "ENG-04",
+      footerLabel: "ENGINEERING TELEMETRY",
+      footerStatus: "DECK 04 ACTIVE",
+    });
     document.body.append(modal);
     updateClock();
     modal.querySelector("#ls-modal-close")?.addEventListener("click", () => closeLifeSupportModal());

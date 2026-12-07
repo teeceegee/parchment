@@ -397,11 +397,3 @@ registerScreen({
       open: () => openDrivingMap(route.id || route.name, route.name),
     })),
 });
-
-const HOME_CONTROL_SCRIPTS = [
-  { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
-  { id: "script.living_room_calm", label: "LIVING ROOM", accent: "var(--lcars-lilac)" },
-  { id: "script.cabinets_dim", label: "KITCHEN", accent: "var(--lcars-sky)" },
-];
-
-const EXTRA_HOME_ROOM_IDS = new Set(["office", "study"]);

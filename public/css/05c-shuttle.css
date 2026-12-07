@@ -1,0 +1,560 @@
+.shuttle-hero-panel {
+  flex: 1 1 auto;
+}
+
+.shuttle-right-col .lcars-bracket {
+  flex: 0 0 auto;
+}
+
+.shuttle-right-col .shuttle-scan-card {
+  flex: 1 1 0;
+  min-height: 170px;
+  min-width: 0;
+}
+
+.shuttle-scan-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(153, 153, 255, 0.28);
+  background: #070b14;
+}
+
+.shuttle-scan-map {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.shuttle-scan-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 440;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 32%, rgba(153, 204, 255, 0.08) 33%, transparent 34%),
+    radial-gradient(circle at 50% 50%, transparent 64%, rgba(153, 204, 255, 0.06) 65%, transparent 66%),
+    linear-gradient(rgba(153, 204, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(153, 204, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+}
+
+.shuttle-scan-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  z-index: 450;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(153, 204, 255, 0.05) 45%,
+    rgba(153, 204, 255, 0.28) 88%,
+    rgba(153, 204, 255, 0.55) 98%,
+    transparent 100%
+  );
+  animation: lcars-scan-sweep 4.2s linear infinite;
+}
+
+@keyframes lcars-scan-sweep {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(400%); }
+}
+
+.shuttle-scan-coords {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(153, 204, 255, 0.45);
+  color: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.shuttle-scan-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.shuttle-beacon-wrap {
+  position: relative;
+}
+
+.shuttle-beacon-dot {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--lcars-amber);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px rgba(255, 153, 51, 0.95);
+}
+
+@keyframes shuttle-beacon-pulse {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.shuttle-beacon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--lcars-sky);
+  animation: shuttle-beacon-pulse 1.8s ease-out infinite;
+}
+
+.shuttle-beacon-tag {
+  position: absolute;
+  left: 22px;
+  top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--lcars-amber);
+  color: var(--lcars-peach);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* LCARS Twin Vertical Battery Bar Gauge */
+.lcars-twin-gauge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px 6px;
+  background: repeating-linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.08) 0 1px,
+    transparent 1px 20px
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.lcars-twin-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lcars-twin-well {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 70px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: flex-end;
+}
+
+.lcars-twin-fill {
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.45) 0 2px,
+    transparent 2px 14px
+  );
+}
+
+.lcars-twin-lbl {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--lcars-peach);
+  letter-spacing: 0.06em;
+}
+
+.shuttle-propulsion-data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shuttle-power-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.shuttle-big-pct {
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  color: var(--lcars-peach);
+  line-height: 1;
+}
+
+.shuttle-big-range {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+  font-weight: 800;
+  color: var(--lcars-sky);
+}
+
+.shuttle-cells {
+  height: 16px;
+}
+
+.shuttle-power-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lcars-block-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #0b0d14;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+.lcars-block-k {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #000000;
+}
+
+.lcars-block-v {
+  padding: 4px 8px 6px;
+  font-size: clamp(0.95rem, 1.15vw, 1.14rem);
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solid LCARS Data-Block Rows */
+.shuttle-lcars-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1 1 auto;
+  gap: 6px;
+}
+
+.lcars-row-pair {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+  font-family: var(--font-display);
+}
+
+.lcars-row-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 5px 10px;
+  border-radius: 999px 0 0 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #000000;
+}
+
+.lcars-row-val {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 5px 12px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  font-weight: 800;
+  color: var(--lcars-peach);
+  font-variant-numeric: tabular-nums;
+}
+
+.lcars-row-val.is-alert {
+  background: rgba(255, 59, 59, 0.22);
+  color: #ff6b6b;
+}
+
+/* LCARS Tyre Pressure Bar Gauge */
+.lcars-tyre-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.lcars-tyre-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--lcars-lilac);
+}
+
+.lcars-tyre-gauge {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 2px solid var(--lcars-lilac);
+  border-bottom: 2px solid var(--lcars-lilac);
+}
+
+.lcars-gauge-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 2px 0 32px;
+  text-align: right;
+}
+
+.lcars-tyre-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lcars-tyre-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-display);
+}
+
+.lcars-tyre-well {
+  width: 100%;
+  height: 76px;
+  background: repeating-linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.08) 0 1px,
+    rgba(255, 255, 255, 0.02) 1px 19px
+  );
+  display: flex;
+  align-items: flex-end;
+  padding: 0 4px;
+}
+
+.lcars-tyre-fill {
+  width: 100%;
+  background: repeating-linear-gradient(
+    to top,
+    var(--lcars-sky) 0 4px,
+    #000000 4px 6px
+  );
+}
+
+.lcars-tyre-col.warn .lcars-tyre-fill {
+  background: repeating-linear-gradient(to top, var(--lcars-amber) 0 4px, #000000 4px 6px);
+}
+
+.lcars-tyre-col.alert .lcars-tyre-fill {
+  background: repeating-linear-gradient(to top, #ff4d4d 0 4px, #000000 4px 6px);
+}
+
+.lcars-tyre-psi {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--lcars-sky);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lcars-tyre-pos {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #000000;
+  background: var(--lcars-lilac);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.lcars-tyre-nominal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 2px solid var(--lcars-lilac);
+  border-bottom: 2px solid var(--lcars-lilac);
+}
+
+.lcars-tyre-nominal-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  height: 14px;
+}
+
+.lcars-tyre-nominal-bars span {
+  border-radius: 3px;
+}
+
+.lcars-tyre-status {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--lcars-sky);
+  text-align: center;
+}
+
+.lcars-tyre-status.is-alert {
+  color: #ff5c5c;
+}
+
+
+/* Shuttle Bay Cabin Climate Controls */
+.shuttle-climate-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: auto;
+  border-radius: 10px;
+  background: rgba(153, 204, 255, 0.06);
+  border: 1px solid rgba(153, 204, 255, 0.22);
+  flex-wrap: wrap;
+}
+
+.shuttle-climate-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shuttle-climate-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.shuttle-climate-val {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--lcars-sky);
+}
+
+.shuttle-climate-val.is-heat {
+  color: var(--lcars-coral);
+}
+
+.shuttle-climate-val.is-cool {
+  color: #66d9ff;
+}
+
+.shuttle-climate-val.is-pending {
+  color: var(--lcars-amber);
+}
+
+@keyframes shuttle-bussard-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(255, 80, 40, 0.45)); }
+  50% { filter: brightness(1.9) drop-shadow(0 0 14px #ff4422); }
+}
+
+@keyframes shuttle-grille-cool-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(51, 204, 255, 0.45)); }
+  50% { filter: brightness(2.0) drop-shadow(0 0 14px #33ccff); }
+}
+
+.shuttle-svg.is-heating-active .shuttle-bussard {
+  animation: shuttle-bussard-pulse 1.5s ease-in-out infinite;
+}
+
+.shuttle-svg.is-cooling-active .shuttle-warp-grille {
+  animation: shuttle-grille-cool-pulse 1.5s ease-in-out infinite;
+}
+
+.shuttle-climate-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.shuttle-clim-btn {
+  padding: 7px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.shuttle-clim-btn.is-heat {
+  border-color: var(--lcars-coral);
+  color: var(--lcars-coral);
+}
+
+.shuttle-clim-btn.is-heat:hover,
+.shuttle-clim-btn.is-heat.is-active {
+  background: var(--lcars-coral);
+  color: #000;
+}
+
+.shuttle-clim-btn.is-cool {
+  border-color: var(--lcars-sky);
+  color: var(--lcars-sky);
+}
+
+.shuttle-clim-btn.is-cool:hover,
+.shuttle-clim-btn.is-cool.is-active {
+  background: var(--lcars-sky);
+  color: #000;
+}
+
+.shuttle-clim-btn.is-off {
+  border-color: rgba(255, 170, 68, 0.5);
+  color: var(--lcars-amber);
+}
+
+.shuttle-clim-btn.is-off:hover {
+  background: var(--lcars-amber);
+  color: #000;
+}
+

@@ -1,0 +1,681 @@
+/* =========================================================================
+   CLICKABLE WEATHER CARD & FULL-SCREEN LCARS METEOROLOGICAL ARRAY MODAL
+   ========================================================================= */
+
+.weather-card {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.weather-card h2::after {
+  content: " ▸";
+  font-size: 0.78em;
+  color: var(--lcars-sky);
+  opacity: 0.8;
+}
+
+.weather-card:hover,
+.weather-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(153, 204, 255, 0.45);
+}
+
+.wx-elbow-top {
+  background: var(--lcars-sky);
+}
+
+.wx-elbow-top::after {
+  background: radial-gradient(
+    circle at 100% 0%,
+    transparent var(--elbow-r),
+    var(--lcars-sky) calc(var(--elbow-r) + 0.6px)
+  );
+}
+
+.weather-modal-body {
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.weather-modal-left,
+.weather-modal-right {
+  min-height: 0;
+  min-width: 0;
+  gap: 8px;
+}
+
+.weather-modal-left.lcars-wx-switch {
+  animation: lcars-tng-wipe-right 165ms steps(4, end) both;
+}
+
+.wx-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-today-pill,
+.wx-radar-play {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--lcars-amber);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.wx-radar-play {
+  background: rgba(153, 204, 255, 0.18);
+  color: var(--lcars-sky);
+  border: 1px solid rgba(153, 204, 255, 0.45);
+}
+
+.wx-radar-play.is-playing,
+.wx-radar-play:hover {
+  background: var(--lcars-sky);
+  color: #000;
+}
+
+.wx-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(204, 102, 102, 0.18);
+  border: 1px solid var(--lcars-coral);
+}
+
+.wx-warning-banner span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lcars-coral);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wx-warning-banner p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+/* Top-Left: Side-by-side Hero + 6 Sensor Matrix */
+.wx-atmo-card {
+  flex: 0 0 auto;
+}
+
+.wx-atmo-split {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.wx-hero-cluster {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px 6px 4px;
+  border-right: 2px solid rgba(153, 204, 255, 0.2);
+  min-width: 168px;
+}
+
+.wx-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wx-hero-icon .weather-icon {
+  width: 62px;
+  height: 62px;
+}
+
+.wx-hero-temp {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 4.4vw, 4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--lcars-sky);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-hero-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wx-hero-sub strong {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  letter-spacing: 0.06em;
+  color: var(--lcars-amber);
+}
+
+.wx-hero-sub span {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.wx-sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wx-sensor-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--surface-card);
+  border: 1px solid rgba(153, 204, 255, 0.16);
+}
+
+.wx-sensor-label {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.wx-sensor-val {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-sensor-sub {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--lcars-peach);
+}
+
+.wx-mini-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.wx-mini-cell {
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(153, 204, 255, 0.14);
+}
+
+.wx-mini-cell.lit {
+  background: var(--lcars-sky);
+}
+
+/* Bottom-Left: Full-Height 24-Hour Temperature & Precipitation SVG Graph */
+.wx-chrono-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wx-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wx-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.wx-leg-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.wx-leg-swatch.amber { background: var(--lcars-amber); }
+.wx-leg-swatch.peach { background: var(--lcars-peach); }
+.wx-leg-swatch.sky { background: var(--lcars-sky); height: 8px; width: 8px; }
+
+.wx-chart-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 153, 51, 0.2);
+  padding: 4px 6px 2px;
+  display: flex;
+}
+
+.wx-temp-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wx-svg-axis {
+  fill: #9aa3b2;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wx-svg-time {
+  fill: #9aa3b2;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wx-svg-val {
+  fill: #f4efe6;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wx-svg-val.hi { fill: #ffcc99; font-size: 14px; }
+.wx-svg-val.lo { fill: #99ccff; font-size: 14px; }
+
+.wx-svg-pop {
+  fill: #99ccff;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Right Column: Top Doppler Radar + Bottom 10-Day Outlook */
+.weather-modal-right .wx-radar-card {
+  flex: 1 1 0;
+  min-height: 165px;
+  min-width: 0;
+}
+
+.wx-radar-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.weather-modal-right .wx-outlook-card {
+  flex: 1.18 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wx-daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 0;
+  min-height: 0;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.wx-day-row {
+  display: grid;
+  grid-template-columns: 62px 54px 28px minmax(46px, 1fr) 28px 50px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(204, 153, 204, 0.22);
+  background: var(--surface-card);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  animation: lcars-tng-bank-ignite 110ms steps(2, end) calc(20ms + var(--row-i, 0) * 18ms) both;
+}
+
+.wx-day-row:hover,
+.wx-day-row:focus-visible {
+  border-color: var(--lcars-lilac);
+  background: rgba(204, 153, 204, 0.14);
+  outline: none;
+}
+
+.wx-day-row.active {
+  border-color: var(--lcars-sky);
+  background: rgba(153, 204, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(153, 204, 255, 0.35);
+}
+
+.wx-day-row.lcars-btn-ack {
+  animation: lcars-tng-btn-strobe 150ms steps(2, end);
+}
+
+.wx-day-name {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--lcars-peach);
+}
+
+.wx-day-row.active .wx-day-name {
+  color: var(--lcars-sky);
+}
+
+.wx-day-cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-day-cond .weather-icon-small {
+  width: 20px;
+  height: 20px;
+}
+
+.wx-day-pop {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.wx-day-pop.wet {
+  color: var(--lcars-sky);
+  font-weight: 800;
+}
+
+.wx-day-min,
+.wx-day-max {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.wx-day-min { color: var(--ink-muted); }
+.wx-day-max { color: var(--lcars-amber); }
+
+.wx-temp-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.wx-temp-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lcars-sky), var(--lcars-amber));
+}
+
+.wx-day-wind {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.wx-svg-time.now {
+  fill: var(--lcars-amber);
+  font-weight: 900;
+}
+
+.wx-svg-val.lo {
+  fill: var(--lcars-peach) !important;
+}
+
+.wx-svg-mid {
+  fill: var(--lcars-lilac);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.wx-svg-rain-axis {
+  fill: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-dry {
+  fill: rgba(153, 204, 255, 0.55);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.wx-leg-dashed {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.5px dashed #e0b3ff;
+}
+
+.wx-ice-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(102, 224, 255, 0.2);
+  border: 1px solid #66e0ff;
+  color: #66e0ff;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wx-svg-solar {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.wx-svg-ice-lbl {
+  fill: #66e0ff;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-flake {
+  fill: #66e0ff;
+  font-size: 11px;
+}
+
+.wx-svg-wind-axis {
+  fill: var(--lcars-amber);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.wx-svg-rain-axis {
+  font-size: 10px;
+}
+
+.wx-leg-pill {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.wx-leg-pill.rain {
+  background: linear-gradient(90deg, #264d73, #59aaf2, #99ddff);
+}
+
+.wx-leg-pill.wind {
+  background: linear-gradient(90deg, #663d14, #ff9933, #ffcc66);
+}
+
+.wx-val-with-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-vec-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: rgba(153, 204, 255, 0.14);
+  border: 1px solid rgba(153, 204, 255, 0.4);
+  color: var(--lcars-sky);
+}
+
+.wx-vec-badge.trend-rising {
+  background: rgba(153, 204, 255, 0.18);
+  border-color: var(--lcars-sky);
+  color: var(--lcars-sky);
+}
+
+.wx-vec-badge.trend-falling {
+  background: rgba(204, 102, 102, 0.22);
+  border-color: var(--lcars-coral);
+  color: var(--lcars-coral);
+}
+
+.wx-vec-badge.trend-steady {
+  background: rgba(255, 204, 153, 0.14);
+  border-color: rgba(255, 204, 153, 0.45);
+  color: var(--lcars-peach);
+}
+
+.wx-vec-badge.wind-dir {
+  background: rgba(255, 153, 51, 0.16);
+  border-color: rgba(255, 153, 51, 0.5);
+  color: var(--lcars-amber);
+}
+
+/* Visual LCARS Instrument Gauges in Atmospheric Telemetry */
+.wx-cell-dial {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 6px 9px;
+}
+
+.wx-gauge-svg {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: block;
+}
+
+.wx-baro-svg {
+  width: 50px;
+  height: 42px;
+  flex: 0 0 50px;
+}
+
+.wx-dial-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wx-sensor-val small {
+  font-size: 0.72em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.wx-sub-lilac {
+  color: var(--lcars-lilac);
+}
+
+.wx-cell-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 9px;
+}
+
+.wx-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wx-bar-stat {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wx-bar-stat span {
+  color: var(--lcars-peach);
+  font-size: 0.86em;
+}
+
+.wx-wide-gauge {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.wx-solar-svg {
+  height: 28px;
+}
+
+/* Clickable Environmental Header Bar -> Life Support */
+.home-controls-panel .panel-bar.is-clickable-bar {
+  cursor: pointer;
+}
+
+.home-controls-panel .panel-bar.is-clickable-bar #home-controls-heading::after {
+  content: " ›";
+  color: var(--lcars-coral);
+  opacity: 0.75;
+}
+
+.home-controls-panel .panel-bar.is-clickable-bar:hover #home-controls-bar {
+  filter: brightness(1.2);
+}
+

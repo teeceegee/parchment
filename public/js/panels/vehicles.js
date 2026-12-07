@@ -1,9 +1,10 @@
-import { $, buildLcarsHeaderClock, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
-import { beginScreenSwitch, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
-import { buildLcarsNavRail, closeAllScreens, isAnyRegisteredScreenOpen, registerScreen } from "../core/screens.js";
+import { $, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
+import { beginScreenSwitch, buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { closeAllScreens, isAnyRegisteredScreenOpen, registerScreen } from "../core/screens.js";
 
 let latestVehicles = [];
 let activeShuttleName = null;
+let shuttleKeyHandler = null;
 
 export function getLoadedVehicles() {
   return latestVehicles;
@@ -254,6 +255,10 @@ function syncShuttleClimateUi(modal, ev, { pendingText = null } = {}) {
 
 export function closeShuttleModal(immediate = false) {
   activeShuttleName = null;
+  if (shuttleKeyHandler) {
+    document.removeEventListener("keydown", shuttleKeyHandler);
+    shuttleKeyHandler = null;
+  }
   if (shuttleOpenTimer) {
     clearTimeout(shuttleOpenTimer);
     shuttleOpenTimer = null;
@@ -357,153 +362,135 @@ export function openShuttleModal(ev, triggerEl = null) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-label", `${ev.name} Shuttlecraft Telemetry`);
-  modal.innerHTML = `
-    <div class="shuttle-lcars-frame">
-      <div class="lcars-elbow-top shuttle-elbow-top" aria-hidden="true">
-        <span class="rail-code">BAY-06</span>
-      </div>
-      <header class="shuttle-lcars-header">
-        <div class="route-map-header">
-          <h2 class="route-map-title">LCARS SHUTTLE BAY · ${escapeHtml(ev.name.toUpperCase())}</h2>
-          <div class="route-map-stats">
-            <span class="period-pill seg-sky-text">${escapeHtml(ev.registry || "NCC-1701")}</span>
-            <span class="period-pill seg-peach-text">${escapeHtml((ev.model || "IONIQ 5").toUpperCase())}</span>
+  modal.innerHTML = buildLcarsModalFrame({
+    elbowTop: "BAY-06",
+    elbowTopClass: "shuttle-elbow-top",
+    titleHtml: `LCARS SHUTTLE BAY · ${escapeHtml(ev.name.toUpperCase())}`,
+    statsHtml: `
+      <span class="period-pill seg-sky-text">${escapeHtml(ev.registry || "NCC-1701")}</span>
+      <span class="period-pill seg-peach-text">${escapeHtml((ev.model || "IONIQ 5").toUpperCase())}</span>
+    `,
+    lozengeClass: "seg-amber",
+    closeId: "shuttle-modal-close",
+    subRuleHtml: `
+      <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
+        <span class="sub-seg seg-amber" style="flex:0.8"></span>
+        <span class="sub-seg seg-peach" style="flex:0.35"></span>
+        <span class="sub-seg seg-blue" style="flex:1.4"></span>
+        <span class="sub-seg seg-lilac" style="flex:0.45"></span>
+      </div>`,
+    activeScreen: "shuttles",
+    bodyTag: "div",
+    bodyHtml: `
+      <div class="shuttle-left-col">
+        <section class="lcars-bracket bracket-sky shuttle-hero-panel">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">TYPE-6 SHUTTLECRAFT SCHEMATIC</span>
+            <span class="lcars-head-pill seg-sky">${escapeHtml(ev.registry || "NCC-1701")}</span>
           </div>
-          <span class="panel-lozenge right seg-amber" aria-hidden="true"></span>
-          ${buildLcarsHeaderClock()}
-          <button type="button" class="route-map-close" id="shuttle-modal-close">CLOSE</button>
-        </div>
-        <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
-          <span class="sub-seg seg-amber" style="flex:0.8"></span>
-          <span class="sub-seg seg-peach" style="flex:0.35"></span>
-          <span class="sub-seg seg-blue" style="flex:1.4"></span>
-          <span class="sub-seg seg-lilac" style="flex:0.45"></span>
-        </div>
-      </header>
-
-      ${buildLcarsNavRail("shuttles")}
-
-      <div class="shuttle-body">
-        <div class="shuttle-left-col">
-          <section class="lcars-bracket bracket-sky shuttle-hero-panel">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">TYPE-6 SHUTTLECRAFT SCHEMATIC</span>
-              <span class="lcars-head-pill seg-sky">${escapeHtml(ev.registry || "NCC-1701")}</span>
+          <div class="shuttle-hero">
+            ${buildTngShuttleSvg(ev)}
+            <div class="shuttle-hero-status">
+              ${chargeBadge}${plugBadge}${lockBadge}
             </div>
-            <div class="shuttle-hero">
-              ${buildTngShuttleSvg(ev)}
-              <div class="shuttle-hero-status">
-                ${chargeBadge}${plugBadge}${lockBadge}
+            <div class="shuttle-climate-dock">
+              <div class="shuttle-climate-readout">
+                <span class="shuttle-climate-label">CABIN CLIMATE</span>
+                <strong class="shuttle-climate-val" id="shuttle-climate-val">${escapeHtml(climateStatusText)}</strong>
               </div>
-              <div class="shuttle-climate-dock">
-                <div class="shuttle-climate-readout">
-                  <span class="shuttle-climate-label">CABIN CLIMATE</span>
-                  <strong class="shuttle-climate-val" id="shuttle-climate-val">${escapeHtml(climateStatusText)}</strong>
-                </div>
-                <div class="shuttle-climate-actions" role="group" aria-label="Cabin climate controls">
-                  <button type="button" class="shuttle-clim-btn is-heat" data-shuttle-climate="heat">HEAT 22°</button>
-                  <button type="button" class="shuttle-clim-btn is-cool" data-shuttle-climate="cool">COOL 16°</button>
-                  <button type="button" class="shuttle-clim-btn is-off" data-shuttle-climate="off">STOP</button>
-                </div>
+              <div class="shuttle-climate-actions" role="group" aria-label="Cabin climate controls">
+                <button type="button" class="shuttle-clim-btn is-heat" data-shuttle-climate="heat">HEAT 22°</button>
+                <button type="button" class="shuttle-clim-btn is-cool" data-shuttle-climate="cool">COOL 16°</button>
+                <button type="button" class="shuttle-clim-btn is-off" data-shuttle-climate="off">STOP</button>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section class="lcars-bracket bracket-amber shuttle-propulsion-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">PROPULSION &amp; BATTERY POWER</span>
-              <span class="lcars-head-pill seg-amber">${ev.charging ? "CHARGING" : "NOMINAL"}</span>
-            </div>
-            <div class="shuttle-propulsion-layout">
-              <div class="lcars-twin-gauge" aria-label="Main ${pct}% and 12V Aux ${auxPct}%">
-                <div class="lcars-twin-col">
-                  <div class="lcars-twin-well">
-                    <div class="lcars-twin-fill seg-sky" style="height:${pct}%"></div>
-                  </div>
-                  <span class="lcars-twin-lbl">MAIN</span>
+        <section class="lcars-bracket bracket-amber shuttle-propulsion-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">PROPULSION &amp; BATTERY POWER</span>
+            <span class="lcars-head-pill seg-amber">${ev.charging ? "CHARGING" : "NOMINAL"}</span>
+          </div>
+          <div class="shuttle-propulsion-layout">
+            <div class="lcars-twin-gauge" aria-label="Main ${pct}% and 12V Aux ${auxPct}%">
+              <div class="lcars-twin-col">
+                <div class="lcars-twin-well">
+                  <div class="lcars-twin-fill seg-sky" style="height:${pct}%"></div>
                 </div>
-                <div class="lcars-twin-col">
-                  <div class="lcars-twin-well">
-                    <div class="lcars-twin-fill seg-lilac" style="height:${auxPct}%"></div>
-                  </div>
-                  <span class="lcars-twin-lbl">12V</span>
-                </div>
+                <span class="lcars-twin-lbl">MAIN</span>
               </div>
-              <div class="shuttle-propulsion-data">
-                <div class="shuttle-power-head">
-                  <span class="shuttle-big-pct">${Number.isFinite(ev.battery) ? `${pct}%` : "—"}</span>
-                  <span class="shuttle-big-range">${Number.isFinite(ev.range) ? `${ev.range} MI` : "— MI"}</span>
+              <div class="lcars-twin-col">
+                <div class="lcars-twin-well">
+                  <div class="lcars-twin-fill seg-lilac" style="height:${auxPct}%"></div>
                 </div>
-                <div class="ev-cells shuttle-cells">${cellsHtml}</div>
-                <div class="shuttle-power-metrics">
-                  <div class="lcars-block-stat"><span class="lcars-block-k seg-sky">CHARGE RATE</span><strong class="lcars-block-v">${Number.isFinite(d.chargingPower) ? `${d.chargingPower} KW` : "0.0 KW"}</strong></div>
-                  <div class="lcars-block-stat"><span class="lcars-block-k seg-amber">AC EST.</span><strong class="lcars-block-v">${Number.isFinite(d.estChargeMin) ? `${d.estChargeMin} MIN` : "—"}</strong></div>
-                  <div class="lcars-block-stat"><span class="lcars-block-k seg-peach">FAST EST.</span><strong class="lcars-block-v">${Number.isFinite(d.estFastChargeMin) ? `${d.estFastChargeMin} MIN` : "—"}</strong></div>
-                  <div class="lcars-block-stat"><span class="lcars-block-k seg-lilac">12V AUX</span><strong class="lcars-block-v">${Number.isFinite(d.auxBattery) ? `${d.auxBattery}%` : "—"}</strong></div>
-                </div>
+                <span class="lcars-twin-lbl">12V</span>
               </div>
             </div>
-          </section>
-        </div>
-
-        <div class="shuttle-right-col">
-          <section class="lcars-bracket bracket-blue shuttle-scan-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">LONG RANGE SCAN</span>
-              <span class="lcars-head-pill seg-blue">${escapeHtml(ev.location?.zone || "SECTOR")}</span>
+            <div class="shuttle-propulsion-data">
+              <div class="shuttle-power-head">
+                <span class="shuttle-big-pct">${Number.isFinite(ev.battery) ? `${pct}%` : "—"}</span>
+                <span class="shuttle-big-range">${Number.isFinite(ev.range) ? `${ev.range} MI` : "— MI"}</span>
+              </div>
+              <div class="ev-cells shuttle-cells">${cellsHtml}</div>
+              <div class="shuttle-power-metrics">
+                <div class="lcars-block-stat"><span class="lcars-block-k seg-sky">CHARGE RATE</span><strong class="lcars-block-v">${Number.isFinite(d.chargingPower) ? `${d.chargingPower} KW` : "0.0 KW"}</strong></div>
+                <div class="lcars-block-stat"><span class="lcars-block-k seg-amber">AC EST.</span><strong class="lcars-block-v">${Number.isFinite(d.estChargeMin) ? `${d.estChargeMin} MIN` : "—"}</strong></div>
+                <div class="lcars-block-stat"><span class="lcars-block-k seg-peach">FAST EST.</span><strong class="lcars-block-v">${Number.isFinite(d.estFastChargeMin) ? `${d.estFastChargeMin} MIN` : "—"}</strong></div>
+                <div class="lcars-block-stat"><span class="lcars-block-k seg-lilac">12V AUX</span><strong class="lcars-block-v">${Number.isFinite(d.auxBattery) ? `${d.auxBattery}%` : "—"}</strong></div>
+              </div>
             </div>
-            <div class="shuttle-scan-wrap">
-              ${ev.location
-                ? `<div id="shuttle-scan-map" class="shuttle-scan-map"></div>
-                   <div class="shuttle-scan-coords">${ev.location.lat.toFixed(4)}° N · ${Math.abs(ev.location.lon).toFixed(4)}° ${ev.location.lon < 0 ? "W" : "E"}</div>`
-                : `<div class="shuttle-scan-empty">SUBSPACE TELEMETRY UNAVAILABLE</div>`}
-            </div>
-          </section>
-
-          <section class="lcars-bracket bracket-peach shuttle-mission-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">MISSION &amp; EFFICIENCY LOG</span>
-              <span class="lcars-head-pill seg-peach">ACTIVE</span>
-            </div>
-            <div class="shuttle-lcars-rows">
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-amber">ODOMETER</span><strong class="lcars-row-val">${Number.isFinite(d.odometerMiles) ? `${d.odometerMiles.toLocaleString("en-GB")} MI` : "—"}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-sky">EFFICIENCY</span><strong class="lcars-row-val">${Number.isFinite(d.avgEfficiency) ? `${d.avgEfficiency} MI/KWH` : "—"}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-peach">TOTAL REGEN</span><strong class="lcars-row-val">${Number.isFinite(d.regenKwh) ? `${d.regenKwh} KWH` : "—"}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">LAST SYNC</span><strong class="lcars-row-val">${escapeHtml(formatShuttleSync(d.lastUpdated))}</strong></div>
-            </div>
-          </section>
-
-          <section class="lcars-bracket bracket-lilac shuttle-hull-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">HULL INTEGRITY &amp; TYRE PRESSURES</span>
-              <span class="lcars-head-pill ${openingsText === "ALL SECURE" ? "seg-lilac" : "seg-coral"}">${openingsText === "ALL SECURE" ? "SECURE" : "ALERT"}</span>
-            </div>
-            <div class="shuttle-lcars-rows">
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">HATCHES</span><strong class="lcars-row-val${openingsText !== "ALL SECURE" ? " is-alert" : ""}">${escapeHtml(openingsText)}</strong></div>
-              <div class="lcars-row-pair"><span class="lcars-row-key seg-blue">CHARGE PORT</span><strong class="lcars-row-val">${d.chargePortOpen === true ? "OPEN" : d.chargePortOpen === false ? "CLOSED" : "—"}</strong></div>
-            </div>
-            <div class="lcars-tyre-section">
-              <div class="lcars-tyre-title">TYRE PRESSURES (PSI)</div>
-              ${tyreGaugeHtml}
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
 
-      <div class="lcars-elbow-bottom shuttle-elbow-bottom" aria-hidden="true">
-        <span class="rail-code">NCC-1701</span>
-      </div>
-      <footer class="lcars-footer shuttle-footer" aria-hidden="true">
-        <span class="foot-seg seg-blue"></span>
-        <span class="foot-seg seg-lilac"></span>
-        <span class="foot-label">LCARS SHUTTLE TELEMETRY</span>
-        <span class="foot-seg seg-amber foot-mid"></span>
-        <span class="foot-label foot-status">${escapeHtml(ev.name.toUpperCase())} · ${escapeHtml(ev.registry || "")}</span>
-        <span class="foot-seg seg-amber foot-grow"></span>
-        <span class="foot-cap seg-peach"></span>
-      </footer>
-    </div>
-  `;
+      <div class="shuttle-right-col">
+        <section class="lcars-bracket bracket-blue shuttle-scan-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">LONG RANGE SCAN</span>
+            <span class="lcars-head-pill seg-blue">${escapeHtml(ev.location?.zone || "SECTOR")}</span>
+          </div>
+          <div class="shuttle-scan-wrap">
+            ${ev.location
+              ? `<div id="shuttle-scan-map" class="shuttle-scan-map"></div>
+                 <div class="shuttle-scan-coords">${ev.location.lat.toFixed(4)}° N · ${Math.abs(ev.location.lon).toFixed(4)}° ${ev.location.lon < 0 ? "W" : "E"}</div>`
+              : `<div class="shuttle-scan-empty">SUBSPACE TELEMETRY UNAVAILABLE</div>`}
+          </div>
+        </section>
+
+        <section class="lcars-bracket bracket-peach shuttle-mission-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">MISSION &amp; EFFICIENCY LOG</span>
+            <span class="lcars-head-pill seg-peach">ACTIVE</span>
+          </div>
+          <div class="shuttle-lcars-rows">
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-amber">ODOMETER</span><strong class="lcars-row-val">${Number.isFinite(d.odometerMiles) ? `${d.odometerMiles.toLocaleString("en-GB")} MI` : "—"}</strong></div>
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-sky">EFFICIENCY</span><strong class="lcars-row-val">${Number.isFinite(d.avgEfficiency) ? `${d.avgEfficiency} MI/KWH` : "—"}</strong></div>
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-peach">TOTAL REGEN</span><strong class="lcars-row-val">${Number.isFinite(d.regenKwh) ? `${d.regenKwh} KWH` : "—"}</strong></div>
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">LAST SYNC</span><strong class="lcars-row-val">${escapeHtml(formatShuttleSync(d.lastUpdated))}</strong></div>
+          </div>
+        </section>
+
+        <section class="lcars-bracket bracket-lilac shuttle-hull-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">HULL INTEGRITY &amp; TYRE PRESSURES</span>
+            <span class="lcars-head-pill ${openingsText === "ALL SECURE" ? "seg-lilac" : "seg-coral"}">${openingsText === "ALL SECURE" ? "SECURE" : "ALERT"}</span>
+          </div>
+          <div class="shuttle-lcars-rows">
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-lilac">HATCHES</span><strong class="lcars-row-val${openingsText !== "ALL SECURE" ? " is-alert" : ""}">${escapeHtml(openingsText)}</strong></div>
+            <div class="lcars-row-pair"><span class="lcars-row-key seg-blue">CHARGE PORT</span><strong class="lcars-row-val">${d.chargePortOpen === true ? "OPEN" : d.chargePortOpen === false ? "CLOSED" : "—"}</strong></div>
+          </div>
+          <div class="lcars-tyre-section">
+            <div class="lcars-tyre-title">TYRE PRESSURES (PSI)</div>
+            ${tyreGaugeHtml}
+          </div>
+        </section>
+      </div>`,
+    elbowBottom: "NCC-1701",
+    elbowBottomClass: "shuttle-elbow-bottom",
+    footerLabel: "LCARS SHUTTLE TELEMETRY",
+    footerStatus: `${escapeHtml(ev.name.toUpperCase())} · ${escapeHtml(ev.registry || "")}`,
+  });
   document.body.appendChild(modal);
   updateClock();
 
@@ -582,13 +569,15 @@ export function openShuttleModal(ev, triggerEl = null) {
   });
 
   $("#shuttle-modal-close")?.addEventListener("click", () => closeShuttleModal());
-  const onKeyDown = (event) => {
+  if (shuttleKeyHandler) {
+    document.removeEventListener("keydown", shuttleKeyHandler);
+  }
+  shuttleKeyHandler = (event) => {
     if (event.key === "Escape") {
       closeShuttleModal();
-      document.removeEventListener("keydown", onKeyDown);
     }
   };
-  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keydown", shuttleKeyHandler);
   }, consumeOpenDelayMs());
 }
 

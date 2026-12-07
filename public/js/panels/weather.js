@@ -1,8 +1,7 @@
-import { $, buildLcarsHeaderClock, dateKey, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
+import { $, dateKey, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
-import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
-import { buildLcarsNavRail } from "../core/screens.js";
 import { formatDaylight, rainBand, uvBandLabel, weatherIcon, windBand } from "../core/weatherIcons.js";
 import { build24HourSvgGraph } from "../charts/weatherGraph.js";
 import {
@@ -312,76 +311,61 @@ function buildWeatherModalMarkup(data) {
   const isToday = data.date === todayStr;
   const heroCondition = isToday && data.current?.condition ? data.current.condition : data.condition;
 
-  return `
-    <div class="shuttle-lcars-frame weather-lcars-frame">
-      <div class="lcars-elbow-top wx-elbow-top" aria-hidden="true">
-        <span class="rail-code">MET-06</span>
+  return buildLcarsModalFrame({
+    frameClass: "weather-lcars-frame",
+    elbowTop: "MET-06",
+    elbowTopClass: "wx-elbow-top",
+    titleHtml: "LCARS METEOROLOGICAL ARRAY · WEST ALLOTMENT",
+    statsHtml: `
+      <span class="period-pill seg-sky-text" id="wx-modal-date-pill">${escapeHtml(activeDatePillText(data))}</span>
+      <span class="period-pill seg-peach-text" id="wx-modal-cond-pill">${escapeHtml(heroCondition.toUpperCase())}</span>
+    `,
+    lozengeClass: "seg-sky",
+    closeId: "weather-modal-close",
+    subRuleHtml: `
+      <div class="lcars-sub-rule" aria-hidden="true">
+        <span class="rule-seg seg-sky rule-main"></span>
+        <span class="rule-seg seg-amber rule-mid"></span>
+        <span class="rule-seg seg-lilac rule-side"></span>
+        <span class="rule-seg seg-blue rule-cap"></span>
+      </div>`,
+    activeScreen: "weather",
+    bodyTag: "div",
+    bodyClass: "weather-modal-body",
+    bodyId: "weather-modal-body",
+    bodyHtml: `
+      <div class="shuttle-left-col weather-modal-left" id="weather-modal-left">
+        ${buildWeatherLeftHtml(data)}
       </div>
-      <header class="shuttle-lcars-header">
-        <div class="route-map-header">
-          <h2 class="route-map-title">LCARS METEOROLOGICAL ARRAY · WEST ALLOTMENT</h2>
-          <div class="route-map-stats">
-            <span class="period-pill seg-sky-text" id="wx-modal-date-pill">${escapeHtml(activeDatePillText(data))}</span>
-            <span class="period-pill seg-peach-text" id="wx-modal-cond-pill">${escapeHtml(heroCondition.toUpperCase())}</span>
+
+      <div class="shuttle-right-col weather-modal-right">
+        <section class="lcars-bracket bracket-blue wx-radar-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">DOPPLER PRECIPITATION RADAR</span>
+            <div class="wx-head-actions">
+              <button type="button" class="wx-radar-play" id="wx-radar-play">▶ LOOP 2H</button>
+              <span class="lcars-head-pill seg-blue" id="wx-radar-pill">LIVE</span>
+            </div>
           </div>
-          <span class="panel-lozenge right seg-sky" aria-hidden="true"></span>
-          ${buildLcarsHeaderClock()}
-          <button type="button" class="route-map-close" id="weather-modal-close">CLOSE</button>
-        </div>
-        <div class="lcars-sub-rule" aria-hidden="true">
-          <span class="rule-seg seg-sky rule-main"></span>
-          <span class="rule-seg seg-amber rule-mid"></span>
-          <span class="rule-seg seg-lilac rule-side"></span>
-          <span class="rule-seg seg-blue rule-cap"></span>
-        </div>
-      </header>
+          <div class="shuttle-scan-wrap wx-radar-wrap">
+            <div id="wx-radar-map" class="shuttle-scan-map wx-radar-map"></div>
+            <div class="shuttle-scan-coords" id="wx-radar-time">RADAR INITIALIZING…</div>
+          </div>
+        </section>
 
-      ${buildLcarsNavRail("weather")}
-
-      <div class="shuttle-body weather-modal-body" id="weather-modal-body">
-        <div class="shuttle-left-col weather-modal-left" id="weather-modal-left">
-          ${buildWeatherLeftHtml(data)}
-        </div>
-
-        <div class="shuttle-right-col weather-modal-right">
-          <section class="lcars-bracket bracket-blue wx-radar-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">DOPPLER PRECIPITATION RADAR</span>
-              <div class="wx-head-actions">
-                <button type="button" class="wx-radar-play" id="wx-radar-play">▶ LOOP 2H</button>
-                <span class="lcars-head-pill seg-blue" id="wx-radar-pill">LIVE</span>
-              </div>
-            </div>
-            <div class="shuttle-scan-wrap wx-radar-wrap">
-              <div id="wx-radar-map" class="shuttle-scan-map wx-radar-map"></div>
-              <div class="shuttle-scan-coords" id="wx-radar-time">RADAR INITIALIZING…</div>
-            </div>
-          </section>
-
-          <section class="lcars-bracket bracket-lilac wx-outlook-card">
-            <div class="lcars-bracket-head">
-              <span class="lcars-head-title">10-DAY PLANETARY OUTLOOK</span>
-              <span class="lcars-head-pill seg-lilac">TAP DAY</span>
-            </div>
-            <div class="wx-daily-list" id="wx-daily-list">${buildWeatherDailyRowsHtml(data)}</div>
-          </section>
-        </div>
-      </div>
-
-      <div class="lcars-elbow-bottom" aria-hidden="true">
-        <span class="rail-code">SOL-47</span>
-      </div>
-      <footer class="lcars-footer shuttle-footer" aria-hidden="true">
-        <span class="foot-seg seg-blue"></span>
-        <span class="foot-seg seg-sky"></span>
-        <span class="foot-label">LCARS ATMOSPHERIC TELEMETRY</span>
-        <span class="foot-seg seg-amber foot-mid"></span>
-        <span class="foot-label foot-status">TYNESIDE DOPPLER SECTOR</span>
-        <span class="foot-seg seg-amber foot-grow"></span>
-        <span class="foot-cap seg-peach"></span>
-      </footer>
-    </div>
-  `;
+        <section class="lcars-bracket bracket-lilac wx-outlook-card">
+          <div class="lcars-bracket-head">
+            <span class="lcars-head-title">10-DAY PLANETARY OUTLOOK</span>
+            <span class="lcars-head-pill seg-lilac">TAP DAY</span>
+          </div>
+          <div class="wx-daily-list" id="wx-daily-list">${buildWeatherDailyRowsHtml(data)}</div>
+        </section>
+      </div>`,
+    elbowBottom: "SOL-47",
+    footerLabel: "LCARS ATMOSPHERIC TELEMETRY",
+    footerStatus: "TYNESIDE DOPPLER SECTOR",
+    footerSegClass: "seg-sky",
+  });
 }
 
 function initWeatherRadarMap(data) {

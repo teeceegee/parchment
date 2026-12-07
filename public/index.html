@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/vendor/leaflet.css" />
-    <link rel="stylesheet" href="/styles.css?v=20261207-rail9" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <div class="ios-top-tint" aria-hidden="true"></div>
@@ -62,15 +62,8 @@
           </div>
         </header>
 
-        <!-- Left Segmented Vertical Rail Navigation -->
-        <nav class="lcars-rail" aria-label="LCARS screen navigation">
-          <button type="button" class="rail-block rail-nav-btn seg-amber is-active" id="rail-cal" data-screen="home" title="Calendar Home" aria-current="page"><span>CAL-01</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-sky" id="rail-met" data-screen="weather" title="Weather Forecast"><span>MET-06</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-lilac" id="rail-trn" data-screen="airspace" title="Airspace &amp; NCL Radar"><span>AIR-09</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-coral" id="rail-sys" data-screen="life-support" title="Engineering &amp; Life Support"><span>ENG-04</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-blue" id="rail-ops" data-screen="shuttles" title="Shuttles"><span>OPS-12</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-peach" id="rail-zen" data-screen="zen" title="Project Zen"><span>ZEN-07</span></button>
-        </nav>
+        <!-- Left Segmented Vertical Rail Navigation (hydrated from NAV_RAIL_ITEMS) -->
+        <nav class="lcars-rail" data-active-screen="home" aria-label="LCARS screen navigation"></nav>
 
         <!-- Main Workspace Grid -->
         <section class="lcars-workspace">
@@ -218,14 +211,7 @@
           </div>
         </header>
 
-        <nav class="lcars-rail" aria-label="LCARS screen navigation">
-          <button type="button" class="rail-block rail-nav-btn seg-amber" data-screen="home" title="Home / Calendar"><span>CAL-01</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-sky" data-screen="weather" title="Weather Forecast"><span>MET-06</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-lilac" data-screen="airspace" title="Airspace &amp; NCL Radar"><span>AIR-09</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-coral" data-screen="life-support" title="Engineering &amp; Life Support"><span>ENG-04</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-blue" data-screen="shuttles" title="Shuttles"><span>OPS-12</span></button>
-          <button type="button" class="rail-block rail-nav-btn seg-peach is-active" data-screen="zen" title="Project Zen" aria-current="page"><span>ZEN-07</span></button>
-        </nav>
+        <nav class="lcars-rail" data-active-screen="zen" aria-label="LCARS screen navigation"></nav>
 
         <section class="zen-frame-workspace">
           <iframe
@@ -252,6 +238,6 @@
       </div>
     </div>
     <script src="/vendor/leaflet.js"></script>
-    <script type="module" src="/app.js?v=20261207-rail9"></script>
+    <script type="module" src="/app.js"></script>
   </body>
 </html>

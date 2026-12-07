@@ -48,16 +48,6 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 
 /* Unified Full-Screen Card Slide-In & Roll-Up Choreography
    (Weather, Shuttle Bay, Project Zen, and Driving Route Map) */
-@keyframes lcars-wx-slide-left {
-  0% { transform: translateX(-105%); opacity: 0; }
-  100% { transform: translateX(0); opacity: 1; }
-}
-
-@keyframes lcars-wx-slide-right {
-  0% { transform: translateX(105%); opacity: 0; }
-  100% { transform: translateX(0); opacity: 1; }
-}
-
 @keyframes lcars-wx-slide-up {
   0% { transform: translateY(105%); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
@@ -288,16 +278,6 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 @keyframes lcars-dyn-modal-close {
   0% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(0.42); }
-}
-
-@keyframes lcars-dyn-rail-in {
-  0% { opacity: 0; transform: translateX(-30px) scaleX(0.35); transform-origin: left center; }
-  100% { opacity: 1; transform: translateX(0) scaleX(1); transform-origin: left center; }
-}
-
-@keyframes lcars-dyn-bus-expand {
-  0% { opacity: 0; transform: scaleX(0.15); transform-origin: left center; }
-  100% { opacity: 1; transform: scaleX(1); transform-origin: left center; }
 }
 
 @keyframes lcars-dyn-bracket-left {

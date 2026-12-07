@@ -63,17 +63,34 @@ function computeEtag(buffer) {
   return `"${createHash("sha256").update(buffer).digest("hex").slice(0, 16)}"`;
 }
 
-async function tryServeModularCss(publicDir, request, response) {
+async function getCombinedCssBuffer(publicDir) {
   const cssDir = join(publicDir, "css");
   let entries;
   try {
     entries = (await readdir(cssDir)).filter((f) => f.endsWith(".css")).sort();
   } catch {
-    return false;
+    return null;
   }
-  if (!entries.length) return false;
+  if (!entries.length) return null;
   const chunks = await Promise.all(entries.map((f) => readFile(join(cssDir, f))));
-  const combined = Buffer.concat(chunks.flatMap((buf) => [buf, Buffer.from("\n")]));
+  return Buffer.concat(chunks.flatMap((buf) => [buf, Buffer.from("\n")]));
+}
+
+async function getAssetVersion(publicDir) {
+  const hash = createHash("sha256");
+  const cssBuf = await getCombinedCssBuffer(publicDir);
+  if (cssBuf) hash.update(cssBuf);
+  try {
+    hash.update(await readFile(join(publicDir, "app.js")));
+  } catch {
+    // Ignore if app.js is absent in minimal test fixtures
+  }
+  return hash.digest("hex").slice(0, 10);
+}
+
+async function tryServeModularCss(publicDir, request, response) {
+  const combined = await getCombinedCssBuffer(publicDir);
+  if (!combined) return false;
   const etag = computeEtag(combined);
   if (request.headers["if-none-match"] === etag) {
     response.writeHead(304, { etag, "cache-control": "no-cache" });
@@ -104,7 +121,15 @@ async function serveStatic(publicDir, request, response, pathname) {
   }
 
   try {
-    const body = await readFile(filePath);
+    let body = await readFile(filePath);
+    if (requested === "/index.html") {
+      const version = await getAssetVersion(publicDir);
+      const html = body
+        .toString("utf8")
+        .replace(/href="\/styles\.css(?:\?v=[^"]*)?"/, `href="/styles.css?v=${version}"`)
+        .replace(/src="\/app\.js(?:\?v=[^"]*)?"/, `src="/app.js?v=${version}"`);
+      body = Buffer.from(html, "utf8");
+    }
     const etag = computeEtag(body);
     if (request.headers["if-none-match"] === etag) {
       response.writeHead(304, { etag, "cache-control": "no-cache" });

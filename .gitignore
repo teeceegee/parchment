@@ -1,3 +1,4 @@
 .env
 weather.env
 node_modules/
+cache/

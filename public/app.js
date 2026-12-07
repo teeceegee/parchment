@@ -1,7 +1,7 @@
 import { $, escapeHtml, pulseClass, updateClock } from "./js/core/dom.js";
 import { initDemoMode, stopDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
-import { switchToScreen } from "./js/core/screens.js";
+import { hydrateLcarsRails, switchToScreen } from "./js/core/screens.js";
 import { initWakeWord, pauseWakeWord, resumeWakeWord } from "./js/core/wakeword.js";
 import { initCalendarPanel, loadCalendar, shiftView, weatherDateForState } from "./js/panels/calendar.js";
 import { initAirspacePanel } from "./js/panels/airspace.js";
@@ -92,6 +92,7 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 });
 
 // Initialize interactive panels & modals
+hydrateLcarsRails();
 initDemoMode();
 
 function closeOpsPopout() {

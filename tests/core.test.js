@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
+import { createRequestHandler } from "../src/router.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
 import { classifyNclMovement, clearAirspaceBoardCache, formatAltitude, haversineNm, mergeNclTimetable, normalizeAeroDataBoxSchedule } from "../src/services/airspace.js";
+import { buildLcarsModalFrame } from "../public/js/core/modal.js";
 import {
   buildLcarsNavRail,
   clearRegisteredScreens,
@@ -365,4 +368,66 @@ test("normalizeAeroDataBoxSchedule maps arrivals and departures into mergeNclTim
   assert.equal(merged.arrivals[0].gate, "4");
   assert.equal(merged.departures.length, 1);
   assert.equal(merged.departures[0].status, "DEPARTED");
+});
+
+test("buildLcarsModalFrame renders shared elbows, clock, rail, and footer", () => {
+  const html = buildLcarsModalFrame({
+    elbowTop: "MET-06",
+    titleHtml: "WEATHER ARRAY",
+    closeId: "weather-modal-close",
+    activeScreen: "weather",
+    bodyHtml: "<p>BODY</p>",
+    elbowBottom: "SOL-47",
+    footerLabel: "ATMOSPHERIC",
+    footerStatus: "ONLINE",
+  });
+  assert.ok(html.includes('<span class="rail-code">MET-06</span>'));
+  assert.ok(html.includes('<button type="button" class="route-map-close" id="weather-modal-close">CLOSE</button>'));
+  assert.ok(html.includes('data-screen="weather"'));
+  assert.ok(html.includes("js-lcars-clock") || html.includes("modal-clock"));
+  assert.ok(html.includes("<p>BODY</p>"));
+  assert.ok(html.includes('<span class="rail-code">SOL-47</span>'));
+});
+
+test("createRequestHandler serves health, modular CSS with ETag 304, and auto-versioned index.html", async () => {
+  const publicDir = join(process.cwd(), "public");
+  const handler = createRequestHandler({ publicDir });
+
+  async function invoke(url, headers = {}) {
+    let status = 200;
+    let resHeaders = {};
+    const chunks = [];
+    const req = { url, method: "GET", headers: { host: "localhost", ...headers } };
+    const res = {
+      writeHead(code, hdrs = {}) {
+        status = code;
+        for (const [k, v] of Object.entries(hdrs)) {
+          resHeaders[k.toLowerCase()] = v;
+        }
+      },
+      end(body = "") {
+        if (body) chunks.push(Buffer.isBuffer(body) ? body : Buffer.from(String(body)));
+      },
+    };
+    await handler(req, res);
+    return { status, headers: resHeaders, body: Buffer.concat(chunks).toString("utf8") };
+  }
+
+  const health = await invoke("/api/health");
+  assert.equal(health.status, 200);
+  assert.equal(JSON.parse(health.body).status, "ok");
+
+  const css1 = await invoke("/styles.css");
+  assert.equal(css1.status, 200);
+  assert.ok(css1.headers.etag);
+  assert.ok(css1.body.includes(".shuttle-modal"));
+  assert.ok(css1.body.includes(".airspace-radar-wrap"));
+
+  const css304 = await invoke("/styles.css", { "if-none-match": css1.headers.etag });
+  assert.equal(css304.status, 304);
+
+  const index = await invoke("/");
+  assert.equal(index.status, 200);
+  assert.match(index.body, /href="\/styles\.css\?v=[a-f0-9]{10}"/);
+  assert.match(index.body, /src="\/app\.js\?v=[a-f0-9]{10}"/);
 });

@@ -121,15 +121,31 @@ export const NAV_RAIL_ITEMS = [
 ];
 
 /**
- * Builds the shared LCARS vertical navigation rail markup for any full-screen view.
+ * Builds the inner button markup for the shared LCARS vertical navigation rail.
  */
-export function buildLcarsNavRail(activeId = "home") {
-  const buttons = NAV_RAIL_ITEMS.map((item) => {
+export function buildLcarsNavButtons(activeId = "home") {
+  return NAV_RAIL_ITEMS.map((item) => {
     const activeCls = item.id === activeId ? " is-active" : "";
     const ariaCur = item.id === activeId ? ' aria-current="page"' : "";
     return `<button type="button" class="rail-block rail-nav-btn ${item.color}${activeCls}" data-screen="${item.id}" title="${item.title}"${ariaCur}><span>${item.code}</span></button>`;
   }).join("");
-  return `<nav class="lcars-rail" aria-label="LCARS screen navigation">${buttons}</nav>`;
+}
+
+/**
+ * Builds the shared LCARS vertical navigation rail markup for any full-screen view.
+ */
+export function buildLcarsNavRail(activeId = "home") {
+  return `<nav class="lcars-rail" aria-label="LCARS screen navigation">${buildLcarsNavButtons(activeId)}</nav>`;
+}
+
+/**
+ * Hydrates static <nav class="lcars-rail" data-active-screen="..."> shells from NAV_RAIL_ITEMS.
+ */
+export function hydrateLcarsRails(root = document) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll("nav.lcars-rail[data-active-screen]").forEach((nav) => {
+    nav.innerHTML = buildLcarsNavButtons(nav.dataset.activeScreen || "home");
+  });
 }
 
 /**

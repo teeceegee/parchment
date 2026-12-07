@@ -1,5 +1,6 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 
 let latestVehicles = [];
 
@@ -637,3 +638,20 @@ export async function loadVehicles() {
     container.innerHTML = '<div class="ev-empty">Vehicle telemetry temporarily unavailable.</div>';
   }
 }
+
+registerScreen({
+  id: "shuttles",
+  label: "SHUTTLES",
+  order: 30,
+  close: closeShuttleModal,
+  isOpen: () => {
+    const m = $("#shuttle-modal");
+    return Boolean(m && !m.classList.contains("lcars-screen-closing"));
+  },
+  getDemoSteps: () =>
+    latestVehicles.map((ev) => ({
+      key: `shuttle:${ev.name}`,
+      label: ev.name,
+      open: () => openShuttleModal(ev),
+    })),
+});

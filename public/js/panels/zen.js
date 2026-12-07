@@ -1,5 +1,6 @@
 import { $ } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 
 let zenOpenTimer = null;
 
@@ -52,3 +53,15 @@ export function initZenModal() {
     }
   });
 }
+
+registerScreen({
+  id: "zen",
+  label: "PROJECT ZEN",
+  order: 50,
+  open: () => openZenModal(),
+  close: closeZenModal,
+  isOpen: () => {
+    const m = $("#zen-modal");
+    return Boolean(m && !m.hidden && !m.classList.contains("lcars-screen-closing"));
+  },
+});

@@ -3,6 +3,13 @@ import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
+import {
+  clearRegisteredScreens,
+  closeAllScreens,
+  getDemoCycleSteps,
+  isAnyRegisteredScreenOpen,
+  registerScreen,
+} from "../public/js/core/screens.js";
 
 test("dedupeAndSortEvents orders chronologically and keeps richer location on duplicates", () => {
   const input = [
@@ -108,4 +115,77 @@ test("weather helpers compute compass bearings, codes, and barometric tendency",
   });
   assert.equal(rising.pressureTrend, "rising");
   assert.ok(rising.pressureDelta > 1.2);
+});
+
+test("screens registry orders demo steps, expands multi-instance screens, and respects opt-out", () => {
+  clearRegisteredScreens();
+  let openState = { a: false, b: false, c: false };
+  const closeCalls = [];
+
+  registerScreen({
+    id: "zen",
+    label: "PROJECT ZEN",
+    order: 50,
+    open: () => { openState.a = true; },
+    close: (imm) => { openState.a = false; closeCalls.push(["zen", imm]); },
+    isOpen: () => openState.a,
+  });
+
+  registerScreen({
+    id: "shuttles",
+    label: "SHUTTLES",
+    order: 30,
+    close: (imm) => { openState.b = false; closeCalls.push(["shuttles", imm]); },
+    isOpen: () => openState.b,
+    getDemoSteps: () => [
+      { key: "shuttle:Poppy", label: "Poppy", open: () => { openState.b = true; } },
+      { key: "shuttle:May", label: "May", open: () => { openState.b = true; } },
+    ],
+  });
+
+  registerScreen({
+    id: "weather",
+    label: "WEATHER",
+    order: 10,
+    open: () => { openState.c = true; },
+    close: (imm) => { openState.c = false; closeCalls.push(["weather", imm]); },
+    isOpen: () => openState.c,
+  });
+
+  registerScreen({
+    id: "hidden-admin",
+    label: "ADMIN",
+    order: 5,
+    demo: false,
+    open: () => {},
+    close: () => {},
+  });
+
+  const steps = getDemoCycleSteps();
+  assert.deepEqual(
+    steps.map((s) => s.key),
+    ["weather", "shuttle:Poppy", "shuttle:May", "zen", "home"],
+  );
+  assert.equal(steps[steps.length - 1].isHome, true);
+
+  // Dynamically registering a new screen includes it in subsequent getDemoCycleSteps()
+  registerScreen({
+    id: "new-deck",
+    label: "NEW DECK",
+    order: 20,
+    open: () => {},
+    close: () => {},
+  });
+  assert.deepEqual(
+    getDemoCycleSteps().map((s) => s.key),
+    ["weather", "new-deck", "shuttle:Poppy", "shuttle:May", "zen", "home"],
+  );
+
+  assert.equal(isAnyRegisteredScreenOpen(), false);
+  openState.b = true;
+  assert.equal(isAnyRegisteredScreenOpen(), true);
+  closeAllScreens(true);
+  assert.equal(isAnyRegisteredScreenOpen(), false);
+  assert.ok(closeCalls.some(([id, imm]) => id === "shuttles" && imm === true));
+  clearRegisteredScreens();
 });

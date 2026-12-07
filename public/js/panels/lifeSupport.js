@@ -1,5 +1,6 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 
 const LIFE_SUPPORT_SCRIPTS = [
   { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },
@@ -681,3 +682,15 @@ export function openLifeSupportModal() {
     lifeRefreshTimer = setInterval(refreshLifeSupportInPlace, 15000);
   }, CARD_ROLLUP_DELAY_MS);
 }
+
+registerScreen({
+  id: "life-support",
+  label: "ENGINEERING",
+  order: 20,
+  open: () => openLifeSupportModal(),
+  close: closeLifeSupportModal,
+  isOpen: () => {
+    const m = $("#life-support-modal");
+    return Boolean(m && !m.classList.contains("lcars-screen-closing"));
+  },
+});

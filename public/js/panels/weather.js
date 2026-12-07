@@ -1,6 +1,7 @@
 import { $, dateKey, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 import { formatDaylight, rainBand, uvBandLabel, weatherIcon, windBand } from "../core/weatherIcons.js";
 import { build24HourSvgGraph } from "../charts/weatherGraph.js";
 import {
@@ -600,4 +601,16 @@ export function initWeatherPanel(dateProvider) {
     });
   }
 }
+
+registerScreen({
+  id: "weather",
+  label: "WEATHER",
+  order: 10,
+  open: () => openWeatherModal(),
+  close: closeWeatherModal,
+  isOpen: () => {
+    const m = $("#weather-modal");
+    return Boolean(m && !m.classList.contains("lcars-screen-closing"));
+  },
+});
 

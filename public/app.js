@@ -1,4 +1,5 @@
 import { $, pulseClass, updateClock } from "./js/core/dom.js";
+import { initDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
 import { initCalendarPanel, loadCalendar, shiftView, weatherDateForState } from "./js/panels/calendar.js";
 import { loadDriving } from "./js/panels/driving.js";
@@ -81,6 +82,7 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 });
 
 // Initialize interactive panels & modals
+initDemoMode();
 initZenModal();
 initWeatherPanel(weatherDateForState);
 initCalendarPanel({ onDateChange: () => loadWeather() });

@@ -1,4 +1,5 @@
 import { $ } from "./dom.js";
+import { isAnyRegisteredScreenOpen } from "./screens.js";
 
 export const CARD_ROLLUP_DELAY_MS = 260;
 export const SCREEN_CLOSE_MS = 390;
@@ -13,7 +14,8 @@ export function hasOpenModal() {
   const weatherModal = $("#weather-modal");
   const lifeSupportModal = $("#life-support-modal");
   return Boolean(
-    zenOpen ||
+    isAnyRegisteredScreenOpen() ||
+      zenOpen ||
       (routeModal && !routeModal.classList.contains("lcars-screen-closing")) ||
       (shuttleModal && !shuttleModal.classList.contains("lcars-screen-closing")) ||
       (weatherModal && !weatherModal.classList.contains("lcars-screen-closing")) ||

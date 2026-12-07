@@ -1,9 +1,11 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { registerScreen } from "../core/screens.js";
 import { commuteState } from "./transit.js";
 
 let activeRouteMap = null;
 let routeMapOpenTimer = null;
+let latestDrivingRoutes = [];
 
 export function closeRouteMap(immediate = false) {
   if (routeMapOpenTimer) {
@@ -81,6 +83,7 @@ export async function openDrivingMap(routeId, routeName, triggerEl = null) {
     const response = await fetch(`/api/driving/route?id=${encodeURIComponent(routeId)}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    if (!$("#route-map-modal")) return;
 
     const statsEl = $("#route-map-stats");
     if (statsEl) {
@@ -206,6 +209,7 @@ export async function loadDriving() {
       if (pill) pill.textContent = commuteState.drivingLabel;
     }
     const routes = Array.isArray(data.routes) ? data.routes : [];
+    latestDrivingRoutes = routes;
     if (!routes.length) {
       container.innerHTML = '<div class="driving-empty">Driving times unavailable.</div>';
       return;
@@ -250,6 +254,23 @@ export async function loadDriving() {
     container.innerHTML = '<div class="driving-empty">Driving times temporarily unavailable.</div>';
   }
 }
+
+registerScreen({
+  id: "driving-routes",
+  label: "ROUTES",
+  order: 40,
+  close: closeRouteMap,
+  isOpen: () => {
+    const m = $("#route-map-modal");
+    return Boolean(m && !m.classList.contains("lcars-screen-closing"));
+  },
+  getDemoSteps: () =>
+    latestDrivingRoutes.map((route) => ({
+      key: `route:${route.id || route.name}`,
+      label: route.name,
+      open: () => openDrivingMap(route.id || route.name, route.name),
+    })),
+});
 
 const HOME_CONTROL_SCRIPTS = [
   { id: "script.extension_evening", label: "EXTENSION", accent: "var(--lcars-amber)" },

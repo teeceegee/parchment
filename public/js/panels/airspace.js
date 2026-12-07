@@ -228,12 +228,16 @@ function renderRadarMarkers(aircraft) {
           : "is-overflight";
     const label = ac.callsign || ac.hex.toUpperCase();
     const altShort = ac.onGround ? "GND" : Number.isFinite(ac.altitudeFt) ? `${Math.round(ac.altitudeFt / 100)}` : "";
+    const showTag = isSelected || ac.movement === "arrival" || ac.movement === "departure";
+    const tagHtml = showTag
+      ? `<span class="airspace-plane-tag">${escapeHtml(label)}${altShort ? ` · ${escapeHtml(altShort)}` : ""}</span>`
+      : "";
     const icon = L.divIcon({
       className: `airspace-plane-pin ${roleCls}${isSelected ? " is-selected" : ""}`,
       html: `
         <div class="airspace-plane-wrap">
           ${buildPlaneSvg(ac.headingDeg, ac.movement, isSelected)}
-          <span class="airspace-plane-tag">${escapeHtml(label)}${altShort ? ` · ${escapeHtml(altShort)}` : ""}</span>
+          ${tagHtml}
         </div>
       `,
       iconSize: [28, 28],
@@ -285,16 +289,16 @@ function initAirspaceRadarMap(data) {
   const airport = data?.airport || { lat: 55.0375, lon: -1.6917 };
   const isPhone = document.documentElement.classList.contains("is-iphone");
 
-  airspaceMap = createLcarsNightMap(canvas, [55.03, -1.62], isPhone ? 8 : 9, { maxZoom: 14, minZoom: 6 });
+  airspaceMap = createLcarsNightMap(canvas, [airport.lat, airport.lon], isPhone ? 8 : 9, { maxZoom: 14, minZoom: 6 });
   if (!airspaceMap) return;
 
   rangeLayerGroup = L.layerGroup().addTo(airspaceMap);
   aircraftLayerGroup = L.layerGroup().addTo(airspaceMap);
 
   for (const nm of [10, 25, 50]) {
-    L.circle([origin.latitude, origin.longitude], {
+    L.circle([airport.lat, airport.lon], {
       radius: nm * NM_TO_METERS,
-      color: "rgba(153, 204, 255, 0.35)",
+      color: "rgba(153, 204, 255, 0.22)",
       weight: 1,
       dashArray: "4 6",
       fill: false,
@@ -302,18 +306,32 @@ function initAirspaceRadarMap(data) {
     }).addTo(rangeLayerGroup);
   }
 
-  const homeIcon = L.divIcon({
-    className: "lcars-map-pin home",
-    html: "<span>HOME</span>",
-    iconSize: null,
-  });
   const nclIcon = L.divIcon({
-    className: "lcars-map-pin dest",
-    html: "<span>NCL · EGNT</span>",
-    iconSize: null,
+    className: "airspace-ncl-origin",
+    html: `<span class="airspace-ncl-cross" aria-hidden="true"></span><span class="airspace-ncl-label">NCL</span>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
   });
-  L.marker([origin.latitude, origin.longitude], { icon: homeIcon, interactive: false }).addTo(rangeLayerGroup);
+  const homeIcon = L.divIcon({
+    className: "airspace-home-dot",
+    html: `<span title="Home"></span>`,
+    iconSize: [10, 10],
+    iconAnchor: [5, 5],
+  });
   L.marker([airport.lat, airport.lon], { icon: nclIcon, interactive: false }).addTo(rangeLayerGroup);
+  L.marker([origin.latitude, origin.longitude], { icon: homeIcon, interactive: false }).addTo(rangeLayerGroup);
+
+  const syncSweepToAirport = () => {
+    const sweepEl = $("#airspace-radar-sweep");
+    if (!sweepEl || !airspaceMap) return;
+    const pt = airspaceMap.latLngToContainerPoint([airport.lat, airport.lon]);
+    sweepEl.style.left = `${pt.x.toFixed(1)}px`;
+    sweepEl.style.top = `${pt.y.toFixed(1)}px`;
+  };
+
+  airspaceMap.on("move zoom viewreset resize", syncSweepToAirport);
+  syncSweepToAirport();
+  setTimeout(syncSweepToAirport, 90);
 }
 
 async function refreshAirspaceInPlace() {
@@ -387,7 +405,7 @@ export async function openAirspaceModal() {
               </div>
               <div class="airspace-radar-wrap">
                 <div id="airspace-radar-canvas" class="airspace-radar-canvas"></div>
-                <div class="airspace-radar-sweep" aria-hidden="true"></div>
+                <div class="airspace-radar-sweep" id="airspace-radar-sweep" aria-hidden="true"></div>
               </div>
               <div class="airspace-selected-bar" id="airspace-selected-bar">
                 <span class="airspace-sel-empty">AWAITING TRANSPONDER LOCK…</span>

@@ -2754,16 +2754,16 @@ html.is-iphone .zen-frame-workspace {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 140%;
-  height: 140%;
+  width: 1800px;
+  height: 1800px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     rgba(102, 204, 255, 0) 0deg,
-    rgba(102, 204, 255, 0) 315deg,
-    rgba(102, 204, 255, 0.18) 356deg,
-    rgba(102, 204, 255, 0.42) 360deg
+    rgba(102, 204, 255, 0) 320deg,
+    rgba(102, 204, 255, 0.14) 356deg,
+    rgba(102, 204, 255, 0.36) 360deg
   );
   pointer-events: none;
   z-index: 410;
@@ -2795,10 +2795,64 @@ html.is-iphone .zen-frame-workspace {
   filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
 }
 
+.airspace-plane-pin.is-overflight .airspace-plane-svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.78;
+}
+
 .airspace-plane-pin.is-selected .airspace-plane-svg {
   width: 24px;
   height: 24px;
+  opacity: 1;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+}
+
+.airspace-ncl-origin {
+  background: transparent;
+  border: 0;
+  position: relative;
+}
+
+.airspace-ncl-cross {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 170, 68, 0.85);
+  background: rgba(255, 170, 68, 0.14);
+  box-shadow: 0 0 10px rgba(255, 170, 68, 0.45);
+}
+
+.airspace-ncl-label {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(7, 11, 20, 0.85);
+  border: 1px solid rgba(255, 170, 68, 0.55);
+  color: var(--lcars-amber);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.airspace-home-dot {
+  background: transparent;
+  border: 0;
+}
+
+.airspace-home-dot span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lcars-sky);
+  border: 1.5px solid #000;
+  box-shadow: 0 0 8px rgba(153, 204, 255, 0.85);
 }
 
 .airspace-plane-tag {

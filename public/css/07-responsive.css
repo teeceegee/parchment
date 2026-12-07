@@ -96,6 +96,13 @@ html.is-iphone .lcars-top-right {
   gap: 8px;
 }
 
+html.is-iphone .vox-button {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 0.72rem;
+  gap: 5px;
+}
+
 html.is-iphone .zen-button {
   width: 34px;
   height: 34px;
@@ -112,11 +119,11 @@ html.is-iphone .clock {
 html.is-iphone .clock #date {
   align-items: flex-start;
   text-align: left;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 html.is-iphone .clock #time {
-  font-size: 2rem;
+  font-size: 1.75rem;
 }
 
 html.is-iphone .view-switcher {
@@ -152,22 +159,27 @@ html.is-iphone .lcars-workspace {
   width: 100%;
   max-width: 100%;
   height: auto;
-  padding-left: 0;
+  padding: 2px 0 12px;
+  gap: 10px;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
-/* Show only the selected iPhone tab panel, full height */
+/* Show only the selected iPhone tab panel, natural scrollable height */
 html.is-iphone .calendar-panel,
 html.is-iphone .side-panel,
 html.is-iphone .right-stack,
 html.is-iphone .home-controls-panel,
 html.is-iphone .ev-panel {
   display: none;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  height: auto;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 html.is-iphone[data-iphone-tab="calendar"] .calendar-panel {
@@ -175,19 +187,23 @@ html.is-iphone[data-iphone-tab="calendar"] .calendar-panel {
 }
 
 html.is-iphone[data-iphone-tab="commute"] .side-panel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-html.is-iphone .transport-card {
+html.is-iphone .calendar-panel .content,
+html.is-iphone .commute-panel,
+html.is-iphone .commute-slides,
+html.is-iphone .home-controls-body,
+html.is-iphone .ev-body {
+  overflow: visible;
+  height: auto;
   min-height: 0;
-  overflow: hidden;
 }
 
-html.is-iphone .transport-card .content {
-  overflow-y: auto;
-  min-height: 0;
+html.is-iphone .ev-card {
+  padding: 12px;
 }
 
 html.is-iphone[data-iphone-tab="env"] .right-stack {
@@ -213,6 +229,7 @@ html.is-iphone .weather-hour {
 }
 
 html.is-iphone .hc-scene-btn {
+  min-height: 42px;
   padding: 12px 6px;
   font-size: 0.85rem;
 }
@@ -250,7 +267,8 @@ html.is-iphone .iphone-tabbar {
 html.is-iphone .iphone-tab {
   border: 1px solid rgba(255, 204, 153, 0.28);
   border-radius: 999px;
-  padding: 8px 4px;
+  min-height: 40px;
+  padding: 9px 4px;
   background: rgba(255, 204, 153, 0.08);
   color: var(--lcars-peach);
   font-family: var(--font-display);
@@ -302,14 +320,100 @@ html.is-iphone .iphone-tab.active {
   }
 }
 
-html.is-iphone .shuttle-modal .route-map-header {
+html.is-iphone .shuttle-modal,
+html.is-iphone .weather-modal,
+html.is-iphone .route-map-modal {
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+html.is-iphone .shuttle-lcars-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+
+html.is-iphone .shuttle-lcars-header .route-map-header {
+  padding-left: 0;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+html.is-iphone .route-map-modal .route-map-header {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.is-iphone .route-map-modal .route-map-footer {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+html.is-iphone .route-map-close {
+  min-height: 40px;
 }
 
 html.is-iphone .shuttle-modal .route-map-stats {
   order: 3;
   width: 100%;
+}
+
+html.is-iphone .shuttle-body,
+html.is-iphone .ls-body,
+html.is-iphone .weather-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 0%;
+  min-height: 0;
+  padding: 0 2px 20px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+html.is-iphone .shuttle-left-col,
+html.is-iphone .shuttle-right-col,
+html.is-iphone .ls-left-col,
+html.is-iphone .ls-right-col,
+html.is-iphone .weather-modal-left,
+html.is-iphone .weather-modal-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow: visible;
+}
+
+html.is-iphone .shuttle-body .lcars-bracket,
+html.is-iphone .ls-body .lcars-bracket,
+html.is-iphone .weather-modal-body .lcars-bracket {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: auto !important;
+  overflow: visible !important;
+}
+
+html.is-iphone .shuttle-scan-wrap {
+  height: 240px;
+  min-height: 240px;
+  flex: 0 0 auto;
+}
+
+html.is-iphone .ls-step-btn,
+html.is-iphone .shuttle-clim-btn {
+  min-height: 38px;
+  min-width: 38px;
+}
+
+html.is-iphone .ls-biobed-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
 }
 
 @media (max-width: 1100px) {
@@ -354,12 +458,6 @@ html.is-iphone .shuttle-modal .route-map-stats {
   }
 }
 
-html.is-iphone .weather-modal-body {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
 html.is-iphone .wx-atmo-split {
   grid-template-columns: 1fr;
 }
@@ -369,11 +467,13 @@ html.is-iphone .wx-sensor-grid {
 }
 
 html.is-iphone .wx-chrono-card {
-  min-height: 210px;
+  min-height: 230px;
 }
 
-html.is-iphone .weather-modal-right .wx-radar-card {
-  min-height: 210px;
+html.is-iphone .weather-modal-right .wx-radar-wrap {
+  height: 240px;
+  min-height: 240px;
+  flex: 0 0 auto;
 }
 
 html.is-iphone .wx-day-row {

@@ -102,6 +102,10 @@ export function queryHomeAssistantStatistics(statisticIds, { days = 31, period =
 
     const sendFrame = (text) => {
       const payload = Buffer.from(text);
+      if (payload.length >= 65536) {
+        finish(new Error("Home Assistant WebSocket outbound frame too large"));
+        return;
+      }
       const mask = randomBytes(4);
       let header;
       if (payload.length < 126) {
@@ -122,6 +126,8 @@ export function queryHomeAssistantStatistics(statisticIds, { days = 31, period =
     };
 
     sock.on("error", (err) => finish(err));
+    sock.on("close", () => finish(new Error("Home Assistant WebSocket closed unexpectedly")));
+    sock.on("end", () => finish(new Error("Home Assistant WebSocket ended unexpectedly")));
     sock.on("connect", () => {
       const key = randomBytes(16).toString("base64");
       const basePath = parsed.pathname.replace(/\/+$/, "");
@@ -136,6 +142,10 @@ export function queryHomeAssistantStatistics(statisticIds, { days = 31, period =
     });
 
     sock.on("data", (chunk) => {
+      if (buf.length + chunk.length > 2 * 1024 * 1024) {
+        finish(new Error("Home Assistant WebSocket buffer limit exceeded"));
+        return;
+      }
       buf = Buffer.concat([buf, chunk]);
       if (!upgraded) {
         const idx = buf.indexOf("\r\n\r\n");

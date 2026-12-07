@@ -2,6 +2,7 @@ import {
   BOILER_STATE_ENTITY,
   HOME_ROOMS,
   HOME_SCRIPTS,
+  LIFE_SUPPORT_CONFIG,
   SCENE_LIGHT_CHECKS,
 } from "../../config/household.js";
 import { createAsyncCache } from "../lib/cache.js";
@@ -17,9 +18,17 @@ import {
 const lifeSupportCache = createAsyncCache(10 * 1000);
 const energyHistoryCache = createAsyncCache(60 * 60 * 1000);
 
-const ELEC_PREV_COST_ID = "sensor.octopus_energy_electricity_22j0011993_1580000343668_previous_accumulative_cost";
-const GAS_PREV_COST_ID = "sensor.octopus_energy_gas_g4f91876841900_7439418309_previous_accumulative_cost";
-const GAS_PREV_KWH_ID = "sensor.octopus_energy_gas_g4f91876841900_7439418309_previous_accumulative_consumption_kwh";
+const {
+  elecPrevCostId: ELEC_PREV_COST_ID,
+  gasPrevCostId: GAS_PREV_COST_ID,
+  gasPrevKwhId: GAS_PREV_KWH_ID,
+  roomSensors: ROOM_SENSORS,
+  ambientSpaces: AMBIENT_SPACES,
+  lights: LIFE_SUPPORT_LIGHTS,
+  crewEntities: CREW_ENTITIES,
+  batteryExcludeRe: BATTERY_EXCLUDE_RE,
+  batteryLowThreshold: BATTERY_LOW_THRESHOLD,
+} = LIFE_SUPPORT_CONFIG;
 
 async function get30DayEnergySpend() {
   return energyHistoryCache.get(async () => {
@@ -62,76 +71,7 @@ async function get30DayEnergySpend() {
   });
 }
 
-const ROOM_SENSORS = {
-  bedroom: {
-    tempId: "sensor.timmerflotte_temp_hmd_sensor_temperature_3",
-    humidityId: "sensor.timmerflotte_temp_hmd_sensor_humidity_3",
-    windowIds: ["binary_sensor.trv_bedroom_front_window", "binary_sensor.trv_bedroom_rear_window_2"],
-    batteryIds: ["sensor.trv_bedroom_front_battery", "sensor.trv_bedroom_rear_battery_2"],
-  },
-  living_room: {
-    tempId: "sensor.timmerflotte_temp_hmd_sensor_temperature_2",
-    humidityId: "sensor.timmerflotte_temp_hmd_sensor_humidity_2",
-    windowIds: ["binary_sensor.trv_living_room_front_window", "binary_sensor.trv_living_room_rear_window"],
-    batteryIds: ["sensor.trv_living_room_front_battery", "sensor.trv_living_room_rear_battery"],
-  },
-  kitchen: {
-    tempId: "sensor.timmerflotte_temp_hmd_sensor_temperature",
-    humidityId: "sensor.timmerflotte_temp_hmd_sensor_humidity",
-    windowIds: ["binary_sensor.trv_kitchen_window", "binary_sensor.trv_extension_window"],
-    batteryIds: ["sensor.trv_kitchen_battery", "sensor.trv_extension_battery"],
-  },
-  office: {
-    windowIds: ["binary_sensor.trv_tony_s_office_window_2"],
-    batteryIds: ["sensor.trv_tony_s_office_battery_2"],
-  },
-  study: {
-    windowIds: ["binary_sensor.smart_thermostat_valve_0300f72f_window"],
-    batteryIds: [],
-  },
-};
-
-const AMBIENT_SPACES = [
-  {
-    id: "hallway",
-    label: "Hallway",
-    tempId: "sensor.your_thermostat_current_temperature",
-  },
-  {
-    id: "top_floor",
-    label: "Top Floor",
-    tempId: "sensor.top_floor_thermometer_temperature",
-    humidityId: "sensor.top_floor_thermometer_humidity",
-  },
-  {
-    id: "garage",
-    label: "Shuttle Bay (Garage)",
-    tempId: "sensor.zbeacon_th01_temperature",
-    humidityId: "sensor.zbeacon_th01_humidity",
-  },
-];
-
-const LIFE_SUPPORT_LIGHTS = [
-  { id: "light.living_room", label: "Living Room" },
-  { id: "light.kitchen", label: "Kitchen" },
-  { id: "light.extension", label: "Extension" },
-  { id: "light.bedroom", label: "Bedroom" },
-  { id: "light.hall", label: "Hallway" },
-  { id: "light.landing", label: "Landing" },
-  { id: "light.tonys_office", label: "Office" },
-  { id: "light.outdoors", label: "Outdoors" },
-  { id: "light.patio", label: "Patio" },
-];
-
 const ALLOWED_LIGHT_IDS = new Set(LIFE_SUPPORT_LIGHTS.map((l) => l.id));
-
-const CREW_ENTITIES = [
-  { id: "person.tony_caddies_green", label: "Tony" },
-  { id: "person.graeme", label: "Graeme" },
-];
-
-const BATTERY_EXCLUDE_RE = /(poppy|ioniq_5|may_|iphone|watch|neo_phobos|tcg17|tcg4air|zappi|charge_target)/i;
-const BATTERY_LOW_THRESHOLD = 25;
 
 function collectBatteryAttention(byId) {
   const attention = [];

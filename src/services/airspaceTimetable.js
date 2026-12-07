@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cityForIata } from "../../config/airports.js";
+import { fetchJson } from "../lib/http.js";
 
 const NCL_CACHE_PATH = join(process.cwd(), "cache", "ncl-schedules.json");
 
@@ -24,25 +25,6 @@ function getAeroDataBoxTtlMs() {
   const hours = Number(process.env.AERODATABOX_CACHE_HOURS);
   const safeHours = Number.isFinite(hours) && hours >= 1 ? hours : 6;
   return safeHours * 60 * 60 * 1000;
-}
-
-export async function fetchJsonWithTimeout(url, timeoutMs = 4500, extraHeaders = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Parchment-LCARS/2.0",
-        ...extraHeaders,
-      },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 export function formatTimeHhMm(tsMs, fallbackStr) {
@@ -281,17 +263,20 @@ export async function getNclSchedules({ allowFetch = true } = {}) {
       const fromIso = new Date(now - 60 * 60 * 1000).toISOString().slice(0, 16);
       const toIso = new Date(now + 11 * 60 * 60 * 1000).toISOString().slice(0, 16);
       const url = `https://aerodatabox.p.rapidapi.com/flights/airports/iata/NCL/${fromIso}/${toIso}?withLeg=true&direction=Both&withCancelled=true&withCodeshared=false`;
-      const json = await fetchJsonWithTimeout(url, 8000, {
-        "x-rapidapi-key": aeroKey,
-        "x-rapidapi-host": "aerodatabox.p.rapidapi.com",
+      const json = await fetchJson(url, {
+        timeoutMs: 8000,
+        headers: {
+          "x-rapidapi-key": aeroKey,
+          "x-rapidapi-host": "aerodatabox.p.rapidapi.com",
+        },
       });
       payload = { fetchedAt: now, ...normalizeAeroDataBoxSchedule(json) };
     } else {
       const fields =
         "airline_iata,flight_iata,flight_icao,cs_flight_iata,dep_iata,dep_icao,dep_gate,dep_time,dep_time_ts,dep_estimated,dep_estimated_ts,dep_delayed,arr_iata,arr_icao,arr_gate,arr_time,arr_time_ts,arr_estimated,arr_estimated_ts,arr_delayed,status,delayed,aircraft_iata,aircraft_icao,aircraft_icao24";
       const [arrJson, depJson] = await Promise.all([
-        fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?arr_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, 7000),
-        fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?dep_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, 7000),
+        fetchJson(`https://airlabs.co/api/v9/schedules?arr_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, { timeoutMs: 7000 }),
+        fetchJson(`https://airlabs.co/api/v9/schedules?dep_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, { timeoutMs: 7000 }),
       ]);
       payload = {
         fetchedAt: now,

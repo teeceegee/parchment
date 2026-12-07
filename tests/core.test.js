@@ -4,9 +4,12 @@ import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { createRequestHandler } from "../src/router.js";
+import { handleTileProxy } from "../src/services/tileProxy.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
 import { classifyNclMovement, clearAirspaceBoardCache, formatAltitude, haversineNm, mergeNclTimetable, normalizeAeroDataBoxSchedule } from "../src/services/airspace.js";
 import { buildLcarsModalFrame } from "../public/js/core/modal.js";
+import { buildTngShuttleSvg } from "../public/js/charts/shuttleSvg.js";
+import { buildPlaneSvg, pickShipClass } from "../public/js/charts/starshipIcons.js";
 import {
   buildLcarsNavRail,
   clearRegisteredScreens,
@@ -431,6 +434,49 @@ test("createRequestHandler serves health, modular CSS with ETag 304, and auto-ve
 
   const index = await invoke("/");
   assert.equal(index.status, 200);
+  assert.equal(index.headers["x-content-type-options"], "nosniff");
+  assert.equal(index.headers["x-frame-options"], "SAMEORIGIN");
   assert.match(index.body, /href="\/styles\.css\?v=[a-f0-9]{10}"/);
   assert.match(index.body, /src="\/app\.js\?v=[a-f0-9]{10}"/);
+
+  const traversal = await invoke("/..%2Fpackage.json");
+  assert.equal(traversal.status, 403);
+
+  // Cross-site POST CSRF guard
+  let postStatus = 0;
+  await handler(
+    {
+      url: "/api/home-controls/script",
+      method: "POST",
+      headers: { host: "localhost", "content-type": "application/json", origin: "https://evil.example" },
+      on() {},
+    },
+    {
+      writeHead(code) { postStatus = code; },
+      end() {},
+    }
+  );
+  assert.equal(postStatus, 403);
+});
+
+test("handleTileProxy rejects out-of-range tile coordinates with 400", async () => {
+  let status = 0;
+  const handled = await handleTileProxy("/api/airspace-tile/2/99/0.png", {
+    writeHead(code) { status = code; },
+    end() {},
+  });
+  assert.equal(handled, true);
+  assert.equal(status, 400);
+});
+
+test("starshipIcons and shuttleSvg builders render deterministic escaped SVG", () => {
+  const shipClass = pickShipClass("400abc");
+  assert.ok(["federation", "klingon", "romulan", "vulcan", "cardassian"].includes(shipClass));
+  const planeSvg = buildPlaneSvg(90, "arrival", false, "400abc");
+  assert.ok(planeSvg.includes(`data-ship="${shipClass}"`));
+  assert.ok(planeSvg.includes("rotate(90deg)"));
+
+  const shuttleSvg = buildTngShuttleSvg({ name: "Poppy<1>", registry: "T50-TCG", charging: true });
+  assert.ok(shuttleSvg.includes("POPPY&lt;1&gt;"));
+  assert.ok(shuttleSvg.includes("is-charging"));
 });

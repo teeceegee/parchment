@@ -33,29 +33,48 @@ export function buildLcarsHeaderClock() {
   `;
 }
 
+const TIME_FMT = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const WEEKDAY_DAY_FMT = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric" });
+const MONTH_FMT = new Intl.DateTimeFormat(undefined, { month: "long" });
+const YEAR_FMT = new Intl.DateTimeFormat(undefined, { year: "numeric" });
+
+let lastTimeText = "";
+let lastDateHtml = "";
+let lastStardate = "";
+let lastTimeNodeCount = 0;
+let lastDateNodeCount = 0;
+
 export function updateClock() {
   const now = new Date();
-  const timeText = formatDate(now, { hour: "2-digit", minute: "2-digit" });
-  document.querySelectorAll("#time, .js-lcars-time").forEach((el) => {
-    el.textContent = timeText;
-  });
+  const timeText = TIME_FMT.format(now);
+  const timeNodes = document.querySelectorAll("#time, .js-lcars-time");
+  if (timeText !== lastTimeText || timeNodes.length !== lastTimeNodeCount) {
+    lastTimeText = timeText;
+    lastTimeNodeCount = timeNodes.length;
+    timeNodes.forEach((el) => {
+      if (el.textContent !== timeText) el.textContent = timeText;
+    });
+  }
 
-  const dateHtml = [
-    formatDate(now, { weekday: "long", day: "numeric" }),
-    formatDate(now, { month: "long" }),
-    formatDate(now, { year: "numeric" }),
-  ]
+  const dateHtml = [WEEKDAY_DAY_FMT.format(now), MONTH_FMT.format(now), YEAR_FMT.format(now)]
     .map((part) => `<span>${escapeHtml(part)}</span>`)
     .join("");
-  document.querySelectorAll("#date, .js-lcars-date").forEach((el) => {
-    el.innerHTML = dateHtml;
-  });
+  const dateNodes = document.querySelectorAll("#date, .js-lcars-date");
+  if (dateHtml !== lastDateHtml || dateNodes.length !== lastDateNodeCount) {
+    lastDateHtml = dateHtml;
+    lastDateNodeCount = dateNodes.length;
+    dateNodes.forEach((el) => {
+      if (el.innerHTML !== dateHtml) el.innerHTML = dateHtml;
+    });
+  }
 
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
   const frac = Math.floor(((now.getHours() * 60 + now.getMinutes()) / 1440) * 10);
-  const stardateEl = $("#stardate");
-  if (stardateEl) {
-    stardateEl.textContent = `SD ${now.getFullYear()}.${String(dayOfYear).padStart(3, "0")}.${frac}`;
+  const stardate = `SD ${now.getFullYear()}.${String(dayOfYear).padStart(3, "0")}.${frac}`;
+  if (stardate !== lastStardate) {
+    lastStardate = stardate;
+    const stardateEl = $("#stardate");
+    if (stardateEl) stardateEl.textContent = stardate;
   }
 }

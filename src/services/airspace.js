@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { NCL_AIRPORT, NCL_SWEEP_RADIUS_NM, SECTOR_RADIUS_NM } from "../../config/airports.js";
 import { DEFAULT_ORIGIN } from "../../config/household.js";
 import { createAsyncCache, LruCache } from "../lib/cache.js";
+import { fetchJson } from "../lib/http.js";
 import {
-  fetchJsonWithTimeout,
   getAeroDataBoxKey,
   getAirLabsKey,
   getNclSchedules,
@@ -74,7 +74,7 @@ async function lookupCallsignRoute(callsign) {
 
   return routeCache.getOrLoad(clean, ROUTE_CACHE_TTL_MS, async () => {
     try {
-      const data = await fetchJsonWithTimeout(`https://api.adsbdb.com/v0/callsign/${encodeURIComponent(clean)}`, 3000);
+      const data = await fetchJson(`https://api.adsbdb.com/v0/callsign/${encodeURIComponent(clean)}`, { timeoutMs: 3000 });
       const fr = data?.response?.flightroute;
       if (!fr) return null;
       return {
@@ -116,7 +116,7 @@ async function fetchRawAdsb() {
   let lastError = null;
   for (const src of sources) {
     try {
-      const data = await fetchJsonWithTimeout(src.url, 5500);
+      const data = await fetchJson(src.url, { timeoutMs: 5500 });
       const list = Array.isArray(data?.aircraft) ? data.aircraft : Array.isArray(data?.ac) ? data.ac : [];
       return { source: src.name, list };
     } catch (err) {
@@ -370,4 +370,11 @@ export function startAirspaceBackgroundPoller(intervalMs = 60_000) {
     getAirspaceTelemetry({ includeTimetable: false }).catch(() => {});
   }, intervalMs);
   bgPollerTimer.unref?.();
+}
+
+export function stopAirspaceBackgroundPoller() {
+  if (bgPollerTimer) {
+    clearInterval(bgPollerTimer);
+    bgPollerTimer = null;
+  }
 }

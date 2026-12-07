@@ -13,7 +13,6 @@ import {
 } from "./homeAssistant.js";
 
 const homeControlsCache = createAsyncCache(10 * 1000);
-const recentSceneTriggers = new Map();
 
 export async function getHomeControls(forceRefresh = false) {
   if (!isHomeAssistantConfigured()) {
@@ -44,8 +43,6 @@ export async function getHomeControls(forceRefresh = false) {
       const lightState = lightId ? byId.get(lightId) : null;
       if (lightState?.state === "on") {
         activeScenes.push(scriptId);
-      } else {
-        recentSceneTriggers.delete(scriptId);
       }
     }
 
@@ -85,18 +82,12 @@ export async function triggerHomeScript(entityId, actionInput) {
     if (lightId) {
       await callHomeAssistantService("light", "turn_off", { entity_id: lightId });
     }
-    recentSceneTriggers.delete(scriptId);
-    if (scriptId === "script.extension_evening" || scriptId === "script.cabinets_dim") {
-      recentSceneTriggers.delete("script.extension_evening");
-      recentSceneTriggers.delete("script.cabinets_dim");
-    }
   } else {
     const directLights = SCENE_DIRECT_LIGHTS[scriptId] || [];
     await Promise.allSettled([
       callHomeAssistantService("script", "turn_on", { entity_id: scriptId }),
       ...directLights.map((l) => callHomeAssistantService("light", "turn_on", l)),
     ]);
-    recentSceneTriggers.set(scriptId, Date.now());
   }
   homeControlsCache.invalidate();
   return { status: 200, body: { ok: true, script: scriptId, action } };

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { extname, join, resolve, sep } from "node:path";
 import { getAirspaceTelemetry } from "./services/airspace.js";
 import { getCalendarEvents } from "./services/calendar.js";
 import { getDrivingRouteDetail, getDrivingTimes } from "./services/driving.js";
@@ -27,28 +27,61 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
 };
 
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "x-frame-options": "SAMEORIGIN",
+};
+
+function withSecurityHeaders(headers = {}) {
+  return { ...SECURITY_HEADERS, ...headers };
+}
+
 function sendJson(response, status, body) {
-  response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  response.writeHead(status, withSecurityHeaders({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }));
   response.end(JSON.stringify(body));
 }
 
+function isSameOriginPost(request) {
+  const ct = String(request.headers["content-type"] || "").toLowerCase();
+  if (!ct.includes("application/json")) return false;
+  const fetchSite = String(request.headers["sec-fetch-site"] || "").toLowerCase();
+  if (fetchSite === "cross-site") return false;
+  const origin = request.headers.origin;
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const reqHost = String(request.headers.host || "").toLowerCase();
+      if (!reqHost || originHost !== reqHost) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 function readJsonBody(request, maxBytes = 16384) {
-  return new Promise((resolve, reject) => {
-    let body = "";
+  return new Promise((resolveBody, reject) => {
+    const chunks = [];
+    let totalBytes = 0;
     let failed = false;
     request.on("data", (chunk) => {
       if (failed) return;
-      body += chunk;
-      if (body.length > maxBytes) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
         failed = true;
         request.destroy();
         reject(new Error("Payload too large"));
+        return;
       }
+      chunks.push(buf);
     });
     request.on("end", () => {
       if (failed) return;
       try {
-        resolve(body ? JSON.parse(body) : {});
+        const raw = Buffer.concat(chunks).toString("utf8");
+        resolveBody(raw ? JSON.parse(raw) : {});
       } catch {
         reject(new Error("Invalid JSON"));
       }
@@ -63,7 +96,10 @@ function computeEtag(buffer) {
   return `"${createHash("sha256").update(buffer).digest("hex").slice(0, 16)}"`;
 }
 
-async function getCombinedCssBuffer(publicDir) {
+let cssCache = { key: "", combined: null, etag: "" };
+let assetVersionCache = { key: "", version: "" };
+
+async function getCombinedCss(publicDir) {
   const cssDir = join(publicDir, "css");
   let entries;
   try {
@@ -72,37 +108,55 @@ async function getCombinedCssBuffer(publicDir) {
     return null;
   }
   if (!entries.length) return null;
+  const stats = await Promise.all(entries.map((f) => stat(join(cssDir, f))));
+  const key = entries.map((f, i) => `${f}:${stats[i].mtimeMs}`).join("|");
+  if (cssCache.key === key && cssCache.combined) {
+    return cssCache;
+  }
   const chunks = await Promise.all(entries.map((f) => readFile(join(cssDir, f))));
-  return Buffer.concat(chunks.flatMap((buf) => [buf, Buffer.from("\n")]));
+  const combined = Buffer.concat(chunks.flatMap((buf) => [buf, Buffer.from("\n")]));
+  cssCache = { key, combined, etag: computeEtag(combined) };
+  return cssCache;
 }
 
 async function getAssetVersion(publicDir) {
-  const hash = createHash("sha256");
-  const cssBuf = await getCombinedCssBuffer(publicDir);
-  if (cssBuf) hash.update(cssBuf);
+  const css = await getCombinedCss(publicDir);
+  let appStatMtime = 0;
   try {
-    hash.update(await readFile(join(publicDir, "app.js")));
+    appStatMtime = (await stat(join(publicDir, "app.js"))).mtimeMs;
   } catch {
     // Ignore if app.js is absent in minimal test fixtures
   }
-  return hash.digest("hex").slice(0, 10);
+  const key = `${css?.key || ""}|app.js:${appStatMtime}`;
+  if (assetVersionCache.key === key && assetVersionCache.version) {
+    return assetVersionCache.version;
+  }
+  const hash = createHash("sha256");
+  if (css?.combined) hash.update(css.combined);
+  try {
+    hash.update(await readFile(join(publicDir, "app.js")));
+  } catch {
+    // Ignore
+  }
+  const version = hash.digest("hex").slice(0, 10);
+  assetVersionCache = { key, version };
+  return version;
 }
 
 async function tryServeModularCss(publicDir, request, response) {
-  const combined = await getCombinedCssBuffer(publicDir);
-  if (!combined) return false;
-  const etag = computeEtag(combined);
-  if (request.headers["if-none-match"] === etag) {
-    response.writeHead(304, { etag, "cache-control": "no-cache" });
+  const css = await getCombinedCss(publicDir);
+  if (!css) return false;
+  if (request.headers["if-none-match"] === css.etag) {
+    response.writeHead(304, withSecurityHeaders({ etag: css.etag, "cache-control": "no-cache" }));
     response.end();
     return true;
   }
-  response.writeHead(200, {
+  response.writeHead(200, withSecurityHeaders({
     "content-type": "text/css; charset=utf-8",
     "cache-control": "no-cache",
-    etag,
-  });
-  response.end(combined);
+    etag: css.etag,
+  }));
+  response.end(css.combined);
   return true;
 }
 
@@ -112,18 +166,32 @@ async function serveStatic(publicDir, request, response, pathname) {
     if (servedModular) return;
   }
 
-  const requested = pathname === "/" ? "/index.html" : pathname;
-  const filePath = normalize(join(publicDir, requested));
-  if (!filePath.startsWith(publicDir)) {
-    response.writeHead(403);
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  } catch {
+    response.writeHead(400, withSecurityHeaders());
+    response.end("Bad request");
+    return;
+  }
+  if (decodedPath.includes("\0")) {
+    response.writeHead(400, withSecurityHeaders());
+    response.end("Bad request");
+    return;
+  }
+
+  const resolvedPublicDir = resolve(publicDir);
+  const filePath = resolve(resolvedPublicDir, `.${decodedPath.startsWith("/") ? decodedPath : `/${decodedPath}`}`);
+  if (filePath !== resolvedPublicDir && !filePath.startsWith(resolvedPublicDir + sep)) {
+    response.writeHead(403, withSecurityHeaders());
     response.end("Forbidden");
     return;
   }
 
   try {
     let body = await readFile(filePath);
-    if (requested === "/index.html") {
-      const version = await getAssetVersion(publicDir);
+    if (decodedPath === "/index.html") {
+      const version = await getAssetVersion(resolvedPublicDir);
       const html = body
         .toString("utf8")
         .replace(/href="\/styles\.css(?:\?v=[^"]*)?"/, `href="/styles.css?v=${version}"`)
@@ -132,25 +200,31 @@ async function serveStatic(publicDir, request, response, pathname) {
     }
     const etag = computeEtag(body);
     if (request.headers["if-none-match"] === etag) {
-      response.writeHead(304, { etag, "cache-control": "no-cache" });
+      response.writeHead(304, withSecurityHeaders({ etag, "cache-control": "no-cache" }));
       response.end();
       return;
     }
-    response.writeHead(200, {
+    response.writeHead(200, withSecurityHeaders({
       "content-type": MIME_TYPES[extname(filePath)] || "application/octet-stream",
       "cache-control": "no-cache",
       etag,
-    });
+    }));
     response.end(body);
   } catch {
-    response.writeHead(404);
+    response.writeHead(404, withSecurityHeaders());
     response.end("Not found");
   }
 }
 
 export function createRequestHandler({ publicDir }) {
   return async function handleRequest(request, response) {
-    const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+    try {
+      const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+
+      if (request.method === "POST" && !isSameOriginPost(request)) {
+        sendJson(response, 403, { error: "Forbidden: same-origin JSON required" });
+        return;
+      }
 
     if (url.pathname === "/api/health") {
       sendJson(response, 200, {
@@ -302,6 +376,13 @@ export function createRequestHandler({ publicDir }) {
       return;
     }
 
-    await serveStatic(publicDir, request, response, url.pathname);
+      await serveStatic(publicDir, request, response, url.pathname);
+    } catch (error) {
+      if (!response.headersSent) {
+        sendJson(response, 500, { error: error?.message || "Internal server error" });
+      } else {
+        response.end();
+      }
+    }
   };
 }

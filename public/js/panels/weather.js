@@ -377,23 +377,9 @@ function initWeatherRadarMap(data) {
   const lon = Number.isFinite(Number(data.longitude)) ? Number(data.longitude) : -1.5189;
   const frames = Array.isArray(data.radarFrames) ? data.radarFrames : [];
 
-  weatherRadarMap = window.L.map(mapEl, {
-    zoomControl: false,
-    attributionControl: false,
-  }).setView([lat, lon], 7);
-
-  window.L.tileLayer("/api/map-tile/{z}/{x}/{y}.png", {
-    maxZoom: 14,
-    minZoom: 4,
-  }).addTo(weatherRadarMap);
-
-  const beaconIcon = window.L.divIcon({
-    className: "shuttle-beacon-wrap",
-    html: '<span class="shuttle-beacon-ring"></span><span class="shuttle-beacon-dot"></span><span class="shuttle-beacon-tag">HOME</span>',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
-  });
-  window.L.marker([lat, lon], { icon: beaconIcon }).addTo(weatherRadarMap);
+  weatherRadarMap = createLcarsNightMap(mapEl, [lat, lon], 7, { maxZoom: 14, minZoom: 4 });
+  if (!weatherRadarMap) return;
+  addLcarsBeacon(weatherRadarMap, lat, lon, "HOME");
 
   const timeEl = $("#wx-radar-time");
   const pillEl = $("#wx-radar-pill");

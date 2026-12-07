@@ -132,7 +132,24 @@ initWakeWord({
 initWeatherPanel(weatherDateForState);
 initCalendarPanel({ onDateChange: () => loadWeather() });
 
-// Initial load & polling cadence
+// Initial load & visibility-aware polling cadence
+function createPoller(fn, intervalMs) {
+  let inflight = false;
+  const run = async () => {
+    if (document.hidden || inflight) return;
+    inflight = true;
+    try {
+      await fn();
+    } finally {
+      inflight = false;
+    }
+  };
+  setInterval(run, intervalMs);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void run();
+  });
+}
+
 updateClock();
 loadCalendar();
 loadWeather();
@@ -144,9 +161,9 @@ loadHomeControls();
 loadVehicles();
 
 setInterval(updateClock, 1000);
-setInterval(loadCalendar, 5 * 60 * 1000);
-setInterval(loadWeather, 15 * 60 * 1000);
-setInterval(loadTransport, 60 * 1000);
-setInterval(loadDriving, 5 * 60 * 1000);
-setInterval(() => loadHomeControls(false), 30 * 1000);
-setInterval(loadVehicles, 30 * 1000);
+createPoller(loadCalendar, 5 * 60 * 1000);
+createPoller(loadWeather, 15 * 60 * 1000);
+createPoller(loadTransport, 60 * 1000);
+createPoller(loadDriving, 5 * 60 * 1000);
+createPoller(() => loadHomeControls(false), 30 * 1000);
+createPoller(loadVehicles, 30 * 1000);

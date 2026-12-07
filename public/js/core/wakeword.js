@@ -82,6 +82,10 @@ function playWakeChirp() {
       gain.connect(audioContext.destination);
       osc.start(now + t.start);
       osc.stop(now + t.start + t.dur + 0.01);
+      osc.onended = () => {
+        try { osc.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
     }
   } catch {
     // Non-fatal if AudioContext cannot play chirp
@@ -126,25 +130,32 @@ async function ensureModelsLoaded() {
 async function processAudioFrame(pcm1280) {
   if (!armed || state !== "listening" || busyInference) return;
   busyInference = true;
+  const tensorsToDispose = [];
   try {
     const rawWindow = features.pushRawFrame(pcm1280);
     const melIn = new ort.Tensor("float32", rawWindow, [1, rawWindow.length]);
+    tensorsToDispose.push(melIn);
     const melOutMap = await melSession.run({ [melSession.inputNames[0]]: melIn });
     const melTensor = melOutMap[melSession.outputNames[0]];
+    tensorsToDispose.push(melTensor);
 
     const melReady = features.pushMelFrames(melTensor.data);
     if (!melReady) return;
 
     const embIn = new ort.Tensor("float32", features.melBuffer, [1, 76, 32, 1]);
+    tensorsToDispose.push(embIn);
     const embOutMap = await embSession.run({ [embSession.inputNames[0]]: embIn });
     const embTensor = embOutMap[embSession.outputNames[0]];
+    tensorsToDispose.push(embTensor);
 
     const embReady = features.pushEmbedding(embTensor.data);
     if (!embReady) return;
 
     const kwIn = new ort.Tensor("float32", features.embBuffer, [1, 16, 96]);
+    tensorsToDispose.push(kwIn);
     const kwOutMap = await kwSession.run({ [kwSession.inputNames[0]]: kwIn });
     const kwTensor = kwOutMap[kwSession.outputNames[0]];
+    tensorsToDispose.push(kwTensor);
     const score = Number(kwTensor.data?.[0] || 0);
 
     const now = performance.now();
@@ -161,6 +172,11 @@ async function processAudioFrame(pcm1280) {
   } catch (err) {
     console.warn("Wake-word inference error:", err);
   } finally {
+    for (const tensor of tensorsToDispose) {
+      try {
+        tensor?.dispose?.();
+      } catch {}
+    }
     busyInference = false;
   }
 }
@@ -266,6 +282,9 @@ export async function toggleWakeWord() {
   if (armed) {
     armed = false;
     stopMicCapture();
+    if (audioContext && audioContext.state === "running") {
+      audioContext.suspend().catch(() => {});
+    }
     features.reset();
     state = "off";
     updateVoxButtonUI();

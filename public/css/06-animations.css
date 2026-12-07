@@ -83,11 +83,6 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
   animation: none !important;
 }
 
-@keyframes lcars-content-fadein {
-  0% { opacity: 0; transform: translateY(6px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 /* Staggered per-card roll-down entrance across all full-screen views (outer frame & rail stay stationary) */
 .shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket,
 .shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket,

@@ -1,7 +1,7 @@
+import { commuteState } from "../core/commuteState.js";
 import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
-import { commuteState } from "./transit.js";
 
 let activeRouteMap = null;
 let routeMapOpenTimer = null;
@@ -142,7 +142,7 @@ export async function openDrivingMap(routeId, routeName, triggerEl = null) {
     routeMapOpenTimer = setTimeout(() => {
       routeMapOpenTimer = null;
       resolve();
-    }, CARD_ROLLUP_DELAY_MS);
+    }, consumeOpenDelayMs());
   });
   const modal = document.createElement("div");
   modal.id = "route-map-modal";

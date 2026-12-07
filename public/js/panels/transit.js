@@ -1,4 +1,5 @@
-import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { commuteState } from "../core/commuteState.js";
+import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 
 const COMMUTE_ROTATE_MS = 30000;
 
@@ -198,11 +199,7 @@ export async function loadTransport() {
   }
 }
 
-export const commuteState = {
-  active: "transport",
-  drivingLabel: "FROM HOME",
-  timer: null,
-};
+export { commuteState };
 
 export function setCommuteSlide(mode, animate = true) {
   commuteState.active = mode;

@@ -1,4 +1,4 @@
-import { SCREEN_CLOSE_MS, beginScreenSwitch, cancelScreenSwitch } from "./modal.js";
+import { SCREEN_CLOSE_MS, beginScreenSwitch, cancelScreenSwitch } from "./transitions.js";
 
 const screenMap = new Map();
 let nextSeq = 0;

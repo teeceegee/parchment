@@ -124,8 +124,7 @@ function renderNclBoard(modal, data) {
   else if (nclBoardFilter === "departures") rows = departures;
   else rows = [...arrivals, ...departures].sort((a, b) => {
     if (a.live !== b.live) return a.live ? -1 : 1;
-    if (a.live && b.live) return a.distNclNm - b.distNclNm;
-    return b.seenAt - a.seenAt;
+    return (a.sortTs || 0) - (b.sortTs || 0);
   });
 
   if (!rows.length) {
@@ -134,28 +133,38 @@ function renderNclBoard(modal, data) {
   }
 
   listEl.innerHTML = rows
-    .slice(0, 14)
+    .slice(0, 24)
     .map((item) => {
       const isArr = item.movement === "arrival";
       const counterpart = isArr
         ? item.origin?.city || item.origin?.iata || item.origin?.icao || "INBOUND"
         : item.destination?.city || item.destination?.iata || item.destination?.icao || "OUTBOUND";
+      const statusText = String(item.status || "");
       const statusCls = item.live
         ? isArr
           ? "is-arrival"
           : "is-departure"
-        : "is-historic";
+        : statusText.startsWith("DELAYED") || statusText === "CANCELLED"
+          ? "is-delayed"
+          : statusText === "SCHEDULED"
+            ? "is-scheduled"
+            : "is-historic";
       const activeCls = item.live && item.hex === selectedHex ? " is-selected" : "";
+      const timeHtml = item.scheduledTime
+        ? `<div class="airspace-time-col"><strong>${escapeHtml(item.scheduledTime)}</strong>${item.estimatedTime ? `<small>→ ${escapeHtml(item.estimatedTime)}</small>` : ""}</div>`
+        : "";
+      const gateTag = item.gate ? ` · <span class="airspace-gate-tag">G${escapeHtml(item.gate)}</span>` : "";
       return `
-        <button type="button" class="airspace-flight-row${activeCls}" data-hex="${escapeHtml(item.hex)}" data-live="${item.live ? "1" : "0"}">
+        <button type="button" class="airspace-flight-row${activeCls}" data-hex="${escapeHtml(item.hex || "")}" data-live="${item.live ? "1" : "0"}">
           <span class="airspace-dir-tag ${isArr ? "arr" : "dep"}">${isArr ? "ARR" : "DEP"}</span>
+          ${timeHtml}
           <div class="airspace-flight-main">
             <div class="airspace-flight-top">
               <strong>${escapeHtml(item.iataFlight || item.callsign)}</strong>
               <span>${escapeHtml(counterpart)}</span>
             </div>
             <small class="airspace-flight-sub">
-              ${escapeHtml(item.airline || item.callsign)}${item.type ? ` · ${escapeHtml(item.type)}` : ""}${item.live ? ` · ${escapeHtml(item.altitudeText)}` : ""}
+              ${escapeHtml(item.airline || item.callsign)}${item.type ? ` · ${escapeHtml(item.type)}` : ""}${item.live && item.altitudeText ? ` · ${escapeHtml(item.altitudeText)}` : ""}${gateTag}
             </small>
           </div>
           <span class="airspace-status-pill ${statusCls}">${escapeHtml(item.status)}</span>
@@ -258,7 +267,8 @@ function renderAirspaceData(modal, data) {
   const aircraft = Array.isArray(data?.aircraft) ? data.aircraft : [];
   const statusEl = modal.querySelector("#airspace-header-status");
   if (statusEl) {
-    statusEl.textContent = data.ok ? `${aircraft.length} CONTACTS · ${String(data.source || "LIVE").toUpperCase()}` : "FEED OFFLINE";
+    const ttLabel = data?.ncl?.timetableConfigured ? "TIMETABLE + ADS-B" : String(data.source || "LIVE").toUpperCase();
+    statusEl.textContent = data.ok ? `${aircraft.length} CONTACTS · ${ttLabel}` : "FEED OFFLINE";
   }
 
   renderRadarMarkers(aircraft);

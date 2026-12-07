@@ -3041,6 +3041,43 @@ html.is-iphone .zen-frame-workspace {
   color: var(--ink-muted);
 }
 
+.airspace-status-pill.is-delayed {
+  background: rgba(255, 82, 82, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 82, 82, 0.4);
+}
+
+.airspace-status-pill.is-scheduled {
+  background: rgba(153, 204, 255, 0.12);
+  color: var(--lcars-sky);
+}
+
+.airspace-time-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 44px;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.airspace-time-col strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.airspace-time-col small {
+  font-size: 0.66rem;
+  color: var(--lcars-amber);
+}
+
+.airspace-gate-tag {
+  color: var(--lcars-lilac);
+  font-weight: 700;
+}
+
 .airspace-contact-row {
   font-family: var(--font-display);
   font-size: 0.78rem;

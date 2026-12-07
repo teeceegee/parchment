@@ -3,7 +3,7 @@ import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
-import { classifyNclMovement, formatAltitude, haversineNm } from "../src/services/airspace.js";
+import { classifyNclMovement, formatAltitude, haversineNm, mergeNclTimetable } from "../src/services/airspace.js";
 import {
   clearRegisteredScreens,
   closeAllScreens,
@@ -237,4 +237,67 @@ test("airspace helpers compute NM distance, altitude labels, and NCL movement cl
   assert.equal(classifyNclMovement({ distNclNm: 9, altitudeFt: 3200, verticalRateFpm: -750 }), "arrival");
   assert.equal(classifyNclMovement({ distNclNm: 8, altitudeFt: 4500, verticalRateFpm: 1600 }), "departure");
   assert.equal(classifyNclMovement({ origin: { icao: "EHAM" }, destination: { icao: "EGPF" } }), "overflight");
+});
+
+test("mergeNclTimetable deduplicates codeshares, matches live ADS-B contacts, and formats delays", () => {
+  const nowMs = Date.UTC(2026, 11, 7, 14, 0, 0);
+  const nowSec = Math.floor(nowMs / 1000);
+  const scheduleData = {
+    arrivals: [
+      {
+        flight_iata: "KL961",
+        flight_icao: "KLM62X",
+        airline_iata: "KL",
+        dep_iata: "AMS",
+        arr_iata: "NCL",
+        arr_time_ts: nowSec + 600,
+        status: "active",
+        aircraft_icao: "E75L",
+      },
+      {
+        flight_iata: "AF8234",
+        cs_flight_iata: "KL961",
+        dep_iata: "AMS",
+        arr_iata: "NCL",
+        arr_time_ts: nowSec + 600,
+        status: "active",
+      },
+      {
+        flight_iata: "BA1332",
+        flight_icao: "BAW1332",
+        airline_iata: "BA",
+        dep_iata: "LHR",
+        arr_iata: "NCL",
+        arr_time_ts: nowSec + 3600,
+        arr_estimated_ts: nowSec + 4800,
+        arr_delayed: 20,
+        status: "scheduled",
+      },
+    ],
+    departures: [],
+  };
+  const liveAircraft = [
+    {
+      hex: "485001",
+      callsign: "KLM62X",
+      iataFlight: "KL961",
+      airline: "KLM Cityhopper",
+      type: "E75L",
+      movement: "arrival",
+      altitudeFt: 3200,
+      altitudeText: "3,200 ft",
+      distNclNm: 9.5,
+      etaMins: 4,
+      onGround: false,
+    },
+  ];
+
+  const merged = mergeNclTimetable(scheduleData, liveAircraft, nowMs);
+  assert.equal(merged.arrivals.length, 2);
+  assert.equal(merged.arrivals[0].iataFlight, "KL961");
+  assert.equal(merged.arrivals[0].live, true);
+  assert.equal(merged.arrivals[0].status, "APPROACH");
+  assert.equal(merged.arrivals[1].iataFlight, "BA1332");
+  assert.equal(merged.arrivals[1].live, false);
+  assert.equal(merged.arrivals[1].status, "DELAYED +20M");
 });

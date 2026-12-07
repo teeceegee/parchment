@@ -1,4 +1,4 @@
-import { $, pulseClass, updateClock } from "./js/core/dom.js";
+import { $, escapeHtml, pulseClass, updateClock } from "./js/core/dom.js";
 import { initDemoMode, stopDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
 import { switchToScreen } from "./js/core/screens.js";
@@ -8,7 +8,7 @@ import { initAirspacePanel } from "./js/panels/airspace.js";
 import { loadDriving } from "./js/panels/driving.js";
 import { loadHomeControls } from "./js/panels/homeControls.js";
 import { loadTransport, scheduleCommuteRotation, setCommuteSlide } from "./js/panels/transit.js";
-import { loadVehicles } from "./js/panels/vehicles.js";
+import { getLoadedVehicles, isShuttleModalOpen, loadVehicles, openShuttleByIndex, toggleNextShuttle } from "./js/panels/vehicles.js";
 import { initWeatherPanel, loadWeather } from "./js/panels/weather.js";
 import { initZenModal, openZenModal, preloadZenIframe } from "./js/panels/zen.js";
 
@@ -86,11 +86,78 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 
 // Initialize interactive panels & modals
 initDemoMode();
+
+function closeOpsPopout() {
+  const pop = $("#ops-shuttle-popout");
+  if (pop) pop.remove();
+}
+
+function openOpsPopout(anchorBtn) {
+  closeOpsPopout();
+  const vehicles = getLoadedVehicles();
+  if (!vehicles.length) return;
+
+  const rect = anchorBtn.getBoundingClientRect();
+  const pop = document.createElement("div");
+  pop.id = "ops-shuttle-popout";
+  pop.className = "ops-shuttle-popout";
+  pop.setAttribute("role", "menu");
+  pop.setAttribute("aria-label", "Select shuttle");
+  pop.style.left = `${Math.round(rect.right + 6)}px`;
+  pop.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+  pop.innerHTML = vehicles
+    .map((ev, idx) => {
+      const pct = Number.isFinite(ev.battery) ? `${Math.round(ev.battery)}%` : "—";
+      return `
+        <button type="button" class="ops-popout-btn" data-shuttle-idx="${idx}" role="menuitem">
+          <span class="ops-popout-name">${escapeHtml(String(ev.name || "").toUpperCase())}</span>
+          <span class="ops-popout-pct">${escapeHtml(pct)}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  pop.addEventListener("click", (event) => {
+    const choice = event.target.closest(".ops-popout-btn[data-shuttle-idx]");
+    if (!choice) return;
+    event.stopPropagation();
+    const idx = Number(choice.dataset.shuttleIdx);
+    closeOpsPopout();
+    openShuttleByIndex(idx);
+  });
+
+  document.body.appendChild(pop);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeOpsPopout();
+});
+
 document.addEventListener("click", (event) => {
   const btn = event.target.closest(".rail-nav-btn[data-screen]");
-  if (!btn) return;
+  if (!btn) {
+    if (!event.target.closest("#ops-shuttle-popout")) {
+      closeOpsPopout();
+    }
+    return;
+  }
+
   pulseClass(btn, "lcars-btn-ack");
   const screenId = btn.dataset.screen;
+
+  if (screenId === "shuttles") {
+    if (isShuttleModalOpen()) {
+      closeOpsPopout();
+      toggleNextShuttle();
+    } else if ($("#ops-shuttle-popout")) {
+      closeOpsPopout();
+    } else {
+      openOpsPopout(btn);
+    }
+    return;
+  }
+
+  closeOpsPopout();
   if (screenId === "home" && !hasOpenModal()) {
     $(".view-button[data-view='agenda']")?.click();
     return;

@@ -420,16 +420,17 @@
   font-weight: 400;
   letter-spacing: 0.08em;
   color: #000;
-  opacity: 0.72;
+  opacity: 1;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  transition: filter 0.14s ease, opacity 0.14s ease;
+  transition: filter 0.14s ease;
 }
 
 .rail-nav-btn span {
   position: relative;
   z-index: 1;
+  white-space: nowrap;
 }
 
 @keyframes lcars-rail-active-glow {
@@ -440,8 +441,8 @@
 .rail-nav-btn.is-active {
   opacity: 1;
   font-weight: 700;
-  font-size: clamp(0.76rem, 0.9vw, 0.94rem);
-  letter-spacing: 0.09em;
+  font-size: clamp(0.74rem, 0.86vw, 0.9rem);
+  letter-spacing: 0.08em;
 }
 
 .rail-nav-btn.is-active::before {

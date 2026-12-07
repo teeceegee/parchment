@@ -1,8 +1,38 @@
 import { $, buildLcarsHeaderClock, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
-import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
-import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
+import { beginScreenSwitch, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { buildLcarsNavRail, closeAllScreens, isAnyRegisteredScreenOpen, registerScreen } from "../core/screens.js";
 
 let latestVehicles = [];
+let activeShuttleName = null;
+
+export function getLoadedVehicles() {
+  return latestVehicles;
+}
+
+export function isShuttleModalOpen() {
+  const m = $("#shuttle-modal");
+  return Boolean(m && !m.classList.contains("lcars-screen-closing"));
+}
+
+export function openShuttleByIndex(index) {
+  const ev = latestVehicles[index];
+  if (!ev) return false;
+  if (isAnyRegisteredScreenOpen()) {
+    beginScreenSwitch();
+    closeAllScreens(true);
+  }
+  openShuttleModal(ev);
+  return true;
+}
+
+export function toggleNextShuttle() {
+  if (!latestVehicles.length) return false;
+  const curIdx = latestVehicles.findIndex((v) => v.name === activeShuttleName);
+  const nextIdx = curIdx >= 0 ? (curIdx + 1) % latestVehicles.length : 0;
+  beginScreenSwitch();
+  openShuttleModal(latestVehicles[nextIdx]);
+  return true;
+}
 
 function formatShuttleSync(iso) {
   if (!iso) return "—";
@@ -223,6 +253,7 @@ function syncShuttleClimateUi(modal, ev, { pendingText = null } = {}) {
 }
 
 export function closeShuttleModal(immediate = false) {
+  activeShuttleName = null;
   if (shuttleOpenTimer) {
     clearTimeout(shuttleOpenTimer);
     shuttleOpenTimer = null;
@@ -247,6 +278,7 @@ export function closeShuttleModal(immediate = false) {
 export function openShuttleModal(ev, triggerEl = null) {
   if (!ev) return;
   closeShuttleModal(true);
+  activeShuttleName = ev.name;
   const d = ev.details || {};
   const pct = Number.isFinite(ev.battery) ? Math.max(0, Math.min(100, ev.battery)) : 0;
   const litCount = Math.round(pct / 5);

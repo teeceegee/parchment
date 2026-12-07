@@ -414,32 +414,47 @@
 #rail-zen { flex: 0.85 1 0; }
 
 .rail-nav-btn {
+  position: relative;
+  overflow: hidden;
   border: 0;
   width: 100%;
   flex: 1 1 0;
   font-family: var(--font-display);
   font-size: clamp(0.66rem, 0.78vw, 0.8rem);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.08em;
   color: #000;
-  opacity: 0.85;
+  opacity: 0.72;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
   transition: filter 0.14s ease, opacity 0.14s ease;
 }
 
-@keyframes lcars-rail-active-pulse {
-  0%, 100% { filter: brightness(1.04); }
-  50% { filter: brightness(1.25); }
+.rail-nav-btn span {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes lcars-rail-active-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.28; }
 }
 
 .rail-nav-btn.is-active {
   opacity: 1;
-  font-weight: 900;
-  font-size: clamp(0.74rem, 0.86vw, 0.9rem);
-  letter-spacing: 0.1em;
-  animation: lcars-rail-active-pulse 2.4s ease-in-out infinite;
+  font-weight: 700;
+  font-size: clamp(0.76rem, 0.9vw, 0.94rem);
+  letter-spacing: 0.09em;
+}
+
+.rail-nav-btn.is-active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  animation: lcars-rail-active-glow 2.2s ease-in-out infinite;
 }
 
 .rail-nav-btn:hover,

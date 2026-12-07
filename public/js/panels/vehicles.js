@@ -6,19 +6,9 @@ let latestVehicles = [];
 let activeShuttleName = null;
 let shuttleKeyHandler = null;
 
-export function getLoadedVehicles() {
-  return latestVehicles;
-}
-
 export function isShuttleModalOpen() {
   const m = $("#shuttle-modal");
   return Boolean(m && !m.classList.contains("lcars-screen-closing"));
-}
-
-export function openShuttleByIndex(index) {
-  const ev = latestVehicles[index];
-  if (!ev) return false;
-  return switchWithRollup(() => openShuttleModal(ev));
 }
 
 export function toggleNextShuttle() {

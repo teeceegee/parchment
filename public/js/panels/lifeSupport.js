@@ -1,5 +1,5 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 const LIFE_SUPPORT_SCRIPTS = [
@@ -674,7 +674,7 @@ export function openLifeSupportModal() {
       renderLifeSupportContent(modal, data);
     }
     lifeRefreshTimer = setInterval(refreshLifeSupportInPlace, 15000);
-  }, CARD_ROLLUP_DELAY_MS);
+  }, consumeOpenDelayMs());
 }
 
 registerScreen({

@@ -419,18 +419,27 @@
   flex: 1 1 0;
   font-family: var(--font-display);
   font-size: clamp(0.66rem, 0.78vw, 0.8rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: #000;
+  opacity: 0.85;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  transition: filter 0.14s ease, box-shadow 0.14s ease;
+  transition: filter 0.14s ease, opacity 0.14s ease;
+}
+
+@keyframes lcars-rail-active-pulse {
+  0%, 100% { filter: brightness(1.04); }
+  50% { filter: brightness(1.25); }
 }
 
 .rail-nav-btn.is-active {
-  box-shadow: inset 5px 0 0 #ffffff;
-  filter: brightness(1.16);
+  opacity: 1;
+  font-weight: 900;
+  font-size: clamp(0.74rem, 0.86vw, 0.9rem);
+  letter-spacing: 0.1em;
+  animation: lcars-rail-active-pulse 2.4s ease-in-out infinite;
 }
 
 .rail-nav-btn:hover,

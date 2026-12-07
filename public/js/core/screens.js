@@ -1,3 +1,5 @@
+import { beginScreenSwitch } from "./modal.js";
+
 const screenMap = new Map();
 let nextSeq = 0;
 
@@ -161,6 +163,9 @@ export function switchToScreen(id) {
   const target = screenMap.get(id);
   if (!target) return false;
   if (target.isOpen?.()) return false;
+  if (isAnyRegisteredScreenOpen()) {
+    beginScreenSwitch();
+  }
   closeAllScreens(true);
   return openScreenById(id);
 }

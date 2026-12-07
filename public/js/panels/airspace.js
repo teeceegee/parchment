@@ -1,5 +1,5 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 const AIRSPACE_POLL_MS = 15_000;
@@ -540,7 +540,7 @@ export async function openAirspaceModal() {
     initAirspaceRadarMap(data);
     renderAirspaceData(modal, data);
     airspacePollTimer = setInterval(refreshAirspaceInPlace, AIRSPACE_POLL_MS);
-  }, CARD_ROLLUP_DELAY_MS);
+  }, consumeOpenDelayMs());
 }
 
 export function initAirspacePanel() {

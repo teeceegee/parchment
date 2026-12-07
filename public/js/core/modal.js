@@ -5,6 +5,23 @@ export const CARD_ROLLUP_DELAY_MS = 260;
 export const SCREEN_CLOSE_MS = 390;
 
 let unrollTimer = null;
+let screenSwitching = false;
+
+export function beginScreenSwitch() {
+  screenSwitching = true;
+}
+
+export function isScreenSwitching() {
+  return screenSwitching;
+}
+
+export function consumeOpenDelayMs() {
+  if (screenSwitching) {
+    screenSwitching = false;
+    return 0;
+  }
+  return CARD_ROLLUP_DELAY_MS;
+}
 
 export function hasOpenModal() {
   const zenModal = $("#zen-modal");
@@ -63,7 +80,7 @@ export function closeScreenWithRollup(modal, { immediate = false, onDone } = {})
   if (immediate === true) {
     modal.classList.remove("lcars-screen-slidein", "lcars-screen-closing");
     onDone?.();
-    clearCardRollup();
+    if (!screenSwitching) clearCardRollup();
     return null;
   }
   if (modal.classList.contains("lcars-screen-closing")) return null;

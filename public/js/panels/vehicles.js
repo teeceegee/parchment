@@ -1,5 +1,5 @@
 import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
 let latestVehicles = [];
@@ -555,7 +555,7 @@ export function openShuttleModal(ev, triggerEl = null) {
     }
   };
   document.addEventListener("keydown", onKeyDown);
-  }, CARD_ROLLUP_DELAY_MS);
+  }, consumeOpenDelayMs());
 }
 
 export async function loadVehicles() {

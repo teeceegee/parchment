@@ -1,6 +1,6 @@
 import { $, dateKey, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
 import { buildLcarsNavRail } from "../core/screens.js";
 import { formatDaylight, rainBand, uvBandLabel, weatherIcon, windBand } from "../core/weatherIcons.js";
@@ -580,7 +580,7 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
       if (event.key === "Escape") closeWeatherModal();
     };
     document.addEventListener("keydown", weatherModalKeyHandler);
-  }, CARD_ROLLUP_DELAY_MS);
+  }, consumeOpenDelayMs());
 }
 
 export function initWeatherPanel(dateProvider) {

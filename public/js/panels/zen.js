@@ -1,5 +1,5 @@
 import { $ } from "../core/dom.js";
-import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
+import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
 
 let zenOpenTimer = null;
@@ -87,7 +87,7 @@ export function openZenModal({ handsFree = false } = {}) {
     if (handsFreeSession) {
       sendWhenIframeReady(iframe, { type: "parchment:start-voice", handsFree: true });
     }
-  }, CARD_ROLLUP_DELAY_MS);
+  }, consumeOpenDelayMs());
 }
 
 export function closeZenModal(immediate = false) {

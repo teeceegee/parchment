@@ -54,7 +54,12 @@ function buildPlaneSvg(headingDeg, movement, isSelected) {
         : "#99ccff";
   return `
     <svg class="airspace-plane-svg" viewBox="0 0 24 24" style="transform: rotate(${Math.round(headingDeg || 0)}deg)" aria-hidden="true">
-      <path d="M12 2L14.3 9.2L21 13.4V15.4L14.2 13.1L14 18.6L16.8 20.6V22L12 20.7L7.2 22V20.6L10 18.6L9.8 13.1L3 15.4V13.4L9.7 9.2L12 2Z" fill="${color}" stroke="#000" stroke-width="0.9" stroke-linejoin="round" />
+      <ellipse cx="12" cy="7.4" rx="6.6" ry="5.1" fill="${color}" stroke="#000" stroke-width="0.9" />
+      <path d="M10.4 11.4 L13.6 11.4 L13.1 17.5 L12 18.7 L10.9 17.5 Z" fill="${color}" stroke="#000" stroke-width="0.8" stroke-linejoin="round" />
+      <path d="M10.6 14.2 L7.1 15.8 M13.4 14.2 L16.9 15.8" stroke="${color}" stroke-width="1.6" stroke-linecap="round" />
+      <rect x="5.4" y="13.2" width="2.3" height="8.2" rx="1.15" fill="${color}" stroke="#000" stroke-width="0.8" />
+      <rect x="16.3" y="13.2" width="2.3" height="8.2" rx="1.15" fill="${color}" stroke="#000" stroke-width="0.8" />
+      <circle cx="12" cy="7.2" r="1.2" fill="#000" opacity="0.55" />
     </svg>
   `;
 }

@@ -2790,20 +2790,20 @@ html.is-iphone .zen-frame-workspace {
 }
 
 .airspace-plane-svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
 }
 
 .airspace-plane-pin.is-overflight .airspace-plane-svg {
-  width: 16px;
-  height: 16px;
-  opacity: 0.78;
+  width: 18px;
+  height: 18px;
+  opacity: 0.82;
 }
 
 .airspace-plane-pin.is-selected .airspace-plane-svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   opacity: 1;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
 }

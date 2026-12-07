@@ -58,6 +58,7 @@ registerScreen({
   id: "zen",
   label: "PROJECT ZEN",
   order: 50,
+  demo: false,
   open: () => openZenModal(),
   close: closeZenModal,
   isOpen: () => {

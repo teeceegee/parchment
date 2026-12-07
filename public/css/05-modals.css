@@ -2729,7 +2729,7 @@ html.is-iphone .zen-frame-workspace {
   gap: 10px;
 }
 
-.airspace-radar-card {
+.airspace-left-col .airspace-radar-card {
   flex: 1 1 0;
   min-height: 0;
 }
@@ -2890,14 +2890,16 @@ html.is-iphone .zen-frame-workspace {
   letter-spacing: 0.06em;
 }
 
-.airspace-ncl-card {
+.airspace-right-col .airspace-ncl-card {
   flex: 1.15 1 0;
   min-height: 0;
+  overflow: hidden;
 }
 
-.airspace-contacts-card {
+.airspace-right-col .airspace-contacts-card {
   flex: 0.85 1 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .airspace-ncl-tabs {

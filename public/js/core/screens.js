@@ -1,7 +1,15 @@
-import { beginScreenSwitch } from "./modal.js";
+import { SCREEN_CLOSE_MS, beginScreenSwitch, cancelScreenSwitch } from "./modal.js";
 
 const screenMap = new Map();
 let nextSeq = 0;
+let pendingSwitchTimer = null;
+
+function clearPendingSwitch() {
+  if (pendingSwitchTimer) {
+    clearTimeout(pendingSwitchTimer);
+    pendingSwitchTimer = null;
+  }
+}
 
 /**
  * Registers (or replaces by id) a screen definition in the central registry.
@@ -169,27 +177,47 @@ export function openScreenById(id) {
 }
 
 /**
+ * Rolls up any currently open screen before invoking openFn(), keeping Home cards rolled up.
+ */
+export function switchWithRollup(openFn, { immediate = false } = {}) {
+  clearPendingSwitch();
+  if (isAnyRegisteredScreenOpen()) {
+    beginScreenSwitch();
+    if (!immediate) {
+      closeAllScreens(false);
+      pendingSwitchTimer = setTimeout(() => {
+        pendingSwitchTimer = null;
+        openFn();
+      }, SCREEN_CLOSE_MS);
+      return true;
+    }
+    closeAllScreens(true);
+  }
+  openFn();
+  return true;
+}
+
+/**
  * Switches cleanly from any screen (or Home) to the requested target screen or Home.
  */
-export function switchToScreen(id) {
+export function switchToScreen(id, { immediate = false } = {}) {
+  clearPendingSwitch();
   if (id === "home") {
+    cancelScreenSwitch();
     closeAllScreens(false);
     return true;
   }
   const target = screenMap.get(id);
   if (!target) return false;
   if (target.isOpen?.()) return false;
-  if (isAnyRegisteredScreenOpen()) {
-    beginScreenSwitch();
-  }
-  closeAllScreens(true);
-  return openScreenById(id);
+  return switchWithRollup(() => openScreenById(id), { immediate });
 }
 
 /**
  * Clears all registered screens (intended for unit tests).
  */
 export function clearRegisteredScreens() {
+  clearPendingSwitch();
   screenMap.clear();
   nextSeq = 0;
 }

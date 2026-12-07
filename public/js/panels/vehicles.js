@@ -1,6 +1,6 @@
 import { $, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
-import { beginScreenSwitch, buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
-import { closeAllScreens, isAnyRegisteredScreenOpen, registerScreen } from "../core/screens.js";
+import { buildLcarsModalFrame, closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
+import { registerScreen, switchWithRollup } from "../core/screens.js";
 
 let latestVehicles = [];
 let activeShuttleName = null;
@@ -18,21 +18,14 @@ export function isShuttleModalOpen() {
 export function openShuttleByIndex(index) {
   const ev = latestVehicles[index];
   if (!ev) return false;
-  if (isAnyRegisteredScreenOpen()) {
-    beginScreenSwitch();
-    closeAllScreens(true);
-  }
-  openShuttleModal(ev);
-  return true;
+  return switchWithRollup(() => openShuttleModal(ev));
 }
 
 export function toggleNextShuttle() {
   if (!latestVehicles.length) return false;
   const curIdx = latestVehicles.findIndex((v) => v.name === activeShuttleName);
   const nextIdx = curIdx >= 0 ? (curIdx + 1) % latestVehicles.length : 0;
-  beginScreenSwitch();
-  openShuttleModal(latestVehicles[nextIdx]);
-  return true;
+  return switchWithRollup(() => openShuttleModal(latestVehicles[nextIdx]));
 }
 
 function formatShuttleSync(iso) {

@@ -203,10 +203,13 @@ test("screens registry orders demo steps, expands multi-instance screens, and re
   assert.equal(openState.b, true);
   assert.equal(openScreenById("non-existent"), false);
 
-  assert.equal(switchToScreen("weather"), true);
+  assert.equal(switchToScreen("weather", { immediate: true }), true);
   assert.equal(openState.c, true);
   assert.equal(openState.b, false);
   assert.equal(switchToScreen("weather"), false); // already open
+  closeCalls.length = 0;
+  assert.equal(switchToScreen("shuttles"), true);
+  assert.ok(closeCalls.some(([id, imm]) => id === "weather" && imm === false));
   assert.equal(switchToScreen("home"), true);
   assert.equal(isAnyRegisteredScreenOpen(), false);
 

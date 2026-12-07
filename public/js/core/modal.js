@@ -1,14 +1,18 @@
 import { buildLcarsHeaderClock } from "./dom.js";
 import { buildLcarsNavRail, isAnyRegisteredScreenOpen } from "./screens.js";
 
-export const CARD_ROLLUP_DELAY_MS = 260;
-export const SCREEN_CLOSE_MS = 390;
+export const CARD_ROLLUP_DELAY_MS = 340;
+export const SCREEN_CLOSE_MS = 380;
 
 let unrollTimer = null;
 let screenSwitching = false;
 
 export function beginScreenSwitch() {
   screenSwitching = true;
+}
+
+export function cancelScreenSwitch() {
+  screenSwitching = false;
 }
 
 export function isScreenSwitching() {
@@ -76,7 +80,9 @@ export function closeScreenWithRollup(modal, { immediate = false, onDone } = {})
   return setTimeout(() => {
     modal.classList.remove("lcars-screen-closing");
     onDone?.();
-    unrollMainCards();
+    if (!screenSwitching) {
+      unrollMainCards();
+    }
   }, SCREEN_CLOSE_MS);
 }
 

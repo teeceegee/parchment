@@ -94,7 +94,7 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 .zen-modal.lcars-screen-slidein .zen-frame-workspace {
   transform-origin: top center;
   will-change: transform, opacity;
-  animation: lcars-card-unroll 420ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: lcars-card-unroll 480ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 .shuttle-modal.lcars-screen-slidein .shuttle-left-col > .lcars-bracket:nth-child(1) { animation-delay: 0ms !important; }
@@ -104,20 +104,12 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 .shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(2) { animation-delay: 105ms !important; }
 .shuttle-modal.lcars-screen-slidein .shuttle-right-col > .lcars-bracket:nth-child(3) { animation-delay: 165ms !important; }
 
-.weather-modal.lcars-screen-closing .wx-atmo-card,
-.weather-modal.lcars-screen-closing .wx-chrono-card,
-.weather-modal.lcars-screen-closing .wx-radar-card,
-.weather-modal.lcars-screen-closing .wx-outlook-card {
-  transform-origin: top center;
-  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
-}
-
 /* 2. Full-Screen Modal Cards Roll-Up */
 .shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket,
 .shuttle-modal.lcars-screen-closing .shuttle-right-col > .lcars-bracket {
   transform-origin: top center;
   will-change: transform, opacity;
-  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 320ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
 
 .shuttle-modal.lcars-screen-closing .shuttle-left-col > .lcars-bracket:nth-child(1) { animation-delay: 0ms !important; }
@@ -130,7 +122,7 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 /* 3. Project Zen Screen */
 .zen-modal.lcars-screen-closing .zen-frame-workspace {
   transform-origin: top center;
-  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
+  animation: lcars-card-rollup 320ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
 }
 
 /* 4. Driving Route Map Screen */
@@ -156,15 +148,6 @@ html.lcars-cards-unroll .ev-panel { animation-delay: 140ms; }
 .route-map-modal.lcars-screen-closing > .route-map-header { animation-delay: 0ms !important; }
 .route-map-modal.lcars-screen-closing > .route-map-canvas-wrap { animation-delay: 45ms !important; }
 .route-map-modal.lcars-screen-closing > .route-map-footer { animation-delay: 85ms !important; }
-
-/* 5. Life Support Screen Cards */
-.life-support-modal.lcars-screen-closing .ls-climate-card,
-.life-support-modal.lcars-screen-closing .ls-lighting-card,
-.life-support-modal.lcars-screen-closing .ls-reactor-card,
-.life-support-modal.lcars-screen-closing .ls-crew-card {
-  transform-origin: top center;
-  animation: lcars-card-rollup 280ms cubic-bezier(0.4, 0, 0.85, 1) forwards !important;
-}
 
 /* Tactile press-shrink feedback on interactive cards & pills */
 .weather-card,

@@ -1,5 +1,4 @@
 import { $, escapeHtml, pulseClass } from "../core/dom.js";
-import { createLcarsNightMap } from "../core/map.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
 
@@ -289,8 +288,12 @@ function initAirspaceRadarMap(data) {
   const airport = data?.airport || { lat: 55.0375, lon: -1.6917 };
   const isPhone = document.documentElement.classList.contains("is-iphone");
 
-  airspaceMap = createLcarsNightMap(canvas, [airport.lat, airport.lon], isPhone ? 8 : 9, { maxZoom: 14, minZoom: 6 });
-  if (!airspaceMap) return;
+  airspaceMap = L.map(canvas, {
+    zoomControl: false,
+    attributionControl: false,
+  }).setView([airport.lat, airport.lon], isPhone ? 8 : 9);
+  L.tileLayer("/api/airspace-tile/{z}/{x}/{y}.png", { maxZoom: 13, minZoom: 6 }).addTo(airspaceMap);
+  setTimeout(() => airspaceMap?.invalidateSize(), 70);
 
   rangeLayerGroup = L.layerGroup().addTo(airspaceMap);
   aircraftLayerGroup = L.layerGroup().addTo(airspaceMap);

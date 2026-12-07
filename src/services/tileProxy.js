@@ -51,6 +51,14 @@ export async function handleTileProxy(pathname, response) {
     return true;
   }
 
+  const airspaceMatch = /^\/api\/airspace-tile\/(\d{1,2})\/(\d+)\/(\d+)\.png$/.exec(pathname);
+  if (airspaceMatch) {
+    const [, z, x, y] = airspaceMatch;
+    const url = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
+    await respondTile(response, `airspace:${z}:${x}:${y}`, url, 12 * 60 * 60 * 1000, 86400);
+    return true;
+  }
+
   return false;
 }
 

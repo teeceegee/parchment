@@ -409,6 +409,10 @@ html.is-iphone #zen-modal-close {
   min-height: 40px;
 }
 
+html.is-iphone .modal-clock {
+  display: none;
+}
+
 html.is-iphone .shuttle-modal .route-map-stats {
   order: 3;
   width: 100%;

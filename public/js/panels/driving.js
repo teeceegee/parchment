@@ -1,4 +1,4 @@
-import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
 import { CARD_ROLLUP_DELAY_MS, closeScreenWithRollup, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
 import { commuteState } from "./transit.js";
@@ -158,6 +158,7 @@ export async function openDrivingMap(routeId, routeName, triggerEl = null) {
       <div class="route-map-stats" id="route-map-stats">
         <span class="period-pill seg-peach-text">LOADING ROUTE…</span>
       </div>
+      ${buildLcarsHeaderClock()}
       <button type="button" class="route-map-close" id="route-map-close">CLOSE</button>
     </div>
     <div class="route-map-canvas-wrap">
@@ -188,6 +189,7 @@ export async function openDrivingMap(routeId, routeName, triggerEl = null) {
     </div>
   `;
   document.body.append(modal);
+  updateClock();
 
   $("#route-map-close").addEventListener("click", () => closeRouteMap());
 

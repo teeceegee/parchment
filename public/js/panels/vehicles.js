@@ -1,4 +1,4 @@
-import { $, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
+import { $, buildLcarsHeaderClock, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
 import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
@@ -338,6 +338,7 @@ export function openShuttleModal(ev, triggerEl = null) {
             <span class="period-pill seg-peach-text">${escapeHtml((ev.model || "IONIQ 5").toUpperCase())}</span>
           </div>
           <span class="panel-lozenge right seg-amber" aria-hidden="true"></span>
+          ${buildLcarsHeaderClock()}
           <button type="button" class="route-map-close" id="shuttle-modal-close">CLOSE</button>
         </div>
         <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
@@ -472,6 +473,7 @@ export function openShuttleModal(ev, triggerEl = null) {
     </div>
   `;
   document.body.appendChild(modal);
+  updateClock();
 
   if (ev.location && window.L) {
     const mapEl = $("#shuttle-scan-map");

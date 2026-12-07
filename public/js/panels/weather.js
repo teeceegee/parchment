@@ -1,4 +1,4 @@
-import { $, dateKey, escapeHtml, formatDate, pulseClass } from "../core/dom.js";
+import { $, buildLcarsHeaderClock, dateKey, escapeHtml, formatDate, pulseClass, updateClock } from "../core/dom.js";
 import { createLcarsNightMap, addLcarsBeacon } from "../core/map.js";
 import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { registerScreen } from "../core/screens.js";
@@ -325,6 +325,7 @@ function buildWeatherModalMarkup(data) {
             <span class="period-pill seg-peach-text" id="wx-modal-cond-pill">${escapeHtml(heroCondition.toUpperCase())}</span>
           </div>
           <span class="panel-lozenge right seg-sky" aria-hidden="true"></span>
+          ${buildLcarsHeaderClock()}
           <button type="button" class="route-map-close" id="weather-modal-close">CLOSE</button>
         </div>
         <div class="lcars-sub-rule" aria-hidden="true">
@@ -571,6 +572,7 @@ export async function openWeatherModal(requestedDate = null, inPlace = false) {
     wxModal.setAttribute("aria-label", "Detailed weather forecast");
     wxModal.innerHTML = buildWeatherModalMarkup(data);
     document.body.appendChild(wxModal);
+    updateClock();
 
     wxModal.querySelector("#weather-modal-close")?.addEventListener("click", () => closeWeatherModal());
     wireWeatherDynamicEvents(wxModal, data);

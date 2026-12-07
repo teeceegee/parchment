@@ -24,22 +24,33 @@ export function pulseClass(element, className) {
   element.classList.add(className);
 }
 
+export function buildLcarsHeaderClock() {
+  return `
+    <div class="clock modal-clock" aria-label="Current date and time">
+      <div class="modal-clock-date js-lcars-date"><span></span><span></span><span></span></div>
+      <span class="modal-clock-time js-lcars-time">--:--</span>
+    </div>
+  `;
+}
+
 export function updateClock() {
   const now = new Date();
-  const timeEl = $("#time");
-  const dateEl = $("#date");
-  if (timeEl) {
-    timeEl.textContent = formatDate(now, { hour: "2-digit", minute: "2-digit" });
-  }
-  if (dateEl) {
-    dateEl.innerHTML = [
-      formatDate(now, { weekday: "long", day: "numeric" }),
-      formatDate(now, { month: "long" }),
-      formatDate(now, { year: "numeric" }),
-    ]
-      .map((part) => `<span>${escapeHtml(part)}</span>`)
-      .join("");
-  }
+  const timeText = formatDate(now, { hour: "2-digit", minute: "2-digit" });
+  document.querySelectorAll("#time, .js-lcars-time").forEach((el) => {
+    el.textContent = timeText;
+  });
+
+  const dateHtml = [
+    formatDate(now, { weekday: "long", day: "numeric" }),
+    formatDate(now, { month: "long" }),
+    formatDate(now, { year: "numeric" }),
+  ]
+    .map((part) => `<span>${escapeHtml(part)}</span>`)
+    .join("");
+  document.querySelectorAll("#date, .js-lcars-date").forEach((el) => {
+    el.innerHTML = dateHtml;
+  });
+
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
   const frac = Math.floor(((now.getHours() * 60 + now.getMinutes()) / 1440) * 10);

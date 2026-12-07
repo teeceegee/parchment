@@ -406,13 +406,6 @@
   min-height: 40px;
 }
 
-#rail-cal { flex: 1.15 1 0; }
-#rail-met { flex: 1.0 1 0; }
-#rail-trn { flex: 1.35 1 0; }
-#rail-sys { flex: 1.05 1 0; }
-#rail-ops { flex: 0.9 1 0; }
-#rail-zen { flex: 0.85 1 0; }
-
 .rail-nav-btn {
   position: relative;
   overflow: hidden;

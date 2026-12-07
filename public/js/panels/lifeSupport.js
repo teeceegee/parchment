@@ -1,4 +1,4 @@
-import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
 import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
@@ -589,6 +589,7 @@ export function openLifeSupportModal() {
               <span class="period-pill seg-sky-text">HOME ASSISTANT</span>
             </div>
             <span class="panel-lozenge right seg-amber" aria-hidden="true"></span>
+            ${buildLcarsHeaderClock()}
             <button type="button" class="route-map-close" id="ls-modal-close">CLOSE</button>
           </div>
           <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
@@ -662,6 +663,7 @@ export function openLifeSupportModal() {
       </div>
     `;
     document.body.append(modal);
+    updateClock();
     modal.querySelector("#ls-modal-close")?.addEventListener("click", () => closeLifeSupportModal());
 
     lifeKeyHandler = (event) => {

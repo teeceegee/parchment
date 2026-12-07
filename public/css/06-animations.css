@@ -481,34 +481,13 @@ html.is-iphone .side-panel.lcars-tab-from-left {
   animation: lcars-dyn-slide-from-left 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Choreographed Internal Modal Frame Accents (Rail & Header Bus) */
+/* Choreographed Internal Modal Frame Accents (Header Bus) */
 .weather-modal.lcars-screen-slidein .lcars-sub-rule,
 .shuttle-modal.lcars-screen-slidein .lcars-sub-rule,
 .life-support-modal.lcars-screen-slidein .lcars-sub-rule,
 .zen-modal.lcars-screen-slidein .lcars-sub-rule {
   animation: lcars-dyn-bus-expand 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
-
-.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1),
-.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1),
-.life-support-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1),
-.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(1) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
-.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2),
-.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2),
-.life-support-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2),
-.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(2) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 95ms both; }
-.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3),
-.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3),
-.life-support-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3),
-.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(3) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
-.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4),
-.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4),
-.life-support-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4),
-.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(4) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 205ms both; }
-.weather-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5),
-.shuttle-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5),
-.life-support-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5),
-.zen-modal.lcars-screen-slidein .lcars-rail .rail-block:nth-child(5) { animation: lcars-dyn-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both; }
 
 /* Weather Modal Instrument Gauges & Day Switch (Content-Only, Cards Stay Still) */
 .weather-modal-left.lcars-wx-switch .wx-hero-cluster,

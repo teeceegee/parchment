@@ -1,4 +1,4 @@
-import { $, escapeHtml, pulseClass } from "../core/dom.js";
+import { $, buildLcarsHeaderClock, escapeHtml, pulseClass, updateClock } from "../core/dom.js";
 import { closeScreenWithRollup, consumeOpenDelayMs, rollupMainCards } from "../core/modal.js";
 import { buildLcarsNavRail, registerScreen } from "../core/screens.js";
 
@@ -436,6 +436,7 @@ export async function openAirspaceModal() {
               <span class="period-pill seg-amber-text">60 NM · EGNT</span>
             </div>
             <span class="panel-lozenge right seg-sky" aria-hidden="true"></span>
+            ${buildLcarsHeaderClock()}
             <button type="button" class="route-map-close" id="airspace-modal-close">CLOSE</button>
           </div>
           <div class="lcars-sub-rule shuttle-sub-rule" aria-hidden="true">
@@ -508,6 +509,7 @@ export async function openAirspaceModal() {
       </div>
     `;
     document.body.append(modal);
+    updateClock();
 
     modal.querySelector("#airspace-modal-close")?.addEventListener("click", () => closeAirspaceModal());
 

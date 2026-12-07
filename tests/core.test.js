@@ -3,7 +3,7 @@ import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
-import { classifyNclMovement, formatAltitude, haversineNm, mergeNclTimetable } from "../src/services/airspace.js";
+import { classifyNclMovement, clearAirspaceBoardCache, formatAltitude, haversineNm, mergeNclTimetable, normalizeAeroDataBoxSchedule } from "../src/services/airspace.js";
 import {
   clearRegisteredScreens,
   closeAllScreens,
@@ -300,4 +300,47 @@ test("mergeNclTimetable deduplicates codeshares, matches live ADS-B contacts, an
   assert.equal(merged.arrivals[1].iataFlight, "BA1332");
   assert.equal(merged.arrivals[1].live, false);
   assert.equal(merged.arrivals[1].status, "DELAYED +20M");
+});
+
+test("normalizeAeroDataBoxSchedule maps arrivals and departures into mergeNclTimetable format", () => {
+  clearAirspaceBoardCache();
+  const nowMs = Date.UTC(2026, 11, 7, 15, 0, 0);
+  const sample = {
+    arrivals: [
+      {
+        number: "EZY 123",
+        callSign: "EZY123",
+        status: "Expected",
+        airline: { name: "easyJet", iata: "U2" },
+        aircraft: { model: "A320", modeS: "406A12" },
+        movement: {
+          airport: { iata: "BFS", icao: "EGAA" },
+          gate: "4",
+          scheduledTime: { utc: new Date(nowMs + 1800_000).toISOString() },
+          revisedTime: { utc: new Date(nowMs + 2700_000).toISOString() },
+        },
+      },
+    ],
+    departures: [
+      {
+        number: "KL 962",
+        callSign: "KLM64X",
+        status: "Departed",
+        airline: { name: "KLM", iata: "KL" },
+        movement: {
+          airport: { iata: "AMS", icao: "EHAM" },
+          scheduledTime: { utc: new Date(nowMs - 600_000).toISOString() },
+        },
+      },
+    ],
+  };
+
+  const normalized = normalizeAeroDataBoxSchedule(sample);
+  const merged = mergeNclTimetable(normalized, [], nowMs);
+  assert.equal(merged.arrivals.length, 1);
+  assert.equal(merged.arrivals[0].iataFlight, "EZY123");
+  assert.equal(merged.arrivals[0].status, "DELAYED +15M");
+  assert.equal(merged.arrivals[0].gate, "4");
+  assert.equal(merged.departures.length, 1);
+  assert.equal(merged.departures[0].status, "DEPARTED");
 });

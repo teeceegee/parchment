@@ -2,7 +2,7 @@ import http from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequestHandler } from "./src/router.js";
-import { getAirspaceTelemetry } from "./src/services/airspace.js";
+import { getAirspaceTelemetry, startAirspaceBackgroundPoller } from "./src/services/airspace.js";
 import { configuredCalendars, refreshCalendarSources } from "./src/services/calendar.js";
 import { getDrivingTimes } from "./src/services/driving.js";
 import { getHomeControls } from "./src/services/homeControls.js";
@@ -19,9 +19,10 @@ const server = http.createServer(createRequestHandler({ publicDir }));
 server.listen(port, host, () => {
   console.log(`Parchment listening on http://${host}:${port}`);
   if (configuredCalendars.length) refreshCalendarSources();
+  startAirspaceBackgroundPoller(60_000);
   // Warm upstream caches in the background so first client load is instant
   Promise.allSettled([
-    getAirspaceTelemetry(),
+    getAirspaceTelemetry({ includeTimetable: false }),
     getCommuteTransit(),
     getDrivingTimes(),
     getHomeControls(),

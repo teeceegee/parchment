@@ -12,11 +12,13 @@ export const NCL_AIRPORT = {
 };
 
 export const SECTOR_RADIUS_NM = 60;
+export const NCL_SWEEP_RADIUS_NM = 150;
 
 const AIRSPACE_CACHE_TTL_MS = 12_000;
 const ROUTE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-const RECENT_BOARD_TTL_MS = 2 * 60 * 60 * 1000;
+const RECENT_BOARD_TTL_MS = 6 * 60 * 60 * 1000;
 const NCL_CACHE_PATH = join(process.cwd(), "cache", "ncl-schedules.json");
+const NCL_BOARD_CACHE_PATH = join(process.cwd(), "cache", "ncl-board.json");
 
 const AIRPORT_CITIES = {
   LHR: "London Heathrow",
@@ -77,15 +79,28 @@ const routeCache = new LruCache(400);
 const recentNclBoard = new Map();
 
 let memScheduleCache = null;
+let boardLoadedFromDisk = false;
+let lastBoardWriteAt = 0;
+let bgPollerTimer = null;
 
 function getAirLabsKey() {
   return String(process.env.AIRLABS_API_KEY || "").trim();
+}
+
+function getAeroDataBoxKey() {
+  return String(process.env.AERODATABOX_RAPIDAPI_KEY || "").trim();
 }
 
 function getAirLabsTtlMs() {
   const mins = Number(process.env.AIRLABS_CACHE_MINUTES);
   const safeMins = Number.isFinite(mins) && mins >= 5 ? mins : 45;
   return safeMins * 60 * 1000;
+}
+
+function getAeroDataBoxTtlMs() {
+  const hours = Number(process.env.AERODATABOX_CACHE_HOURS);
+  const safeHours = Number.isFinite(hours) && hours >= 1 ? hours : 6;
+  return safeHours * 60 * 60 * 1000;
 }
 
 export function haversineNm(lat1, lon1, lat2, lon2) {
@@ -129,13 +144,17 @@ export function classifyNclMovement(ac) {
   return "overflight";
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+async function fetchJsonWithTimeout(url, timeoutMs = 4500, extraHeaders = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: { Accept: "application/json", "User-Agent": "Parchment-LCARS/2.0" },
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "Parchment-LCARS/2.0",
+        ...extraHeaders,
+      },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
@@ -181,18 +200,18 @@ async function fetchRawAdsb() {
   const sources = [
     {
       name: "adsb.fi",
-      url: `https://opendata.adsb.fi/api/v2/lat/${NCL_AIRPORT.lat}/lon/${NCL_AIRPORT.lon}/dist/${SECTOR_RADIUS_NM}`,
+      url: `https://opendata.adsb.fi/api/v2/lat/${NCL_AIRPORT.lat}/lon/${NCL_AIRPORT.lon}/dist/${NCL_SWEEP_RADIUS_NM}`,
     },
     {
       name: "adsb.lol",
-      url: `https://api.adsb.lol/v2/point/${NCL_AIRPORT.lat}/${NCL_AIRPORT.lon}/${SECTOR_RADIUS_NM}`,
+      url: `https://api.adsb.lol/v2/point/${NCL_AIRPORT.lat}/${NCL_AIRPORT.lon}/${NCL_SWEEP_RADIUS_NM}`,
     },
   ];
 
   let lastError = null;
   for (const src of sources) {
     try {
-      const data = await fetchJsonWithTimeout(src.url, 5000);
+      const data = await fetchJsonWithTimeout(src.url, 5500);
       const list = Array.isArray(data?.aircraft) ? data.aircraft : Array.isArray(data?.ac) ? data.ac : [];
       return { source: src.name, list };
     } catch (err) {
@@ -245,6 +264,37 @@ function normalizeAircraft(raw, routeInfo) {
     item.etaMins = null;
   }
   return item;
+}
+
+async function ensureBoardLoadedFromDisk() {
+  if (boardLoadedFromDisk) return;
+  boardLoadedFromDisk = true;
+  try {
+    const raw = await readFile(NCL_BOARD_CACHE_PATH, "utf8");
+    const entries = JSON.parse(raw);
+    const now = Date.now();
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        if (entry?.key && now - Number(entry.seenAt || 0) <= RECENT_BOARD_TTL_MS) {
+          entry.live = false;
+          recentNclBoard.set(entry.key, entry);
+        }
+      }
+    }
+  } catch {
+    // No persisted board yet
+  }
+}
+
+async function persistBoardToDisk(nowMs) {
+  if (nowMs - lastBoardWriteAt < 30_000) return;
+  lastBoardWriteAt = nowMs;
+  try {
+    await mkdir(join(process.cwd(), "cache"), { recursive: true });
+    await writeFile(NCL_BOARD_CACHE_PATH, JSON.stringify([...recentNclBoard.values()]), "utf8");
+  } catch {
+    // Non-fatal if cache dir cannot be written
+  }
 }
 
 function updateLiveBoardMemory(aircraft, nowMs) {
@@ -301,14 +351,15 @@ function updateLiveBoardMemory(aircraft, nowMs) {
     }
     if (!liveMap.has(key)) {
       entry.live = false;
-      if (entry.movement === "arrival" && entry.status !== "LANDED") {
+      if (entry.movement === "arrival" && !String(entry.status || "").startsWith("LANDED")) {
         entry.status = `LANDED ${entry.seenTimeText}`;
-      } else if (entry.movement === "departure" && entry.status !== "DEPARTED") {
+      } else if (entry.movement === "departure" && !String(entry.status || "").startsWith("DEPARTED")) {
         entry.status = `DEPARTED ${entry.seenTimeText}`;
       }
     }
   }
 
+  void persistBoardToDisk(nowMs);
   return [...recentNclBoard.values()];
 }
 
@@ -338,6 +389,55 @@ function cityForIata(iata) {
   return AIRPORT_CITIES[code] || code || null;
 }
 
+export function normalizeAeroDataBoxSchedule(json) {
+  const mapFlight = (f, movement) => {
+    const isArr = movement === "arrival";
+    const schedStr = f?.movement?.scheduledTime?.utc || f?.movement?.scheduledTime?.local || null;
+    const revStr = f?.movement?.revisedTime?.utc || f?.movement?.revisedTime?.local || null;
+    const schedTs = schedStr ? Math.floor(Date.parse(schedStr) / 1000) : null;
+    const revTs = revStr ? Math.floor(Date.parse(revStr) / 1000) : null;
+    const delayedMins = schedTs && revTs && revTs > schedTs ? Math.round((revTs - schedTs) / 60) : 0;
+
+    const cleanNum = String(f?.number || "").replace(/\s+/g, "").toUpperCase();
+    const otherAirport = f?.movement?.airport || {};
+    const statusRaw = String(f?.status || "Expected").toLowerCase();
+    const status = statusRaw.includes("cancel")
+      ? "cancelled"
+      : statusRaw.includes("arrived") || statusRaw.includes("landed")
+        ? "landed"
+        : statusRaw.includes("departed") || statusRaw.includes("enroute") || statusRaw.includes("approaching")
+          ? "active"
+          : "scheduled";
+
+    return {
+      flight_iata: cleanNum || null,
+      flight_icao: f?.callSign ? String(f.callSign).trim().toUpperCase() : null,
+      airline_iata: f?.airline?.name || f?.airline?.iata || null,
+      dep_iata: isArr ? otherAirport.iata || null : "NCL",
+      dep_icao: isArr ? otherAirport.icao || null : "EGNT",
+      dep_gate: isArr ? null : f?.movement?.gate || null,
+      dep_time_ts: isArr ? null : schedTs,
+      dep_estimated_ts: isArr ? null : revTs,
+      dep_delayed: isArr ? 0 : delayedMins,
+      arr_iata: isArr ? "NCL" : otherAirport.iata || null,
+      arr_icao: isArr ? "EGNT" : otherAirport.icao || null,
+      arr_gate: isArr ? f?.movement?.gate || null : null,
+      arr_time_ts: isArr ? schedTs : null,
+      arr_estimated_ts: isArr ? revTs : null,
+      arr_delayed: isArr ? delayedMins : 0,
+      status,
+      delayed: delayedMins,
+      aircraft_icao: f?.aircraft?.model || null,
+      aircraft_icao24: f?.aircraft?.modeS ? String(f.aircraft.modeS).toLowerCase() : null,
+    };
+  };
+
+  return {
+    arrivals: (Array.isArray(json?.arrivals) ? json.arrivals : []).map((f) => mapFlight(f, "arrival")),
+    departures: (Array.isArray(json?.departures) ? json.departures : []).map((f) => mapFlight(f, "departure")),
+  };
+}
+
 export function mergeNclTimetable(scheduleData, liveAircraft, nowMs = Date.now()) {
   const rawArr = Array.isArray(scheduleData?.arrivals) ? scheduleData.arrivals : [];
   const rawDep = Array.isArray(scheduleData?.departures) ? scheduleData.departures : [];
@@ -360,7 +460,6 @@ export function mergeNclTimetable(scheduleData, liveAircraft, nowMs = Date.now()
     const rows = [];
 
     for (const item of list) {
-      // Skip codeshare marketing rows so we keep the operating flight
       if (item.cs_flight_iata) continue;
 
       const flightIata = String(item.flight_iata || "").trim().toUpperCase() || null;
@@ -452,7 +551,6 @@ export function mergeNclTimetable(scheduleData, liveAircraft, nowMs = Date.now()
   const arrivals = mapScheduleList(rawArr, "arrival");
   const departures = mapScheduleList(rawDep, "departure");
 
-  // Merge any live/recent ADS-B NCL flights not already matched in the schedule
   const liveMemoryRows = updateLiveBoardMemory(liveAircraft, nowMs);
   for (const row of liveMemoryRows) {
     if (matchedLiveKeys.has(row.key)) continue;
@@ -460,22 +558,28 @@ export function mergeNclTimetable(scheduleData, liveAircraft, nowMs = Date.now()
     else if (row.movement === "departure") departures.push(row);
   }
 
-  const sortRows = (a, b) => (a.sortTs || 0) - (b.sortTs || 0);
+  const sortRows = (a, b) => {
+    if (a.live !== b.live) return a.live ? -1 : 1;
+    if (a.live && b.live) return (a.distNclNm ?? 999) - (b.distNclNm ?? 999);
+    return (a.sortTs || 0) - (b.sortTs || 0);
+  };
   arrivals.sort(sortRows);
   departures.sort(sortRows);
 
   return { arrivals, departures };
 }
 
-async function getNclSchedules() {
-  const apiKey = getAirLabsKey();
-  if (!apiKey) return { configured: false, source: "adsb-only", arrivals: [], departures: [] };
+async function getNclSchedules({ allowFetch = true } = {}) {
+  const aeroKey = getAeroDataBoxKey();
+  const airLabsKey = getAirLabsKey();
+  const configured = Boolean(aeroKey || airLabsKey);
+  if (!configured) return { configured: false, source: "adsb-150nm", arrivals: [], departures: [] };
 
-  const ttlMs = getAirLabsTtlMs();
+  const ttlMs = aeroKey ? getAeroDataBoxTtlMs() : getAirLabsTtlMs();
   const now = Date.now();
 
   if (memScheduleCache && now - memScheduleCache.fetchedAt < ttlMs) {
-    return { configured: true, source: "airlabs-mem", ...memScheduleCache };
+    return { configured: true, source: "timetable-mem", ...memScheduleCache };
   }
 
   try {
@@ -483,68 +587,107 @@ async function getNclSchedules() {
     const parsed = JSON.parse(rawDisk);
     if (parsed && now - Number(parsed.fetchedAt || 0) < ttlMs) {
       memScheduleCache = parsed;
-      return { configured: true, source: "airlabs-disk", ...parsed };
+      return { configured: true, source: "timetable-disk", ...parsed };
     }
   } catch {
-    // Disk cache miss or unreadable
+    // Disk cache miss
+  }
+
+  if (!allowFetch) {
+    return memScheduleCache
+      ? { configured: true, source: "timetable-stale", ...memScheduleCache }
+      : { configured: true, source: "timetable-deferred", arrivals: [], departures: [] };
   }
 
   try {
-    const fields =
-      "airline_iata,flight_iata,flight_icao,cs_flight_iata,dep_iata,dep_icao,dep_gate,dep_time,dep_time_ts,dep_estimated,dep_estimated_ts,dep_delayed,arr_iata,arr_icao,arr_gate,arr_time,arr_time_ts,arr_estimated,arr_estimated_ts,arr_delayed,status,delayed,aircraft_iata,aircraft_icao,aircraft_icao24";
-    const [arrJson, depJson] = await Promise.all([
-      fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?arr_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(apiKey)}`, 7000),
-      fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?dep_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(apiKey)}`, 7000),
-    ]);
+    let payload;
+    if (aeroKey) {
+      const fromIso = new Date(now - 60 * 60 * 1000).toISOString().slice(0, 16);
+      const toIso = new Date(now + 11 * 60 * 60 * 1000).toISOString().slice(0, 16);
+      const url = `https://aerodatabox.p.rapidapi.com/flights/airports/iata/NCL/${fromIso}/${toIso}?withLeg=true&direction=Both&withCancelled=true&withCodeshared=false`;
+      const json = await fetchJsonWithTimeout(url, 8000, {
+        "x-rapidapi-key": aeroKey,
+        "x-rapidapi-host": "aerodatabox.p.rapidapi.com",
+      });
+      payload = { fetchedAt: now, ...normalizeAeroDataBoxSchedule(json) };
+    } else {
+      const fields =
+        "airline_iata,flight_iata,flight_icao,cs_flight_iata,dep_iata,dep_icao,dep_gate,dep_time,dep_time_ts,dep_estimated,dep_estimated_ts,dep_delayed,arr_iata,arr_icao,arr_gate,arr_time,arr_time_ts,arr_estimated,arr_estimated_ts,arr_delayed,status,delayed,aircraft_iata,aircraft_icao,aircraft_icao24";
+      const [arrJson, depJson] = await Promise.all([
+        fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?arr_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, 7000),
+        fetchJsonWithTimeout(`https://airlabs.co/api/v9/schedules?dep_iata=NCL&_fields=${fields}&api_key=${encodeURIComponent(airLabsKey)}`, 7000),
+      ]);
+      payload = {
+        fetchedAt: now,
+        arrivals: Array.isArray(arrJson?.response) ? arrJson.response : [],
+        departures: Array.isArray(depJson?.response) ? depJson.response : [],
+      };
+    }
 
-    const payload = {
-      fetchedAt: now,
-      arrivals: Array.isArray(arrJson?.response) ? arrJson.response : [],
-      departures: Array.isArray(depJson?.response) ? depJson.response : [],
-    };
     memScheduleCache = payload;
     await mkdir(join(process.cwd(), "cache"), { recursive: true });
     await writeFile(NCL_CACHE_PATH, JSON.stringify(payload), "utf8");
-    return { configured: true, source: "airlabs-live", ...payload };
+    return { configured: true, source: "timetable-live", ...payload };
   } catch {
     if (memScheduleCache) {
-      return { configured: true, source: "airlabs-stale", ...memScheduleCache };
+      return { configured: true, source: "timetable-stale", ...memScheduleCache };
     }
-    return { configured: true, source: "airlabs-error", arrivals: [], departures: [] };
+    return { configured: true, source: "timetable-error", arrivals: [], departures: [] };
   }
 }
 
-export async function getAirspaceTelemetry() {
+export async function getAirspaceTelemetry({ includeTimetable = true } = {}) {
   try {
+    await ensureBoardLoadedFromDisk();
+
     return await airspaceCache.get(async () => {
       const nowMs = Date.now();
       const [{ source, list }, scheduleData] = await Promise.all([
         fetchRawAdsb(),
-        getNclSchedules(),
+        getNclSchedules({ allowFetch: includeTimetable }),
       ]);
 
-      const validRaw = list.filter((r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lon)));
+      const validRaw = list
+        .filter((r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lon)))
+        .map((r) => ({
+          raw: r,
+          distNcl: haversineNm(NCL_AIRPORT.lat, NCL_AIRPORT.lon, Number(r.lat), Number(r.lon)),
+          alt: r.alt_baro === "ground" ? 0 : Number(r.alt_baro ?? r.alt_geom ?? 40000),
+          vRate: Math.abs(Number(r.baro_rate ?? r.geom_rate ?? 0)),
+        }));
+
+      // Prioritize low-altitude / climbing / descending / close-to-NCL aircraft for route lookup
+      validRaw.sort((a, b) => {
+        const aPriority = (a.alt <= 18000 || a.vRate >= 300 ? 0 : 1000) + a.distNcl;
+        const bPriority = (b.alt <= 18000 || b.vRate >= 300 ? 0 : 1000) + b.distNcl;
+        return aPriority - bPriority;
+      });
+
       const uncachedCallsigns = [];
-      for (const r of validRaw) {
-        const cs = String(r.flight || "").trim().toUpperCase();
+      for (const entry of validRaw) {
+        const cs = String(entry.raw.flight || "").trim().toUpperCase();
         if (cs && !routeCache.get(cs) && !uncachedCallsigns.includes(cs)) {
           uncachedCallsigns.push(cs);
         }
-        if (uncachedCallsigns.length >= 16) break;
+        if (uncachedCallsigns.length >= 24) break;
       }
 
       await Promise.allSettled(uncachedCallsigns.map((cs) => lookupCallsignRoute(cs)));
 
-      const aircraft = [];
-      for (const r of validRaw) {
-        const cs = String(r.flight || "").trim().toUpperCase();
+      const allNormalized = [];
+      for (const entry of validRaw) {
+        const cs = String(entry.raw.flight || "").trim().toUpperCase();
         const routeInfo = cs ? routeCache.get(cs) || null : null;
-        const norm = normalizeAircraft(r, routeInfo);
-        if (norm) aircraft.push(norm);
+        const norm = normalizeAircraft(entry.raw, routeInfo);
+        if (norm) allNormalized.push(norm);
       }
 
-      aircraft.sort((a, b) => a.distHomeNm - b.distHomeNm);
-      const merged = mergeNclTimetable(scheduleData, aircraft, nowMs);
+      const merged = mergeNclTimetable(scheduleData, allNormalized, nowMs);
+
+      // Keep radar focused on 60 NM sector plus any live NCL arrivals/departures up to 150 NM
+      const radarAircraft = allNormalized
+        .filter((ac) => ac.distHomeNm <= SECTOR_RADIUS_NM || ac.movement === "arrival" || ac.movement === "departure")
+        .sort((a, b) => a.distHomeNm - b.distHomeNm);
 
       return {
         ok: true,
@@ -553,7 +696,8 @@ export async function getAirspaceTelemetry() {
         origin: DEFAULT_ORIGIN,
         airport: NCL_AIRPORT,
         radiusNm: SECTOR_RADIUS_NM,
-        aircraft,
+        nclSweepNm: NCL_SWEEP_RADIUS_NM,
+        aircraft: radarAircraft,
         ncl: {
           arrivals: merged.arrivals,
           departures: merged.departures,
@@ -571,8 +715,26 @@ export async function getAirspaceTelemetry() {
       origin: DEFAULT_ORIGIN,
       airport: NCL_AIRPORT,
       radiusNm: SECTOR_RADIUS_NM,
+      nclSweepNm: NCL_SWEEP_RADIUS_NM,
       aircraft: [],
-      ncl: { arrivals: [], departures: [], timetableConfigured: Boolean(getAirLabsKey()), timetableSource: "error" },
+      ncl: {
+        arrivals: [],
+        departures: [],
+        timetableConfigured: Boolean(getAeroDataBoxKey() || getAirLabsKey()),
+        timetableSource: "error",
+      },
     };
   }
+}
+
+export function clearAirspaceBoardCache() {
+  recentNclBoard.clear();
+}
+
+export function startAirspaceBackgroundPoller(intervalMs = 60_000) {
+  if (bgPollerTimer) return;
+  bgPollerTimer = setInterval(() => {
+    getAirspaceTelemetry({ includeTimetable: false }).catch(() => {});
+  }, intervalMs);
+  bgPollerTimer.unref?.();
 }

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
+import { getAirspaceTelemetry } from "./services/airspace.js";
 import { getCalendarEvents } from "./services/calendar.js";
 import { getDrivingRouteDetail, getDrivingTimes } from "./services/driving.js";
 import { getHomeControls, setRoomTemperature, triggerHomeScript } from "./services/homeControls.js";
@@ -263,6 +264,11 @@ export function createRequestHandler({ publicDir }) {
           routes: [],
         });
       }
+      return;
+    }
+
+    if (url.pathname === "/api/airspace" && request.method === "GET") {
+      sendJson(response, 200, await getAirspaceTelemetry());
       return;
     }
 

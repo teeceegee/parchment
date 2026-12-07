@@ -3,6 +3,7 @@ import { initDemoMode, stopDemoMode } from "./js/core/demo.js";
 import { hasOpenModal } from "./js/core/modal.js";
 import { initWakeWord, pauseWakeWord, resumeWakeWord } from "./js/core/wakeword.js";
 import { initCalendarPanel, loadCalendar, shiftView, weatherDateForState } from "./js/panels/calendar.js";
+import { initAirspacePanel } from "./js/panels/airspace.js";
 import { loadDriving } from "./js/panels/driving.js";
 import { loadHomeControls } from "./js/panels/homeControls.js";
 import { loadTransport, scheduleCommuteRotation, setCommuteSlide } from "./js/panels/transit.js";
@@ -84,6 +85,7 @@ document.querySelectorAll(".iphone-tab").forEach((btn) => {
 
 // Initialize interactive panels & modals
 initDemoMode();
+initAirspacePanel();
 initZenModal({
   onBeforeOpen: () => pauseWakeWord(),
   onAfterClose: () => resumeWakeWord(),

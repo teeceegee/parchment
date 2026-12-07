@@ -3,6 +3,7 @@ import test from "node:test";
 import { createAsyncCache, LruCache } from "../src/lib/cache.js";
 import { dedupeAndSortEvents, parseIcs } from "../src/lib/ics.js";
 import { compassDirection, computeBarometricTendency, weatherCodeLabel } from "../src/services/weather.js";
+import { classifyNclMovement, formatAltitude, haversineNm } from "../src/services/airspace.js";
 import {
   clearRegisteredScreens,
   closeAllScreens,
@@ -222,4 +223,18 @@ test("wakewordFeatures maintains 480-sample overlap and rolling mel/embedding bu
   buf.reset();
   assert.equal(buf.getMelCount(), 0);
   assert.equal(buf.getEmbCount(), 0);
+});
+
+test("airspace helpers compute NM distance, altitude labels, and NCL movement classification", () => {
+  const dist = haversineNm(55.027203, -1.518937, 55.0375, -1.6917);
+  assert.ok(dist > 5 && dist < 8);
+  assert.equal(formatAltitude(0, true), "GND");
+  assert.equal(formatAltitude(34000, false), "FL340");
+  assert.equal(formatAltitude(4200, false), "4,200 ft");
+
+  assert.equal(classifyNclMovement({ destination: { icao: "EGNT" }, origin: { icao: "EHAM" } }), "arrival");
+  assert.equal(classifyNclMovement({ origin: { iata: "NCL" }, destination: { iata: "LHR" } }), "departure");
+  assert.equal(classifyNclMovement({ distNclNm: 9, altitudeFt: 3200, verticalRateFpm: -750 }), "arrival");
+  assert.equal(classifyNclMovement({ distNclNm: 8, altitudeFt: 4500, verticalRateFpm: 1600 }), "departure");
+  assert.equal(classifyNclMovement({ origin: { icao: "EHAM" }, destination: { icao: "EGPF" } }), "overflight");
 });

@@ -99,6 +99,7 @@ html.is-iphone .lcars-top-right {
   gap: 8px;
 }
 
+html.is-iphone .airspace-button,
 html.is-iphone .vox-button {
   height: 30px;
   padding: 0 9px;
@@ -406,7 +407,8 @@ html.is-iphone .shuttle-modal .route-map-stats {
 
 html.is-iphone .shuttle-body,
 html.is-iphone .ls-body,
-html.is-iphone .weather-modal-body {
+html.is-iphone .weather-modal-body,
+html.is-iphone .airspace-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -424,7 +426,9 @@ html.is-iphone .shuttle-right-col,
 html.is-iphone .ls-left-col,
 html.is-iphone .ls-right-col,
 html.is-iphone .weather-modal-left,
-html.is-iphone .weather-modal-right {
+html.is-iphone .weather-modal-right,
+html.is-iphone .airspace-left-col,
+html.is-iphone .airspace-right-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -435,17 +439,25 @@ html.is-iphone .weather-modal-right {
 
 html.is-iphone .shuttle-body .lcars-bracket,
 html.is-iphone .ls-body .lcars-bracket,
-html.is-iphone .weather-modal-body .lcars-bracket {
+html.is-iphone .weather-modal-body .lcars-bracket,
+html.is-iphone .airspace-body .lcars-bracket {
   flex: 0 0 auto !important;
   height: auto !important;
   min-height: auto !important;
   overflow: visible !important;
 }
 
-html.is-iphone .shuttle-scan-wrap {
-  height: 240px;
-  min-height: 240px;
+html.is-iphone .shuttle-scan-wrap,
+html.is-iphone .airspace-radar-wrap {
+  height: 260px;
+  min-height: 260px;
   flex: 0 0 auto;
+}
+
+html.is-iphone .airspace-list {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: 300px;
 }
 
 html.is-iphone .ls-step-btn,

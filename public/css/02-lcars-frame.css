@@ -200,6 +200,42 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.airspace-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(153, 204, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(153, 204, 255, 0.08);
+  color: var(--lcars-sky);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.airspace-button:hover,
+.airspace-button:focus-visible {
+  border-color: var(--lcars-sky);
+  background: rgba(153, 204, 255, 0.2);
+  box-shadow: 0 0 10px rgba(153, 204, 255, 0.3);
+  outline: none;
+}
+
+.airspace-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lcars-sky);
+  box-shadow: 0 0 6px rgba(153, 204, 255, 0.8);
+}
+
 .vox-button:hover,
 .vox-button:focus-visible {
   border-color: var(--lcars-peach);

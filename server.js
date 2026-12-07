@@ -2,6 +2,7 @@ import http from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequestHandler } from "./src/router.js";
+import { getAirspaceTelemetry } from "./src/services/airspace.js";
 import { configuredCalendars, refreshCalendarSources } from "./src/services/calendar.js";
 import { getDrivingTimes } from "./src/services/driving.js";
 import { getHomeControls } from "./src/services/homeControls.js";
@@ -20,6 +21,7 @@ server.listen(port, host, () => {
   if (configuredCalendars.length) refreshCalendarSources();
   // Warm upstream caches in the background so first client load is instant
   Promise.allSettled([
+    getAirspaceTelemetry(),
     getCommuteTransit(),
     getDrivingTimes(),
     getHomeControls(),

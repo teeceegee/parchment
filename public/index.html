@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/vendor/leaflet.css" />
-    <link rel="stylesheet" href="/styles.css?v=20261207-ios4" />
+    <link rel="stylesheet" href="/styles.css?v=20261207-air1" />
   </head>
   <body>
     <div class="ios-top-tint" aria-hidden="true"></div>
@@ -35,6 +35,10 @@
               <button class="view-button" data-view="events">EVENTS</button>
             </nav>
             <div class="lcars-top-right">
+              <button type="button" class="airspace-button" id="airspace-button" title="Open Airspace &amp; NCL Flight Scanner" aria-label="Open Airspace &amp; Newcastle Airport Flight Scanner">
+                <span class="airspace-dot" aria-hidden="true"></span>
+                <span>AIR</span>
+              </button>
               <button type="button" class="vox-button" id="vox-button" title="Enable on-device wake word" aria-label="Toggle wake word listening" aria-pressed="false">
                 <span class="vox-dot" aria-hidden="true"></span>
                 <span class="vox-label">VOX</span>
@@ -242,6 +246,6 @@
       </div>
     </div>
     <script src="/vendor/leaflet.js"></script>
-    <script type="module" src="/app.js?v=20261207-ios4"></script>
+    <script type="module" src="/app.js?v=20261207-air1"></script>
   </body>
 </html>

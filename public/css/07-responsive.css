@@ -45,7 +45,10 @@ html.is-iphone body {
 html.is-iphone .lcars-viewport {
   position: fixed;
   inset: 0;
-  padding: calc(4px + env(safe-area-inset-top, 0px)) 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  height: auto;
+  min-height: 0;
+  max-height: 100dvh;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 10px max(12px, calc(6px + env(safe-area-inset-bottom, 0px)));
   overflow: hidden;
 }
 
